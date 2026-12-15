@@ -24,7 +24,7 @@ npx create-laravel-go-svelte my-api --template api --db postgres,redis --yes
 npx create-laravel-go-svelte my-app -t barebone -d mysql,mongo --theme forest --pm bun -y --no-install
 ```
 
-Then it runs `go mod tidy`, installs the packages, `key:generate` and, on SQLite, `migrate --seed`. Pass `--no-install` to skip those. With pnpm or Bun, the template's `package-lock.json` becomes `pnpm-lock.yaml` or `bun.lock` with the same versions.
+Then it runs `go mod tidy`, installs the packages, `key:generate` and, on SQLite, `migrate --seed`. Pass `--no-install` to skip those, or `--dry-run` to see what it would create without writing anything. `--json` prints the result (options, next steps, sign-in and verify commands) as JSON for scripts and agents. With pnpm or Bun, the template's `package-lock.json` becomes `pnpm-lock.yaml` or `bun.lock` with the same versions.
 
 ## For AI agents
 

@@ -23,6 +23,11 @@ jobs:
           cache-dependency-path: cli/package-lock.json
       - run: npm ci
       - run: npm test
+      - name: Dry run writes nothing and prints JSON
+        run: |
+          node bin/create-laravel-go-svelte.js "$RUNNER_TEMP/dry" -t barebone -d postgres,redis --pm pnpm --dry-run --json --source .. > dry.json
+          node -e "const d = require('./dry.json'); if (!d.dryRun || d.files < 100 || !d.nextSteps.includes('pnpm install')) process.exit(1)"
+          test ! -e "$RUNNER_TEMP/dry"
       - name: Pack the template
         run: npm pack --dry-run
 
