@@ -35,6 +35,7 @@ jobs:
         case:
           - dashboard-sqlite
           - dashboard-postgres-redis
+          - dashboard-mysql-redis
           - barebone-sqlite-mysql
           - barebone-postgres-mongo
           - barebone-all

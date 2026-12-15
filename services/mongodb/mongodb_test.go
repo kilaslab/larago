@@ -23,7 +23,7 @@ func TestAnEmptyURLIsNotConfigured(t *testing.T) {
 }
 
 // Runs against a real server when MONGO_URL is set, as in CI or `docker compose up`.
-func TestItReadsAndWritesDocuments(t *testing.T) {
+func TestItCreatesReadsUpdatesAndDeletesDocuments(t *testing.T) {
 	url := os.Getenv("MONGO_URL")
 	if url == "" {
 		t.Skip("MONGO_URL is not set")
@@ -40,11 +40,39 @@ func TestItReadsAndWritesDocuments(t *testing.T) {
 	}
 	defer events.Drop(ctx)
 
-	if _, err := events.InsertOne(ctx, bson.D{{Key: "name", Value: "signup"}}); err != nil {
+	// Create
+	if _, err := events.InsertOne(ctx, bson.D{{Key: "name", Value: "signup"}, {Key: "plan", Value: "free"}}); err != nil {
 		t.Fatal(err)
 	}
-	count, err := events.CountDocuments(ctx, bson.D{{Key: "name", Value: "signup"}})
-	if err != nil || count != 1 {
-		t.Fatalf("expected one document, got %d (%v)", count, err)
+
+	// Read
+	var event struct {
+		Name string `bson:"name"`
+		Plan string `bson:"plan"`
+	}
+	if err := events.FindOne(ctx, bson.D{{Key: "name", Value: "signup"}}).Decode(&event); err != nil || event.Plan != "free" {
+		t.Fatalf("find: %+v, %v", event, err)
+	}
+
+	// Update
+	updated, err := events.UpdateOne(ctx,
+		bson.D{{Key: "name", Value: "signup"}},
+		bson.D{{Key: "$set", Value: bson.D{{Key: "plan", Value: "pro"}}}},
+	)
+	if err != nil || updated.ModifiedCount != 1 {
+		t.Fatalf("update: %+v, %v", updated, err)
+	}
+	if err := events.FindOne(ctx, bson.D{{Key: "name", Value: "signup"}}).Decode(&event); err != nil || event.Plan != "pro" {
+		t.Fatalf("find after update: %+v, %v", event, err)
+	}
+
+	// Delete
+	deleted, err := events.DeleteOne(ctx, bson.D{{Key: "name", Value: "signup"}})
+	if err != nil || deleted.DeletedCount != 1 {
+		t.Fatalf("delete: %+v, %v", deleted, err)
+	}
+	count, err := events.CountDocuments(ctx, bson.D{})
+	if err != nil || count != 0 {
+		t.Fatalf("expected no documents left, got %d (%v)", count, err)
 	}
 }

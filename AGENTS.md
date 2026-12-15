@@ -37,7 +37,7 @@ This is an API-only Laravel for Go application. Clients authenticate with bearer
 
 ## Commands
 
-- Run tests: `go test ./...` (filter by name, e.g. `go test ./tests/feature -run Posts`). Tests use `DATABASE_URL` from `.env`.
+- Run tests: `go test ./...` (filter by name, e.g. `go test ./tests/feature -run Posts`). Tests use `DATABASE_URL` from `.env`. `tests/integration` checks the real drivers (SQL CRUD, cache, queue, Redis, Mongo); set `REDIS_URL` / `MONGO_URL` in the shell to run the Redis and Mongo ones.
 - Run app commands: `laravel <command>` (e.g. `laravel route:list`, `laravel list`, `laravel migrate`), or `go run . <command>` if the `laravel` CLI is not installed
 - Vet Go: `go vet ./...`
 - Format Go: `gofmt -w .`
