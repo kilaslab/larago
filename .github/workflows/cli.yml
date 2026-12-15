@@ -25,7 +25,7 @@ jobs:
       - run: npm test
       - name: Dry run writes nothing and prints JSON
         run: |
-          node bin/create-laravel-go-svelte.js "$RUNNER_TEMP/dry" -t barebone -d postgres,redis --pm pnpm --dry-run --json --source .. > dry.json
+          node bin/create-larago.js "$RUNNER_TEMP/dry" -t barebone -d postgres,redis --pm pnpm --dry-run --json --source .. > dry.json
           node -e "const d = require('./dry.json'); if (!d.dryRun || d.files < 100 || !d.nextSteps.includes('pnpm install')) process.exit(1)"
           test ! -e "$RUNNER_TEMP/dry"
       - name: Pack the template
@@ -118,7 +118,7 @@ jobs:
       - run: npm ci
         working-directory: cli
       - name: Create a project with ${{ matrix.pm }}
-        run: node cli/bin/create-laravel-go-svelte.js "$RUNNER_TEMP/app" --template barebone --db sqlite --pm ${{ matrix.pm }} --yes --source .
+        run: node cli/bin/create-larago.js "$RUNNER_TEMP/app" --template barebone --db sqlite --pm ${{ matrix.pm }} --yes --source .
       - name: Check the lockfile
         run: |
           case "${{ matrix.pm }}" in

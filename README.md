@@ -1,13 +1,13 @@
 <div align="center">
 
-# laravel-go-svelte
+# larago
 
 **A SaaS starter that compiles to one Go binary.**<br />
 Laravel for Go on the server, Inertia and Svelte 5 in the browser, the Loopo dashboard on top.<br />
 Pick what you need in one command, and skip the rest.
 
-[![CI](https://github.com/underworld14/laravel-go-svelte/actions/workflows/ci.yml/badge.svg)](https://github.com/underworld14/laravel-go-svelte/actions/workflows/ci.yml)
-[![CLI](https://github.com/underworld14/laravel-go-svelte/actions/workflows/cli.yml/badge.svg)](https://github.com/underworld14/laravel-go-svelte/actions/workflows/cli.yml)
+[![CI](https://github.com/kilaslab/larago/actions/workflows/ci.yml/badge.svg)](https://github.com/kilaslab/larago/actions/workflows/ci.yml)
+[![CLI](https://github.com/kilaslab/larago/actions/workflows/cli.yml/badge.svg)](https://github.com/kilaslab/larago/actions/workflows/cli.yml)
 [![Laravel for Go](https://img.shields.io/badge/Laravel%20for%20Go-v0.3.0-FF2D20?logo=laravel&logoColor=white)](https://go.laravel.com)
 [![Go](https://img.shields.io/badge/Go-1.27-00ADD8?logo=go&logoColor=white)](https://go.dev)
 [![Svelte](https://img.shields.io/badge/Svelte-5-FF3E00?logo=svelte&logoColor=white)](https://svelte.dev)
@@ -16,7 +16,7 @@ Pick what you need in one command, and skip the rest.
 </div>
 
 ```bash
-npm create laravel-go-svelte@latest my-saas   # or: pnpm create laravel-go-svelte · bun create laravel-go-svelte
+npm create larago@latest my-saas   # or: pnpm create larago · bun create larago
 ```
 
 <!-- Screenshot: save docs/images/dashboard.png, then replace this comment with
@@ -42,14 +42,14 @@ Every combination is generated, built and tested in CI against real PostgreSQL, 
 - **Auth, both ways.** Session login, register, password reset and change for the web, plus bearer tokens at `/api/login` for mobile apps and CLIs.
 - **Admin panel.** Users, access levels and a database-driven sidebar you can reorder by drag and drop, each menu limited to the levels you choose.
 - **Any database mix.** The installer compiles in only the drivers you pick and writes `.env.example` and `compose.yaml` for them.
-- **Made for agents.** `AGENTS.md` and version-matched skills in `.agents/skills/` describe exactly the template you picked. `npx create-laravel-go-svelte --print-prompt` gives you a prompt for Claude Code, Codex, Cursor or Gemini CLI.
+- **Made for agents.** `AGENTS.md` and version-matched skills in `.agents/skills/` describe exactly the template you picked. `npx create-larago --print-prompt` gives you a prompt for Claude Code, Codex, Cursor or Gemini CLI.
 
 ## Quick start
 
 You need Go 1.27+ and Node.js 22+ (Go only for the `api` template). pnpm 10+ and Bun 1.2+ work too: the project's scripts, docs, Dockerfile and CI follow the one you use.
 
 ```bash
-npm create laravel-go-svelte@latest my-saas
+npm create larago@latest my-saas
 cd my-saas
 docker compose up -d        # only if you picked a database server
 go run . migrate --seed     # the installer already did this on SQLite
@@ -61,9 +61,9 @@ Open http://localhost:8000 and sign in as `test@example.com` with the password `
 Skip the questions with flags:
 
 ```bash
-npx create-laravel-go-svelte my-saas --template dashboard --db postgres,redis --theme ocean --yes
-npx create-laravel-go-svelte my-api  --template api --db mysql,mongo --yes
-pnpm dlx create-laravel-go-svelte my-app --template barebone --db sqlite --pm pnpm --yes
+npx create-larago my-saas --template dashboard --db postgres,redis --theme ocean --yes
+npx create-larago my-api  --template api --db mysql,mongo --yes
+pnpm dlx create-larago my-app --template barebone --db sqlite --pm pnpm --yes
 ```
 
 All options are in the [installer docs](site/src/content/docs/docs/cli.md).
@@ -71,7 +71,7 @@ All options are in the [installer docs](site/src/content/docs/docs/cli.md).
 ### With an AI agent
 
 ```bash
-npx create-laravel-go-svelte --print-prompt
+npx create-larago --print-prompt
 ```
 
 Paste the output into your agent. It asks for your choices, runs the installer, then checks that the tests and the build pass. Agents that run commands themselves can add `--json` to get the next steps and verify commands as JSON, and `--dry-run` previews a setup without writing files.

@@ -1,6 +1,6 @@
 # {{name}}
 
-Made with [laravel-go-svelte](https://github.com/underworld14/laravel-go-svelte): Laravel for Go on the backend, one binary in production.
+Made with [larago](https://github.com/kilaslab/larago): Laravel for Go on the backend, one binary in production.
 <!-- @lgs-if ui -->
 Inertia, Svelte 5 and Tailwind v4 on the frontend, with the [Loopo](https://github.com/jubayer910/Loopo) design system.
 <!-- @lgs-end -->
@@ -95,7 +95,7 @@ curl localhost:8000/api/user -H 'Authorization: Bearer <token>'
 
 ## Credits
 
-- [Laravel for Go](https://go.laravel.com) and [laravel-go-svelte](https://github.com/underworld14/laravel-go-svelte).
+- [Laravel for Go](https://go.laravel.com) and [larago](https://github.com/kilaslab/larago).
 - Based on [laravel-go-react-starter-kit](https://github.com/rahmatrdn/laravel-go-react-starter-kit) by [rahmatrdn](https://github.com/rahmatrdn).
 <!-- @lgs-if ui -->
 - Dashboard design and components ported from [Loopo](https://github.com/jubayer910/Loopo) by [Ingot UI](https://ingotui.com/systems/loopo) (MIT). See `THIRD_PARTY_NOTICES.md`.

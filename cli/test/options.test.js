@@ -72,14 +72,14 @@ test('detects the package manager that ran the create command', () => {
 });
 
 test('rewrites npm commands for the picked package manager', () => {
-    const text = 'npm install\nnpm ci\nnpm run dev\nnpx shadcn-svelte@latest add\nnpm create laravel-go-svelte@latest app';
+    const text = 'npm install\nnpm ci\nnpm run dev\nnpx shadcn-svelte@latest add\nnpm create larago@latest app';
     assert.equal(rewriteCommands(text, 'npm'), text);
     assert.equal(
         rewriteCommands(text, 'pnpm'),
-        'pnpm install\npnpm install --frozen-lockfile\npnpm run dev\npnpm dlx shadcn-svelte@latest add\npnpm create laravel-go-svelte app',
+        'pnpm install\npnpm install --frozen-lockfile\npnpm run dev\npnpm dlx shadcn-svelte@latest add\npnpm create larago app',
     );
     assert.equal(
         rewriteCommands(text, 'bun'),
-        'bun install\nbun install --frozen-lockfile\nbun run dev\nbunx shadcn-svelte@latest add\nbun create laravel-go-svelte app',
+        'bun install\nbun install --frozen-lockfile\nbun run dev\nbunx shadcn-svelte@latest add\nbun create larago app',
     );
 });

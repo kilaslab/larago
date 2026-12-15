@@ -1,5 +1,5 @@
 {
-    "name": "laravel-go-svelte-site",
+    "name": "larago-site",
     "private": true,
     "type": "module",
     "scripts": {

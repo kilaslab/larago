@@ -1,11 +1,11 @@
-# create-laravel-go-svelte
+# create-larago
 
 Start a SaaS on [Laravel for Go](https://go.laravel.com) + Inertia + Svelte 5 in one command, and get only the parts you picked.
 
 ```bash
-npm create laravel-go-svelte@latest my-saas
-pnpm create laravel-go-svelte my-saas
-bun create laravel-go-svelte my-saas
+npm create larago@latest my-saas
+pnpm create larago my-saas
+bun create larago my-saas
 ```
 
 The installer asks four questions:
@@ -20,8 +20,8 @@ The installer asks four questions:
 Skip the questions with flags:
 
 ```bash
-npx create-laravel-go-svelte my-api --template api --db postgres,redis --yes
-npx create-laravel-go-svelte my-app -t barebone -d mysql,mongo --theme forest --pm bun -y --no-install
+npx create-larago my-api --template api --db postgres,redis --yes
+npx create-larago my-app -t barebone -d mysql,mongo --theme forest --pm bun -y --no-install
 ```
 
 Then it runs `go mod tidy`, installs the packages, `key:generate` and, on SQLite, `migrate --seed`. Pass `--no-install` to skip those, or `--dry-run` to see what it would create without writing anything. `--json` prints the result (options, next steps, sign-in and verify commands) as JSON for scripts and agents. With pnpm or Bun, the template's `package-lock.json` becomes `pnpm-lock.yaml` or `bun.lock` with the same versions.
@@ -29,7 +29,7 @@ Then it runs `go mod tidy`, installs the packages, `key:generate` and, on SQLite
 ## For AI agents
 
 ```bash
-npx create-laravel-go-svelte --print-prompt
+npx create-larago --print-prompt
 ```
 
 prints a prompt to paste into Claude Code, Codex, Cursor or Gemini CLI. The agent asks for your choices, runs the installer, and checks that the tests and the build pass. Add flags to print a prompt for one exact setup.

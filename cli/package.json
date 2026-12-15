@@ -1,6 +1,6 @@
 {
-    "name": "create-laravel-go-svelte",
-    "version": "0.1.0",
+    "name": "create-larago",
+    "version": "0.1.1",
     "description": "Create a Laravel for Go + Inertia + Svelte 5 SaaS starter: dashboard, barebone or API only, with SQLite, PostgreSQL, MySQL, MongoDB and Redis to pick from.",
     "keywords": [
         "laravel",
@@ -13,17 +13,17 @@
         "boilerplate",
         "create"
     ],
-    "homepage": "https://github.com/underworld14/laravel-go-svelte#readme",
+    "homepage": "https://github.com/kilaslab/larago#readme",
     "repository": {
         "type": "git",
-        "url": "git+https://github.com/underworld14/laravel-go-svelte.git",
+        "url": "git+https://github.com/kilaslab/larago.git",
         "directory": "cli"
     },
-    "bugs": "https://github.com/underworld14/laravel-go-svelte/issues",
+    "bugs": "https://github.com/kilaslab/larago/issues",
     "license": "MIT",
     "type": "module",
     "bin": {
-        "create-laravel-go-svelte": "bin/create-laravel-go-svelte.js"
+        "create-larago": "bin/create-larago.js"
     },
     "files": [
         "bin",

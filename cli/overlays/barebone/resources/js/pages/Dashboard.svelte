@@ -19,7 +19,7 @@
             description="Add a page in resources/js/pages and a route in routes/web.go. The Loopo components in @/components/loopo are ready to use."
         >
             {#snippet action()}
-                <Button href="https://github.com/underworld14/laravel-go-svelte" target="_blank" rel="noreferrer">
+                <Button href="https://github.com/kilaslab/larago" target="_blank" rel="noreferrer">
                     Read the docs
                 </Button>
             {/snippet}

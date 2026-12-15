@@ -105,7 +105,7 @@ export async function main(argv) {
 
     quiet = cli.json;
     const interactive = !cli.yes && !cli.json && process.stdin.isTTY;
-    if (interactive) p.intro('create-laravel-go-svelte');
+    if (interactive) p.intro('create-larago');
     const choices = interactive
         ? await ask(cli)
         : { ...cli, directory: cli.directory ?? 'my-saas', packageManager: cli.packageManager ?? cli.detectedPackageManager };
@@ -162,7 +162,7 @@ export async function main(argv) {
         console.log(JSON.stringify(report({ opts, target, name, files, steps, dryRun: false, done: { go: goDone, frontend: installed } }), null, 2));
         return 0;
     }
-    const next = `${steps.join('\n')}\n\n${signIn(opts)}\n\nSame setup again: ${commandFor(opts, name)}\nPrompt for AI agents: ${pm.exec} create-laravel-go-svelte --print-prompt`;
+    const next = `${steps.join('\n')}\n\n${signIn(opts)}\n\nSame setup again: ${commandFor(opts, name)}\nPrompt for AI agents: ${pm.exec} create-larago --print-prompt`;
     if (interactive) {
         p.note(next, 'Next steps');
         p.outro('Happy building.');

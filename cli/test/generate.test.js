@@ -23,6 +23,8 @@ test('dashboard keeps the admin screens and drops maintainer files', () => {
         assert.ok(app.has('resources/js/pages/Users/Index.svelte'));
         assert.ok(app.has('usecases/user_usecase.go'));
         assert.ok(!app.has('cli'));
+        assert.ok(app.has('.github/workflows/ci.yml'));
+        for (const workflow of ['cli.yml', 'cli-publish.yml', 'site.yml']) assert.ok(!app.has(`.github/workflows/${workflow}`), workflow);
         assert.ok(!app.has('compose.yaml'));
         assert.ok(!app.has('services/mongodb'));
         assert.match(app.read('resources/css/app.css'), /themes\/ocean\.css/);
@@ -73,7 +75,7 @@ test('api drops the frontend and keeps token auth', () => {
 
 test('the agent prompt carries the exact command', () => {
     const opts = normalize({ template: 'barebone', databases: ['postgres'], theme: 'mono' });
-    assert.equal(commandFor(opts, 'acme'), 'npx create-laravel-go-svelte@latest acme --template barebone --db postgres --theme mono --yes');
+    assert.equal(commandFor(opts, 'acme'), 'npx create-larago@latest acme --template barebone --db postgres --theme mono --yes');
     assert.match(agentPrompt(opts, 'acme'), /--template barebone --db postgres --theme mono --yes/);
     assert.match(agentPrompt(opts, 'acme'), /npm run check and npm run build/);
     assert.match(agentPrompt(null), /Ask me these four questions/);
@@ -81,13 +83,13 @@ test('the agent prompt carries the exact command', () => {
 
 test('commands follow the picked package manager', () => {
     const opts = normalize({ template: 'dashboard', databases: ['sqlite'], packageManager: 'pnpm' });
-    assert.equal(commandFor(opts, 'acme'), 'pnpm dlx create-laravel-go-svelte@latest acme --template dashboard --db sqlite --theme loopo --pm pnpm --yes');
+    assert.equal(commandFor(opts, 'acme'), 'pnpm dlx create-larago@latest acme --template dashboard --db sqlite --theme loopo --pm pnpm --yes');
     assert.match(agentPrompt(opts, 'acme'), /pnpm run check and pnpm run build/);
     const bun = normalize({ template: 'barebone', packageManager: 'bun' });
-    assert.match(commandFor(bun, 'acme'), /^bunx create-laravel-go-svelte@latest .* --pm bun --yes$/);
+    assert.match(commandFor(bun, 'acme'), /^bunx create-larago@latest .* --pm bun --yes$/);
     // The api template has no frontend, so the package manager plays no part.
     const api = normalize({ template: 'api', packageManager: 'bun' });
-    assert.equal(commandFor(api, 'acme'), 'npx create-laravel-go-svelte@latest acme --template api --db sqlite --yes');
+    assert.equal(commandFor(api, 'acme'), 'npx create-larago@latest acme --template api --db sqlite --yes');
 });
 
 // Files that mention the package manager in a generated UI project.

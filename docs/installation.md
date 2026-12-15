@@ -22,14 +22,14 @@ The `laravel` CLI is optional. This guide uses `go run . <command>`, which does 
 The installer asks for a template (dashboard, barebone or API only), the databases and a colour preset, then copies only what you picked:
 
 ```bash
-npm create laravel-go-svelte@latest my-app
+npm create larago@latest my-app
 cd my-app
 ```
 
 It can also run steps 3 to 6 for you. To work on the starter itself instead, clone it:
 
 ```bash
-git clone https://github.com/underworld14/laravel-go-svelte.git my-app
+git clone https://github.com/kilaslab/larago.git my-app
 cd my-app
 ```
 
@@ -139,6 +139,6 @@ npm run check
 
 ## Install with a coding agent
 
-Run `npx create-laravel-go-svelte --print-prompt` and paste what it prints into your coding agent (Claude Code, Codex, Cursor, Gemini CLI). The agent asks which template, databases, colour preset and package manager you want, runs the installer, then checks that the tests and the build pass.
+Run `npx create-larago --print-prompt` and paste what it prints into your coding agent (Claude Code, Codex, Cursor, Gemini CLI). The agent asks which template, databases, colour preset and package manager you want, runs the installer, then checks that the tests and the build pass.
 
-To skip the questions, add your choices: `npx create-laravel-go-svelte my-saas --template dashboard --db postgres,redis --print-prompt`.
+To skip the questions, add your choices: `npx create-larago my-saas --template dashboard --db postgres,redis --print-prompt`.
