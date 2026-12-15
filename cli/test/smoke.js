@@ -76,6 +76,7 @@ function smoke(name, choices) {
 
         if (existsSync(join(target, 'package.json'))) {
             const pm = opts.packageManager;
+            const [run, ...runArgs] = commandsFor(pm).run.split(' ');
             if (pm === 'npm' && process.env.SMOKE_NODE_MODULES) symlinkSync(process.env.SMOKE_NODE_MODULES, join(target, 'node_modules'));
             else if (pm === 'npm') sh('npm', ['ci', '--no-audit', '--no-fund'], target);
             else {
@@ -88,7 +89,7 @@ function smoke(name, choices) {
                 sh(cmd, args, target);
                 if (!readFileSync(join(target, 'package.json'), 'utf8').includes(`${pm} run dev:server`)) throw new Error(`package.json scripts do not use ${pm}`);
             }
-            const [run, ...runArgs] = commandsFor(pm).run.split(' ');
+            sh(run, [...runArgs, 'lint'], target);
             sh(run, [...runArgs, 'check'], target);
             sh(run, [...runArgs, 'build'], target);
         }

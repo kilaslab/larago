@@ -6,7 +6,7 @@
  * `var(--fu-accent)`, so tints are built with `color-mix()` instead of hex maths.
  */
 
-const pct = (amount: number) => Math.round(amount * 1000) / 10 + '%';
+const pct = (amount: number) => `${Math.round(amount * 1000) / 10}%`;
 
 /** Mix `color` toward `to` (white by default) by `amount` (0..1). */
 export function mix(color: string, amount: number, to = '#ffffff') {
@@ -51,7 +51,7 @@ export function seededSeries(seed: number, n: number, start: number, drift: numb
 
 /** SVG path through points. */
 export function linePath(points: [number, number][]) {
-    return points.map((p, i) => (i ? 'L' : 'M') + p[0].toFixed(1) + ' ' + p[1].toFixed(1)).join(' ');
+    return points.map((p, i) => `${i ? 'L' : 'M'}${p[0].toFixed(1)} ${p[1].toFixed(1)}`).join(' ');
 }
 
 export const compact = new Intl.NumberFormat('en', { notation: 'compact', maximumFractionDigits: 1 });

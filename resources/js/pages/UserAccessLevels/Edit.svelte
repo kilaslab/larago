@@ -40,7 +40,6 @@
                     <div class="grid gap-5 sm:grid-cols-2">
                         <div class="flex flex-col gap-1.5">
                             <Label for="name">Name</Label>
-                            <!-- svelte-ignore a11y_autofocus -->
                             <Input
                                 id="name"
                                 name="name"

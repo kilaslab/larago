@@ -131,3 +131,25 @@ test('npm projects keep the template as it is', () => {
         app.done();
     }
 });
+
+test('UI templates lint and format with ESLint + Prettier', () => {
+    const app = make({ template: 'dashboard' });
+    try {
+        const pkg = JSON.parse(app.read('package.json'));
+        assert.ok(app.has('eslint.config.js') && app.has('.prettierrc.json'));
+        assert.ok(pkg.devDependencies['eslint-plugin-svelte'] && pkg.devDependencies['prettier-plugin-svelte']);
+        assert.equal(pkg.scripts.lint, 'eslint .');
+        assert.match(app.read('AGENTS.md'), /svelte-check \+ ESLint \+ Prettier/);
+    } finally {
+        app.done();
+    }
+});
+
+test('the api template has no ESLint or Prettier', () => {
+    const app = make({ template: 'api' });
+    try {
+        assert.ok(!app.has('eslint.config.js') && !app.has('.prettierrc.json'));
+    } finally {
+        app.done();
+    }
+});

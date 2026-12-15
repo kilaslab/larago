@@ -26,7 +26,7 @@
         aria-valuemax={max}
         aria-label={label}
     >
-        {#each { length: pills }, i (i)}
+        {#each Array.from({ length: pills }, (_, i) => i) as i (i)}
             <span class="flex-1 rounded-full" style={i < on ? filled : `background: ${soft(color, 0.84)}`}></span>
         {/each}
     </div>

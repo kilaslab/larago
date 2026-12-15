@@ -21,7 +21,6 @@
 
             <div class="flex flex-col gap-1.5">
                 <Label for="email">Email address</Label>
-                <!-- svelte-ignore a11y_autofocus -->
                 <Input
                     id="email"
                     name="email"

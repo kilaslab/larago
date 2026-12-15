@@ -43,7 +43,7 @@ This is an API-only Laravel for Go application. Clients authenticate with bearer
 - Format Go: `gofmt -w .`
 <!-- @lgs-if ui -->
 - Typecheck frontend: `npm run types:check` (svelte-check)
-- Check/format frontend: `npm run check` / `npm run check:fix` (svelte-check + Prettier)
+- Check/format frontend: `npm run check` / `npm run check:fix`; lint only: `npm run lint` (svelte-check + ESLint + Prettier)
 - Build frontend assets: `npm run build`
 - Build the single binary: `npm run build && CGO_ENABLED=0 go build -o app .`
 <!-- @lgs-end -->

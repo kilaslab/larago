@@ -94,7 +94,7 @@ Paste the output into your agent. It asks for your choices, runs the installer, 
 | `npm run build` | Builds the frontend into `public/build` |
 | `CGO_ENABLED=0 go build -o app .` | Builds the single binary (after `npm run build`) |
 | `go test ./...` | Runs the Go tests |
-| `npm run check` | `svelte-check` and Prettier |
+| `npm run check` | `svelte-check`, ESLint and Prettier |
 | `go run . <command>` | App commands: `migrate`, `db:seed`, `route:list`, `queue:work` |
 | `docker build -t my-app .` | Builds an Alpine image with the binary only |
 

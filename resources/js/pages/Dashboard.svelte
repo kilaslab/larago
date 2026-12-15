@@ -137,7 +137,7 @@
                         compareLabel="Last year"
                         event={33}
                         eventLabel="Launch week +$1,015"
-                        format={(v) => '$' + compact.format(v)}
+                        format={(v) => `$${compact.format(v)}`}
                     />
                 </Card.Content>
             </Card.Root>

@@ -30,7 +30,6 @@
                 {#snippet children({ errors, processing })}
                     <div class="flex flex-col gap-1.5">
                         <Label for="name">Full Name</Label>
-                        <!-- svelte-ignore a11y_autofocus -->
                         <Input
                             id="name"
                             name="name"

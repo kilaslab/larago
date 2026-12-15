@@ -28,7 +28,7 @@ With no options, the installer asks. Any option you pass is not asked again.
 
 - One SQL database is required, because users, sessions, cache tables and migrations live in SQL. If you pick only `mongo` or `redis`, the installer adds SQLite and tells you.
 - With several SQL databases, the first one in the order SQLite, PostgreSQL, MySQL becomes `DATABASE_URL`. The others are in `.env.example` as comments, and their drivers are compiled in, so a switch is a change in `.env` only.
-- `--theme` and `--pm` do nothing for `api`, which has no frontend.
+- `--theme` and `--pm` do nothing for `api`, which has no frontend. Go code is checked by `go vet` and `gofmt` in every template.
 
 ## Package managers
 
@@ -37,6 +37,12 @@ The installer picks the package manager that ran it: `pnpm create` gives a pnpm 
 The project then uses it everywhere: the `package.json` scripts, `README.md`, `AGENTS.md`, the agent skills, the `Dockerfile` and the CI workflow.
 
 The starter ships npm's `package-lock.json`, which CI tests. For pnpm the installer runs `pnpm import` and for Bun `bun install` migrates it, so all three install the same versions. Then `package-lock.json` is removed and `pnpm-lock.yaml` or `bun.lock` takes its place. Commit that lockfile: the Dockerfile and CI install with `--frozen-lockfile`.
+
+## Lint and format
+
+UI projects lint with ESLint (`eslint-plugin-svelte`, `typescript-eslint`) and format with Prettier (`prettier-plugin-svelte`). The scripts are `lint`, `format`, `check` (svelte-check, ESLint and the Prettier check) and `check:fix`. CI runs `check`.
+
+We tried Biome and Oxlint too. Both are much faster, but neither covers a whole `.svelte` file yet: Biome's Svelte support is still partial and rejected valid Svelte 5 syntax in this template, Oxlint only reads the `<script>` part, and oxfmt does not format `.svelte`. So there is one setup, the one the Svelte team maintains plugins for.
 
 ## Examples
 
