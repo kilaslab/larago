@@ -31,3 +31,12 @@ node test/smoke.js api-full    # generate, build and test one preset
 ```
 
 CI runs all seven smoke presets against live PostgreSQL, MySQL, MongoDB and Redis.
+
+## Releasing the installer
+
+1. In a pull request, change `version` in `cli/package.json`.
+2. Merge the pull request into `main`.
+
+The `CLI publish` workflow then runs the CLI tests, publishes `create-larago` to npm with trusted publishing, and pushes the tag `create-larago@<version>`. If that version is already on npm, the workflow does nothing. To run it again after a failure, start it from the Actions tab.
+
+The npm package must list `kilaslab/larago` and `cli-publish.yml` as its trusted publisher (npmjs.com → package → Settings → Trusted publishing).

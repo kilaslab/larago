@@ -23,6 +23,8 @@ test('dashboard keeps the admin screens and drops maintainer files', () => {
         assert.ok(app.has('resources/js/pages/Users/Index.svelte'));
         assert.ok(app.has('usecases/user_usecase.go'));
         assert.ok(!app.has('cli'));
+        assert.ok(app.has('.github/workflows/ci.yml'));
+        for (const workflow of ['cli.yml', 'cli-publish.yml', 'site.yml']) assert.ok(!app.has(`.github/workflows/${workflow}`), workflow);
         assert.ok(!app.has('compose.yaml'));
         assert.ok(!app.has('services/mongodb'));
         assert.match(app.read('resources/css/app.css'), /themes\/ocean\.css/);
