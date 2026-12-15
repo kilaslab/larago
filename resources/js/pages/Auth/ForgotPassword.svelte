@@ -35,6 +35,6 @@
 
     {#snippet footer()}
         Remember your password?
-        <Link href="/login" class="font-medium text-primary hover:underline">Back to sign in</Link>
+        <Link href="/login" class="font-medium text-fu-accent-text hover:underline">Back to sign in</Link>
     {/snippet}
 </AuthLayout>

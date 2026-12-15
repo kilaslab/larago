@@ -18,7 +18,7 @@ A full-stack starter that compiles to **one binary**: Laravel for Go on the serv
 - **Authentication.** Log in, register, log out, forgot password, reset password and change password.
 - **Admin panel.** Dashboard with charts, user management, user access levels and a dynamic sidebar menu.
 - **Dynamic sidebar.** Create, edit, reorder (drag and drop) and limit menus to access levels. The menu tree is cached and cleared on each change.
-- **Svelte 5 UI.** shadcn-svelte components on Bits UI, Tailwind CSS v4, and a light and dark mode.
+- **Svelte 5 UI.** A dashboard and auth screens in the [Loopo](https://github.com/jubayer910/Loopo) design system, shadcn-svelte components on Bits UI, Tailwind CSS v4, five colour presets, and a light and dark mode.
 - **SQLite or PostgreSQL.** SQLite is the default. Change one line in `.env` to use PostgreSQL.
 - **Ready for agents.** `AGENTS.md` and `.agents/skills/` tell coding agents how this project works.
 
@@ -122,6 +122,7 @@ docker exec my-app ./app migrate --seed --force
 ├── resources/
 │   ├── css/app.css         # Tailwind CSS v4 and theme tokens
 │   ├── js/
+│   │   ├── components/loopo/  # Loopo dashboard components (charts, KPI cards, badges)
 │   │   ├── components/ui/  # shadcn-svelte components
 │   │   ├── layouts/        # AppLayout and AuthLayout
 │   │   ├── lib/            # Helpers (cn, icons, flash toast)
@@ -169,4 +170,5 @@ This project is open-source software under the [MIT license](LICENSE.md).
 
 - Based on [laravel-go-react-starter-kit](https://github.com/rahmatrdn/laravel-go-react-starter-kit) by [rahmatrdn](https://github.com/rahmatrdn).
 - Built on [Laravel for Go](https://go.laravel.com) by Laravel.
+- Dashboard design, tokens and components ported to Svelte from [Loopo](https://github.com/jubayer910/Loopo) by [Ingot UI](https://ingotui.com/systems/loopo) (MIT). Thanks to [@jubayer6910](https://x.com/jubayer6910) for open-sourcing it. See [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).
 - UI components from [shadcn-svelte](https://shadcn-svelte.com).

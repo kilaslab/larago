@@ -39,7 +39,7 @@
             <div class="flex flex-col gap-1.5">
                 <div class="flex items-center justify-between">
                     <Label for="password">Password</Label>
-                    <Link href="/forgot-password" class="text-xs font-medium text-primary hover:underline">
+                    <Link href="/forgot-password" class="text-xs font-medium text-fu-accent-text hover:underline">
                         Forgot password?
                     </Link>
                 </div>
@@ -64,6 +64,6 @@
 
     {#snippet footer()}
         Don't have an account?
-        <Link href="/register" class="font-medium text-primary hover:underline">Create an account</Link>
+        <Link href="/register" class="font-medium text-fu-accent-text hover:underline">Create an account</Link>
     {/snippet}
 </AuthLayout>
