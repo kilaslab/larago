@@ -151,9 +151,11 @@ func (h *AuthHandler) Register(r *web.Request) *web.Response {
 		Password: hashed,
 	}
 
+	// @lgs-if dashboard
 	if defaultLevel, err := model.Query[models.UserAccessLevel]().Where("slug", "=", "user").First(r); err == nil {
 		user.UserAccessLevelID = &defaultLevel.ID
 	}
+	// @lgs-end
 
 	if err := model.Create(r, &user); err != nil {
 		return web.Fail(err)

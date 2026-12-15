@@ -14,18 +14,22 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
+      # @lgs-if ui
       - uses: actions/setup-node@v4
         with:
           node-version: 22
           cache: npm
+      # @lgs-end
 
       - uses: actions/setup-go@v5
         with:
           go-version-file: go.mod
 
+      # @lgs-if ui
       - run: npm ci
       - run: npm run check
       - run: npm run build
+      # @lgs-end
 
       - name: Prepare .env
         run: |

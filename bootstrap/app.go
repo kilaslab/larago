@@ -66,7 +66,7 @@ func Options(public fs.FS) laravel.Options {
 		Views: resources.Views,
 
 		// Every listed driver is compiled in, so DATABASE_URL alone picks the
-		// database: sqlite:, postgres:// or mysql:// (MySQL and MariaDB).
+		// database: sqlite:, postgres://, mysql:// or mariadb://.
 		Drivers: []db.Driver{
 			sqlite.Driver,   // @lgs sqlite
 			postgres.Driver, // @lgs postgres

@@ -42,6 +42,7 @@
             created_at: '',
             updated_at: '',
         },
+        // @lgs-if dashboard
         {
             id: 2,
             parent_id: null,
@@ -66,6 +67,7 @@
             created_at: '',
             updated_at: '',
         },
+        // @lgs-end
     ];
 
     const shared = $derived(page.props as SharedProps);

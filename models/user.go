@@ -11,7 +11,7 @@ import (
 
 type User struct {
 	ID                int64      `json:"id"`
-	UserAccessLevelID *int64     `json:"user_access_level_id"`
+	UserAccessLevelID *int64     `json:"user_access_level_id"` // @lgs dashboard
 	Name              string     `json:"name"`
 	Email             string     `json:"email"`
 	EmailVerifiedAt   *time.Time `json:"email_verified_at"`
@@ -20,7 +20,7 @@ type User struct {
 	CreatedAt         time.Time  `json:"created_at"`
 	UpdatedAt         time.Time  `json:"updated_at"`
 
-	UserAccessLevel *UserAccessLevel `json:"user_access_level,omitzero" model:"belongs_to"`
+	UserAccessLevel *UserAccessLevel `json:"user_access_level,omitzero" model:"belongs_to"` // @lgs dashboard
 }
 
 func CurrentUser(ctx context.Context) *User {

@@ -4,7 +4,7 @@ import (
 	"context"
 
 	laravel "go.laravel.com"
-	"go.laravel.com/model"
+	"go.laravel.com/model" // @lgs dashboard
 
 	"app/database/factories"
 	"app/models"
@@ -15,7 +15,9 @@ var All = []laravel.Seeder{
 }
 
 func database(ctx context.Context) error {
-	// _, err := factories.User.CreateMany(ctx, 10)
+	var err error
+
+	// @lgs-if dashboard
 	superAdminLevel, err := factories.UserAccessLevel.Create(ctx, func(level *models.UserAccessLevel) {
 		level.Name = "Super Admin"
 		level.Slug = "super_admin"
@@ -112,10 +114,12 @@ func database(ctx context.Context) error {
 		return err
 	}
 
+	// @lgs-end
+
 	_, err = factories.User.Create(ctx, func(user *models.User) {
 		user.Name = "Test User"
 		user.Email = "test@example.com"
-		user.UserAccessLevelID = &adminLevel.ID
+		user.UserAccessLevelID = &adminLevel.ID // @lgs dashboard
 	})
 
 	return err
