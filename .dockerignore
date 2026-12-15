@@ -22,3 +22,7 @@ storage/framework/air-queue
 storage/framework/sessions/*
 storage/logs/*.log
 !storage/logs/.gitignore
+
+# Maintainer-only folders
+cli
+site

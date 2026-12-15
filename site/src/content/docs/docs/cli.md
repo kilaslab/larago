@@ -1,0 +1,43 @@
+---
+title: Installer options
+description: Every flag of create-laravel-go-svelte.
+---
+
+```bash
+npm create laravel-go-svelte@latest [directory] -- [options]
+npx create-laravel-go-svelte [directory] [options]
+```
+
+With no options, the installer asks. Any option you pass is not asked again.
+
+| Option | Values | Default |
+| --- | --- | --- |
+| `-t`, `--template` | `dashboard`, `barebone`, `api` | `dashboard` |
+| `-d`, `--db` | comma list of `sqlite`, `postgres`, `mysql`, `mongo`, `redis` | `sqlite` |
+| `--theme` | `loopo`, `ocean`, `forest`, `grape`, `mono` | `loopo` |
+| `-y`, `--yes` | accept defaults for anything not given | off |
+| `--no-install` | skip `go mod tidy`, `npm install`, `key:generate` and `migrate` | off |
+| `--print-prompt` | print a prompt for coding agents and exit | off |
+
+`pg`, `postgresql`, `mariadb` and `mongodb` work as names too.
+
+## Rules
+
+- One SQL database is required, because users, sessions, cache tables and migrations live in SQL. If you pick only `mongo` or `redis`, the installer adds SQLite and tells you.
+- With several SQL databases, the first one in the order SQLite, PostgreSQL, MySQL becomes `DATABASE_URL`. The others are in `.env.example` as comments, and their drivers are compiled in, so a switch is a change in `.env` only.
+- `--theme` does nothing for `api`.
+
+## Examples
+
+```bash
+# Full dashboard on PostgreSQL with Redis for sessions, cache and queues
+npx create-laravel-go-svelte acme --template dashboard --db postgres,redis --yes
+
+# Login and an empty shell on MySQL, with a MongoDB client, green brand colour
+npx create-laravel-go-svelte acme -t barebone -d mysql,mongo --theme forest -y
+
+# Go-only API, files only, install later
+npx create-laravel-go-svelte acme-api -t api -d sqlite -y --no-install
+```
+
+At the end, the installer prints the exact command that recreates the same setup.

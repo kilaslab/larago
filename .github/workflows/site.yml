@@ -1,0 +1,51 @@
+name: Site
+
+on:
+  pull_request:
+    paths: ['site/**', 'cli/src/**', '.github/workflows/site.yml']
+  push:
+    branches: [main]
+    paths: ['site/**', 'cli/src/**', '.github/workflows/site.yml']
+  # Deploying publishes the site, so it only runs when started by hand from
+  # the Actions tab, after GitHub Pages is set to "GitHub Actions".
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: site
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: site/package-lock.json
+      - run: npm ci
+      - run: npm run build
+        env:
+          SITE_URL: https://underworld14.github.io
+          BASE_PATH: /laravel-go-svelte
+      - uses: actions/upload-pages-artifact@v3
+        if: github.event_name == 'workflow_dispatch'
+        with:
+          path: site/dist
+
+  deploy:
+    if: github.event_name == 'workflow_dispatch'
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v4

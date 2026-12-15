@@ -4,7 +4,8 @@ import { basename, join, resolve } from 'node:path';
 import * as p from '@clack/prompts';
 
 import { generate } from './generate.js';
-import { DATABASES, DEFAULTS, normalize, parseCli, TEMPLATES, THEMES, usage } from './options.js';
+import { parseCli, usage } from './args.js';
+import { DATABASES, DEFAULTS, normalize, TEMPLATES, THEMES } from './options.js';
 import { agentPrompt, commandFor } from './prompt.js';
 
 function has(cmd) {
