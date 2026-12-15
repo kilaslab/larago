@@ -4,24 +4,27 @@ Start a SaaS on [Laravel for Go](https://go.laravel.com) + Inertia + Svelte 5 in
 
 ```bash
 npm create laravel-go-svelte@latest my-saas
+pnpm create laravel-go-svelte my-saas
+bun create laravel-go-svelte my-saas
 ```
 
-The installer asks three questions:
+The installer asks four questions:
 
 | Question | Choices |
 | --- | --- |
 | Template | `dashboard` (auth, Loopo analytics dashboard, users, access levels, sidebar menus), `barebone` (auth and an empty app shell), `api` (Go only, bearer token auth) |
 | Databases | any mix of `sqlite`, `postgres`, `mysql`, `mongo`, `redis`. One SQL database is required. |
 | Colour preset | `loopo`, `ocean`, `forest`, `grape`, `mono` |
+| Package manager | `npm`, `pnpm`, `bun`. The default is the one that ran the installer; `--pm` overrides it. |
 
 Skip the questions with flags:
 
 ```bash
 npx create-laravel-go-svelte my-api --template api --db postgres,redis --yes
-npx create-laravel-go-svelte my-app -t barebone -d mysql,mongo --theme forest -y --no-install
+npx create-laravel-go-svelte my-app -t barebone -d mysql,mongo --theme forest --pm bun -y --no-install
 ```
 
-Then it runs `go mod tidy`, `npm install`, `key:generate` and, on SQLite, `migrate --seed`. Pass `--no-install` to skip those.
+Then it runs `go mod tidy`, installs the packages, `key:generate` and, on SQLite, `migrate --seed`. Pass `--no-install` to skip those. With pnpm or Bun, the template's `package-lock.json` becomes `pnpm-lock.yaml` or `bun.lock` with the same versions.
 
 ## For AI agents
 

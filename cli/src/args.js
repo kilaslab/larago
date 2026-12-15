@@ -1,23 +1,27 @@
 import { parseArgs } from 'node:util';
 
-import { DATABASES, TEMPLATES, THEMES } from './options.js';
+import { DATABASES, PACKAGE_MANAGERS, TEMPLATES, THEMES } from './options.js';
 
 const USAGE = `Usage: npm create laravel-go-svelte@latest [directory] -- [options]
+       pnpm create laravel-go-svelte [directory] [options]
+       bun create laravel-go-svelte [directory] [options]
 
 Options:
   -t, --template <name>   ${Object.keys(TEMPLATES).join(' | ')} (default: dashboard)
   -d, --db <list>         comma list of ${Object.keys(DATABASES).join(', ')} (default: sqlite)
       --theme <name>      ${Object.keys(THEMES).join(' | ')} (default: loopo)
+      --pm <name>         ${Object.keys(PACKAGE_MANAGERS).join(' | ')} (default: the one running this command)
   -y, --yes               accept defaults for anything not given, no questions
-      --no-install        skip npm install, go mod tidy, key:generate and migrate
+      --no-install        skip the package install, go mod tidy, key:generate and migrate
       --print-prompt      print the copy-paste prompt for AI agents and exit
       --source <dir>      use a local checkout as the template (maintainers)
   -h, --help              show this help
 
 Examples:
   npm create laravel-go-svelte@latest my-saas
-  npx create-laravel-go-svelte my-api --template api --db postgres,redis --yes
-  npx create-laravel-go-svelte my-app -t barebone -d mysql,mongo --theme forest -y`;
+  pnpm create laravel-go-svelte my-saas --template barebone --db postgres,redis
+  bunx create-laravel-go-svelte my-api --template api --db postgres,redis --yes
+  npx create-laravel-go-svelte my-app -t barebone -d mysql,mongo --theme forest --pm pnpm -y`;
 
 export function usage() {
     return USAGE;
@@ -31,6 +35,8 @@ export function parseCli(argv) {
             template: { type: 'string', short: 't' },
             db: { type: 'string', short: 'd' },
             theme: { type: 'string' },
+            pm: { type: 'string' },
+            'package-manager': { type: 'string' },
             yes: { type: 'boolean', short: 'y', default: false },
             install: { type: 'boolean', default: true },
             'no-install': { type: 'boolean', default: false },
@@ -46,6 +52,7 @@ export function parseCli(argv) {
         template: values.template,
         databases: values.db === undefined ? undefined : splitList(values.db),
         theme: values.theme,
+        packageManager: (values.pm ?? values['package-manager'])?.trim().toLowerCase(),
         yes: values.yes,
         install: values.install && !values['no-install'],
         printPrompt: values['print-prompt'],

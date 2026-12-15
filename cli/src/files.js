@@ -1,5 +1,8 @@
 // Edits that are easier as code than as markers: .env.example, compose.yaml,
-// the colour preset, package.json and the agent skills lock.
+// the colour preset, package.json, the agent skills lock and the package
+// manager's commands.
+
+import { commandsFor, rewriteCommands } from './pm.js';
 
 const DATABASE_URLS = {
     sqlite: 'sqlite:storage/database.sqlite',
@@ -102,4 +105,53 @@ export function slug(name) {
             .replace(/[^a-z0-9]+/g, '-')
             .replace(/^-+|-+$/g, '') || 'app'
     );
+}
+
+// The Dockerfile's frontend stage for pnpm and Bun. npm is what the template
+// ships. Bun's binary is copied into the Node image, because Vite and
+// svelte-check still start through node.
+const DOCKER_SETUP = {
+    pnpm: 'RUN npm install -g pnpm@10',
+    bun: 'COPY --from=oven/bun:1-alpine /usr/local/bin/bun /usr/local/bin/bun',
+};
+
+export function dockerfileFor(text, pm) {
+    if (pm === 'npm') return text;
+    const c = commandsFor(pm);
+    return text
+        .replace(/^(WORKDIR \/app\n)(\nCOPY package\.json package-lock\.json \.\/)/m, `$1${DOCKER_SETUP[pm]}\n$2`)
+        .replace('COPY package.json package-lock.json ./', `COPY package.json ${c.lockfile} ./`)
+        .replace(/^RUN npm ci$/m, `RUN ${c.ci}`)
+        .replace(/npm run build/g, `${c.run} build`);
+}
+
+// The generated project's CI workflow, set up for the picked package manager.
+export function ciFor(text, pm) {
+    if (pm === 'npm') return text;
+    const c = commandsFor(pm);
+    let out = text;
+    if (pm === 'pnpm') {
+        out = out.replace(
+            /^( *)- uses: actions\/setup-node@v4\n/m,
+            '$1- uses: pnpm/action-setup@v4\n$1  with:\n$1    version: 10\n$1- uses: actions/setup-node@v4\n',
+        );
+        out = out.replace(/^( *)cache: npm$/m, '$1cache: pnpm');
+    } else {
+        out = out.replace(/^( *)cache: npm\n/m, '');
+        out = out.replace(/^( *)- uses: actions\/setup-node@v4\n((?:\1 {2}.*\n)*)/m, '$1- uses: actions/setup-node@v4\n$2$1- uses: oven-sh/setup-bun@v2\n');
+    }
+    return out
+        .replace(/^( *- run: )npm ci$/m, `$1${c.ci}`)
+        .replace(/^( *- run: )npm run /gm, `$1${c.run} `);
+}
+
+const REQUIREMENT = {
+    pnpm: '| pnpm | 10 or later (`npm install -g pnpm`) | `pnpm --version` |',
+    bun: '| Bun | 1.2 or later ([bun.sh](https://bun.sh)) | `bun --version` |',
+};
+
+// installGuideFor swaps the npm row in docs/installation.md's requirements.
+export function installGuideFor(text, pm) {
+    if (pm === 'npm') return text;
+    return rewriteCommands(text.replace(/^\| npm \| comes with Node\.js \| `npm --version` \|$/m, REQUIREMENT[pm]), pm);
 }

@@ -1,6 +1,10 @@
 // Choices and their rules. No Node imports here: the website's configurator
 // runs this file in the browser.
 
+import { PACKAGE_MANAGERS } from './pm.js';
+
+export { PACKAGE_MANAGERS };
+
 export const TEMPLATES = {
     dashboard: 'Dashboard: auth, Loopo analytics dashboard, users, access levels and sidebar menus',
     barebone: 'Barebone: auth and an empty Loopo app shell',
@@ -22,7 +26,7 @@ export const THEMES = {
     mono: 'Mono (black and white)',
 };
 
-export const DEFAULTS = { template: 'dashboard', databases: ['sqlite'], theme: 'loopo' };
+export const DEFAULTS = { template: 'dashboard', databases: ['sqlite'], theme: 'loopo', packageManager: 'npm' };
 
 // normalize checks choices and fills in what the rest of the installer needs.
 export function normalize(choices) {
@@ -31,6 +35,11 @@ export function normalize(choices) {
 
     const theme = choices.theme ?? DEFAULTS.theme;
     if (!(theme in THEMES)) throw new Error(`Unknown theme "${theme}". Pick ${Object.keys(THEMES).join(', ')}.`);
+
+    const packageManager = choices.packageManager ?? DEFAULTS.packageManager;
+    if (!(packageManager in PACKAGE_MANAGERS)) {
+        throw new Error(`Unknown package manager "${packageManager}". Pick ${Object.keys(PACKAGE_MANAGERS).join(', ')}.`);
+    }
 
     const picked = [...new Set(choices.databases ?? DEFAULTS.databases)];
     for (const db of picked) {
@@ -44,7 +53,7 @@ export function normalize(choices) {
     }
     const databases = Object.keys(DATABASES).filter((db) => picked.includes(db));
 
-    return { template, theme, databases, primary: databases.find((db) => SQL_DATABASES.includes(db)), notes };
+    return { template, theme, packageManager, databases, primary: databases.find((db) => SQL_DATABASES.includes(db)), notes };
 }
 
 export function flagsFor({ template, databases }) {

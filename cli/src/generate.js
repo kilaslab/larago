@@ -6,7 +6,8 @@ import { fileURLToPath } from 'node:url';
 import { applyMarkers, hasMarkers } from './markers.js';
 import { flagsFor, DATABASES, TEMPLATES, THEMES } from './options.js';
 import { FRONTEND_SKILLS, isRemoved, removals } from './plan.js';
-import { compose, configureEnv, dropSkills, setPackageName, setTheme } from './files.js';
+import { ciFor, compose, configureEnv, dockerfileFor, dropSkills, installGuideFor, setPackageName, setTheme } from './files.js';
+import { rewriteCommands } from './pm.js';
 
 const CLI_ROOT = fileURLToPath(new URL('..', import.meta.url));
 const SKIP = [/^node_modules\//, /^\.git\//, /^public\/build\//, /^public\/hot$/, /^\.env$/, /^storage\/.*\.sqlite/, /(^|\/)\.DS_Store$/];
@@ -96,6 +97,8 @@ export function generate({ source, target, opts, name }) {
     const readme = readFileSync(join(CLI_ROOT, 'templates', 'README.md'), 'utf8');
     writeFileSync(join(target, 'README.md'), renderReadme(readme, opts, name, flags));
 
+    usePackageManager(target, opts.packageManager ?? 'npm');
+
     const leftover = listFiles(target).filter((file) => {
         const text = readFileSync(join(target, file), 'utf8');
         return /@lgs[\s-]/.test(text);
@@ -103,6 +106,26 @@ export function generate({ source, target, opts, name }) {
     if (leftover.length) throw new Error(`Unprocessed template markers in ${leftover.join(', ')}`);
 
     return { files: written.length, removed };
+}
+
+// Files whose npm commands follow the picked package manager. The
+// shadcn-svelte skill already lists all three runners, so it stays as is.
+const COMMAND_FILES = [
+    'package.json',
+    'README.md',
+    'AGENTS.md',
+    'main.go',
+    'bootstrap/assets.go',
+    '.agents/skills/inertia-frontend/SKILL.md',
+    '.agents/skills/svelte-code-writer/SKILL.md',
+];
+
+function usePackageManager(target, pm) {
+    if (pm === 'npm') return;
+    for (const file of COMMAND_FILES) edit(target, file, (text) => rewriteCommands(text, pm));
+    edit(target, 'docs/installation.md', (text) => installGuideFor(text, pm));
+    edit(target, 'Dockerfile', (text) => dockerfileFor(text, pm));
+    edit(target, '.github/workflows/ci.yml', (text) => ciFor(text, pm));
 }
 
 export function renderReadme(text, opts, name, flags) {

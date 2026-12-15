@@ -17,12 +17,22 @@ laravel-go-svelte is a SaaS starter on [Laravel for Go](https://go.laravel.com).
 
 <Steps>
 
-1. Run the installer and answer three questions: template, databases and colour preset.
+1. Run the installer with your package manager and answer four questions: template, databases, colour preset and package manager.
 
    <Tabs>
    <TabItem label="npm">
    ```bash
    npm create laravel-go-svelte@latest my-saas
+   ```
+   </TabItem>
+   <TabItem label="pnpm">
+   ```bash
+   pnpm create laravel-go-svelte my-saas
+   ```
+   </TabItem>
+   <TabItem label="Bun">
+   ```bash
+   bun create laravel-go-svelte my-saas
    ```
    </TabItem>
    <TabItem label="npx, no questions">
@@ -32,7 +42,7 @@ laravel-go-svelte is a SaaS starter on [Laravel for Go](https://go.laravel.com).
    </TabItem>
    </Tabs>
 
-   The installer runs `go mod tidy`, `npm install` and `key:generate`. On SQLite it also migrates and seeds the database.
+   The installer runs `go mod tidy`, installs the packages with the package manager you picked, and runs `key:generate`. On SQLite it also migrates and seeds the database.
 
 2. Start the database servers if you picked any:
 
@@ -42,7 +52,7 @@ laravel-go-svelte is a SaaS starter on [Laravel for Go](https://go.laravel.com).
    go run . migrate --seed
    ```
 
-3. Start the app. `npm run dev` runs the Go server with live reload, the queue worker and Vite together.
+3. Start the app. `npm run dev` (or `pnpm run dev`, `bun run dev`) runs the Go server with live reload, the queue worker and Vite together.
 
    ```bash
    npm run dev
