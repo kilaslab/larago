@@ -2,14 +2,17 @@
 //   node test/smoke.js                 all cases
 //   node test/smoke.js api-full        one case by name
 // SMOKE_NODE_MODULES=/path/to/node_modules links an existing install instead
-// of running npm ci for every UI case (handy locally).
+// of running npm ci for every npm UI case (handy locally). pnpm and Bun cases
+// always install, because converting the lockfile is what they test.
 import { execFileSync } from 'node:child_process';
-import { copyFileSync, existsSync, mkdtempSync, rmSync, symlinkSync } from 'node:fs';
+import { copyFileSync, existsSync, mkdtempSync, readFileSync, rmSync, symlinkSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 
 import { generate } from '../src/generate.js';
+import { installFrontend } from '../src/install.js';
 import { normalize } from '../src/options.js';
+import { commandsFor } from '../src/pm.js';
 
 export const CASES = {
     'dashboard-sqlite': { template: 'dashboard', databases: ['sqlite'], theme: 'loopo' },
@@ -19,6 +22,8 @@ export const CASES = {
     'barebone-all': { template: 'barebone', databases: ['sqlite', 'mongo', 'redis'], theme: 'mono' },
     'api-sqlite': { template: 'api', databases: ['sqlite'] },
     'api-full': { template: 'api', databases: ['postgres', 'mysql', 'mongo', 'redis'] },
+    'pnpm-dashboard-sqlite': { template: 'dashboard', databases: ['sqlite'], theme: 'loopo', packageManager: 'pnpm' },
+    'bun-barebone-postgres-redis': { template: 'barebone', databases: ['postgres', 'redis'], theme: 'grape', packageManager: 'bun' },
 };
 
 // Root users, because tests create a database per test process.
@@ -62,10 +67,22 @@ function smoke(name, choices) {
         else sh('go', ['test', '-run', '^$', './...'], target);
 
         if (existsSync(join(target, 'package.json'))) {
-            if (process.env.SMOKE_NODE_MODULES) symlinkSync(process.env.SMOKE_NODE_MODULES, join(target, 'node_modules'));
-            else sh('npm', ['ci', '--no-audit', '--no-fund'], target);
-            sh('npm', ['run', 'check'], target);
-            sh('npm', ['run', 'build'], target);
+            const pm = opts.packageManager;
+            if (pm === 'npm' && process.env.SMOKE_NODE_MODULES) symlinkSync(process.env.SMOKE_NODE_MODULES, join(target, 'node_modules'));
+            else if (pm === 'npm') sh('npm', ['ci', '--no-audit', '--no-fund'], target);
+            else {
+                // The same steps the installer runs, then the lockfile must hold.
+                installFrontend(target, pm, (cmd, args, cwd) => (sh(cmd, args, cwd), true));
+                const { ci, lockfile } = commandsFor(pm);
+                if (existsSync(join(target, 'package-lock.json'))) throw new Error('package-lock.json is still there');
+                if (!existsSync(join(target, lockfile))) throw new Error(`${lockfile} was not written`);
+                const [cmd, ...args] = ci.split(' ');
+                sh(cmd, args, target);
+                if (!readFileSync(join(target, 'package.json'), 'utf8').includes(`${pm} run dev:server`)) throw new Error(`package.json scripts do not use ${pm}`);
+            }
+            const [run, ...runArgs] = commandsFor(pm).run.split(' ');
+            sh(run, [...runArgs, 'check'], target);
+            sh(run, [...runArgs, 'build'], target);
         }
         console.log(`ok ${name}`);
     } finally {

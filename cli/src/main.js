@@ -5,7 +5,9 @@ import * as p from '@clack/prompts';
 
 import { generate } from './generate.js';
 import { parseCli, usage } from './args.js';
-import { DATABASES, DEFAULTS, normalize, TEMPLATES, THEMES } from './options.js';
+import { dropNpmLockfile, installFrontend } from './install.js';
+import { DATABASES, DEFAULTS, normalize, PACKAGE_MANAGERS, TEMPLATES, THEMES } from './options.js';
+import { commandsFor, detectPackageManager } from './pm.js';
 import { agentPrompt, commandFor } from './prompt.js';
 
 function has(cmd) {
@@ -60,7 +62,18 @@ async function ask(cli) {
                       options: Object.entries(THEMES).map(([value, label]) => ({ value, label })),
                   }),
               ));
-    return { directory, template, databases, theme };
+    const packageManager =
+        cli.packageManager ??
+        (template === 'api'
+            ? cli.detectedPackageManager
+            : cancelled(
+                  await p.select({
+                      message: 'Package manager',
+                      initialValue: cli.detectedPackageManager,
+                      options: Object.entries(PACKAGE_MANAGERS).map(([value, label]) => ({ value, label, hint: has(value) ? undefined : 'not installed' })),
+                  }),
+              ));
+    return { directory, template, databases, theme, packageManager };
 }
 
 export async function main(argv) {
@@ -75,15 +88,19 @@ export async function main(argv) {
         console.log(usage());
         return 0;
     }
+    // pnpm create and bun create pass themselves on in npm_config_user_agent.
+    cli.detectedPackageManager = detectPackageManager(process.env.npm_config_user_agent);
     if (cli.printPrompt) {
-        const given = cli.template || cli.databases || cli.theme;
-        console.log(agentPrompt(given ? normalize(cli) : null, cli.directory));
+        const given = cli.template || cli.databases || cli.theme || cli.packageManager;
+        console.log(agentPrompt(given ? normalize({ ...cli, packageManager: cli.packageManager ?? cli.detectedPackageManager }) : null, cli.directory));
         return 0;
     }
 
     const interactive = !cli.yes && process.stdin.isTTY;
     if (interactive) p.intro('create-laravel-go-svelte');
-    const choices = interactive ? await ask(cli) : { ...cli, directory: cli.directory ?? 'my-saas' };
+    const choices = interactive
+        ? await ask(cli)
+        : { ...cli, directory: cli.directory ?? 'my-saas', packageManager: cli.packageManager ?? cli.detectedPackageManager };
 
     let opts;
     try {
@@ -115,21 +132,31 @@ export async function main(argv) {
         } else {
             log(interactive, 'Go was not found. Install Go 1.27+ and run go mod tidy in the project.');
         }
-        if (opts.template !== 'api' && existsSync(join(target, 'package.json'))) run('npm', ['install'], target);
     }
+    const frontend = opts.template !== 'api' && existsSync(join(target, 'package.json'));
+    const pm = commandsFor(opts.packageManager);
+    let installed = false;
+    if (frontend && cli.install && has(opts.packageManager)) {
+        installed = installFrontend(target, opts.packageManager, run);
+        if (!installed) log(interactive, `${pm.install} failed. Fix the error above, then run it again in the project.`);
+    } else if (frontend) {
+        if (cli.install) log(interactive, `${opts.packageManager} was not found. Install it, then run ${pm.install} in the project.`);
+        dropNpmLockfile(target, opts.packageManager);
+    }
+    const goDone = cli.install && go;
 
     const steps = [`cd ${choices.directory}`];
     if (opts.databases.some((db) => db !== 'sqlite')) steps.push('docker compose up -d');
-    if (!cli.install) steps.push('go mod tidy', 'cp .env.example .env', 'go run . key:generate');
-    if (!cli.install || opts.primary !== 'sqlite') steps.push('go run . migrate --seed');
+    if (!goDone) steps.push('go mod tidy', 'cp .env.example .env', 'go run . key:generate');
+    if (!goDone || opts.primary !== 'sqlite') steps.push('go run . migrate --seed');
     if (opts.template !== 'api') {
-        if (!cli.install) steps.push('npm install');
-        steps.push('npm run dev');
+        if (!installed) steps.push(pm.install);
+        steps.push(`${pm.run} dev`);
     } else {
         steps.push('go run github.com/air-verse/air@v1.67.4');
     }
 
-    const next = `${steps.join('\n')}\n\nSame setup again: ${commandFor(opts, name)}\nPrompt for AI agents: npx create-laravel-go-svelte --print-prompt`;
+    const next = `${steps.join('\n')}\n\nSame setup again: ${commandFor(opts, name)}\nPrompt for AI agents: ${pm.exec} create-laravel-go-svelte --print-prompt`;
     if (interactive) {
         p.note(next, 'Next steps');
         p.outro('Happy building.');

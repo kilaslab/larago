@@ -16,7 +16,7 @@ Pick what you need in one command, and skip the rest.
 </div>
 
 ```bash
-npm create laravel-go-svelte@latest my-saas
+npm create laravel-go-svelte@latest my-saas   # or: pnpm create laravel-go-svelte · bun create laravel-go-svelte
 ```
 
 <!-- Screenshot: save docs/images/dashboard.png, then replace this comment with
@@ -24,13 +24,14 @@ npm create laravel-go-svelte@latest my-saas
 
 ## Why
 
-Starting a SaaS from a big boilerplate means deleting what you do not need, and your coding agent pays for every file it reads on the way. This starter asks three questions and copies only the answers:
+Starting a SaaS from a big boilerplate means deleting what you do not need, and your coding agent pays for every file it reads on the way. This starter asks four questions and copies only the answers:
 
 | Question | Choices |
 | :--- | :--- |
 | **Template** | `dashboard`: auth, analytics dashboard, users, access levels, sidebar menus · `barebone`: auth and an empty app shell · `api`: Go only, bearer tokens |
 | **Databases** | any mix of SQLite, PostgreSQL, MySQL/MariaDB, MongoDB and Redis |
 | **Colour preset** | `loopo` (orange), `ocean`, `forest`, `grape`, `mono` |
+| **Package manager** | `npm`, `pnpm` or `bun`, picked up from the command you ran |
 
 Every combination is generated, built and tested in CI against real PostgreSQL, MySQL, MongoDB and Redis servers.
 
@@ -45,14 +46,14 @@ Every combination is generated, built and tested in CI against real PostgreSQL, 
 
 ## Quick start
 
-You need Go 1.27+ and Node.js 22+ (Go only for the `api` template).
+You need Go 1.27+ and Node.js 22+ (Go only for the `api` template). pnpm 10+ and Bun 1.2+ work too: the project's scripts, docs, Dockerfile and CI follow the one you use.
 
 ```bash
 npm create laravel-go-svelte@latest my-saas
 cd my-saas
 docker compose up -d        # only if you picked a database server
 go run . migrate --seed     # the installer already did this on SQLite
-npm run dev
+npm run dev                 # or: pnpm run dev, bun run dev
 ```
 
 Open http://localhost:8000 and sign in as `test@example.com` with the password `password`.
@@ -62,6 +63,7 @@ Skip the questions with flags:
 ```bash
 npx create-laravel-go-svelte my-saas --template dashboard --db postgres,redis --theme ocean --yes
 npx create-laravel-go-svelte my-api  --template api --db mysql,mongo --yes
+pnpm dlx create-laravel-go-svelte my-app --template barebone --db sqlite --pm pnpm --yes
 ```
 
 All options are in the [installer docs](site/src/content/docs/docs/cli.md).

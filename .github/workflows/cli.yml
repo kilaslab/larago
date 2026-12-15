@@ -40,6 +40,8 @@ jobs:
           - barebone-all
           - api-sqlite
           - api-full
+          - pnpm-dashboard-sqlite
+          - bun-barebone-postgres-redis
     services:
       postgres:
         image: postgres:17-alpine
@@ -71,6 +73,10 @@ jobs:
           cache-dependency-path: |
             package-lock.json
             cli/package-lock.json
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 10
+      - uses: oven-sh/setup-bun@v2
       - uses: actions/setup-go@v5
         with:
           go-version-file: go.mod
@@ -81,3 +87,44 @@ jobs:
         working-directory: cli
         env:
           SMOKE_LIVE: '1'
+
+  # The real installer end to end with each package manager, then the
+  # generated Dockerfile builds an image that answers its health check.
+  docker:
+    name: docker (${{ matrix.pm }})
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        pm: [npm, pnpm, bun]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 10
+      - uses: oven-sh/setup-bun@v2
+      - uses: actions/setup-go@v5
+        with:
+          go-version-file: go.mod
+      - run: npm ci
+        working-directory: cli
+      - name: Create a project with ${{ matrix.pm }}
+        run: node cli/bin/create-laravel-go-svelte.js "$RUNNER_TEMP/app" --template barebone --db sqlite --pm ${{ matrix.pm }} --yes --source .
+      - name: Check the lockfile
+        run: |
+          case "${{ matrix.pm }}" in
+            npm) test -f "$RUNNER_TEMP/app/package-lock.json" ;;
+            pnpm) test -f "$RUNNER_TEMP/app/pnpm-lock.yaml" && test ! -f "$RUNNER_TEMP/app/package-lock.json" ;;
+            bun) test -f "$RUNNER_TEMP/app/bun.lock" && test ! -f "$RUNNER_TEMP/app/package-lock.json" ;;
+          esac
+      - name: Build the image
+        run: docker build -t app "$RUNNER_TEMP/app"
+      - name: Run it
+        run: |
+          docker run -d --name app -p 8000:8000 -e APP_KEY="$(grep '^APP_KEY=' "$RUNNER_TEMP/app/.env" | cut -d= -f2-)" app
+          for i in $(seq 1 30); do curl -fsS http://127.0.0.1:8000/up && exit 0; sleep 1; done
+          docker logs app
+          exit 1

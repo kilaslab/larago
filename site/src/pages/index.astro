@@ -2,7 +2,7 @@
 import '@fontsource-variable/geist';
 import '@fontsource-variable/geist-mono';
 import '../styles/landing.css';
-import { DATABASES, TEMPLATES, THEMES } from '../../../cli/src/options.js';
+import { DATABASES, PACKAGE_MANAGERS, TEMPLATES, THEMES } from '../../../cli/src/options.js';
 
 const base = import.meta.env.BASE_URL.replace(/\/?$/, '/');
 const repo = 'https://github.com/underworld14/laravel-go-svelte';
@@ -14,7 +14,7 @@ const accents: Record<string, string> = {
     mono: '#202020',
 };
 const features = [
-    ['One command', 'npm create laravel-go-svelte asks three questions and copies only what you picked. No dead code to delete.'],
+    ['One command', 'npm, pnpm or bun create asks a few questions and copies only what you picked. No dead code to delete.'],
     ['One binary', 'Laravel for Go serves the API and the built Svelte app from a single static Go binary.'],
     ['Loopo dashboard', 'KPI cards, line, bar and donut charts, cohort heatmap and tables, ported to Svelte 5 from Loopo.'],
     ['Any database mix', 'SQLite, PostgreSQL, MySQL, MongoDB and Redis. Pick any set and get the drivers, .env and compose.yaml.'],
@@ -65,6 +65,7 @@ const features = [
                     <code>npm create laravel-go-svelte@latest</code>
                     <button type="button" data-copy="npm create laravel-go-svelte@latest">Copy</button>
                 </div>
+                <p class="alt">or <code>pnpm create laravel-go-svelte</code> · <code>bun create laravel-go-svelte</code></p>
                 <div class="cta">
                     <a class="btn primary" href={`${base}docs/getting-started/`}>Get started</a>
                     <a class="btn" href={repo}>Star on GitHub</a>
@@ -164,6 +165,17 @@ const features = [
                             ))
                         }
                     </fieldset>
+                    <fieldset data-pm-field>
+                        <legend>Package manager</legend>
+                        {
+                            Object.entries(PACKAGE_MANAGERS).map(([value, label], i) => (
+                                <label class="chip">
+                                    <input type="radio" name="pm" value={value} checked={i === 0} />
+                                    <span>{label}</span>
+                                </label>
+                            ))
+                        }
+                    </fieldset>
                     <label class="name">
                         <span>Folder</span>
                         <input name="name" value="my-saas" pattern="[A-Za-z0-9._-]+" />
@@ -206,6 +218,7 @@ const features = [
             const out = (name: string) => document.querySelector<HTMLElement>(`[data-output="${name}"]`)!;
             const note = document.querySelector<HTMLElement>('[data-note]')!;
             const themeField = document.querySelector<HTMLFieldSetElement>('[data-theme-field]')!;
+            const pmField = document.querySelector<HTMLFieldSetElement>('[data-pm-field]')!;
 
             function render() {
                 const data = new FormData(form);
@@ -215,8 +228,10 @@ const features = [
                     template,
                     databases: data.getAll('db').map(String),
                     theme: String(data.get('theme')),
+                    packageManager: String(data.get('pm')),
                 });
                 themeField.disabled = template === 'api';
+                pmField.disabled = template === 'api';
                 out('command').textContent = commandFor(opts, name);
                 out('prompt').textContent = agentPrompt(opts, name);
                 note.hidden = !opts.notes.length;

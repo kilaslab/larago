@@ -75,5 +75,59 @@ test('the agent prompt carries the exact command', () => {
     const opts = normalize({ template: 'barebone', databases: ['postgres'], theme: 'mono' });
     assert.equal(commandFor(opts, 'acme'), 'npx create-laravel-go-svelte@latest acme --template barebone --db postgres --theme mono --yes');
     assert.match(agentPrompt(opts, 'acme'), /--template barebone --db postgres --theme mono --yes/);
-    assert.match(agentPrompt(null), /Ask me these three questions/);
+    assert.match(agentPrompt(opts, 'acme'), /npm run check and npm run build/);
+    assert.match(agentPrompt(null), /Ask me these four questions/);
+});
+
+test('commands follow the picked package manager', () => {
+    const opts = normalize({ template: 'dashboard', databases: ['sqlite'], packageManager: 'pnpm' });
+    assert.equal(commandFor(opts, 'acme'), 'pnpm dlx create-laravel-go-svelte@latest acme --template dashboard --db sqlite --theme loopo --pm pnpm --yes');
+    assert.match(agentPrompt(opts, 'acme'), /pnpm run check and pnpm run build/);
+    const bun = normalize({ template: 'barebone', packageManager: 'bun' });
+    assert.match(commandFor(bun, 'acme'), /^bunx create-laravel-go-svelte@latest .* --pm bun --yes$/);
+    // The api template has no frontend, so the package manager plays no part.
+    const api = normalize({ template: 'api', packageManager: 'bun' });
+    assert.equal(commandFor(api, 'acme'), 'npx create-laravel-go-svelte@latest acme --template api --db sqlite --yes');
+});
+
+// Files that mention the package manager in a generated UI project.
+const PM_FILES = ['package.json', 'README.md', 'AGENTS.md', 'docs/installation.md', 'Dockerfile', '.github/workflows/ci.yml', '.agents/skills/inertia-frontend/SKILL.md', '.agents/skills/svelte-code-writer/SKILL.md'];
+
+for (const [pm, lockfile] of [['pnpm', 'pnpm-lock.yaml'], ['bun', 'bun.lock']]) {
+    test(`${pm} projects use ${pm} everywhere`, () => {
+        const app = make({ template: 'dashboard', databases: ['sqlite'], packageManager: pm });
+        try {
+            for (const file of PM_FILES) {
+                assert.doesNotMatch(app.read(file), /\bnpm (run|ci|create)\b|\bnpm install(?! -g pnpm)|\bnpx\b|package-lock/, file);
+            }
+            const pkg = JSON.parse(app.read('package.json'));
+            assert.match(pkg.scripts.dev, new RegExp(`"${pm} run dev:server"`));
+            assert.match(pkg.scripts.check, new RegExp(`^${pm} run types:check`));
+            const docker = app.read('Dockerfile');
+            assert.match(docker, new RegExp(`COPY package\\.json ${lockfile.replace('.', '\\.')} \\./`));
+            assert.match(docker, new RegExp(`RUN ${pm} install --frozen-lockfile`));
+            assert.match(docker, new RegExp(`${pm} run build`));
+            const ci = app.read('.github/workflows/ci.yml');
+            assert.match(ci, new RegExp(`- run: ${pm} install --frozen-lockfile`));
+            assert.match(ci, new RegExp(`- run: ${pm} run check`));
+            assert.match(ci, pm === 'pnpm' ? /pnpm\/action-setup@v4[\s\S]*cache: pnpm/ : /oven-sh\/setup-bun@v2/);
+            assert.match(app.read('docs/installation.md'), new RegExp(`\\| ${pm === 'pnpm' ? 'pnpm' : 'Bun'} \\|`));
+            // The lockfile is converted at install time, so the template's npm one is still here.
+            assert.ok(app.has('package-lock.json'));
+        } finally {
+            app.done();
+        }
+    });
+}
+
+test('npm projects keep the template as it is', () => {
+    const app = make({ template: 'barebone', databases: ['sqlite'] });
+    try {
+        assert.match(app.read('Dockerfile'), /RUN npm ci/);
+        assert.match(app.read('.github/workflows/ci.yml'), /cache: npm/);
+        assert.doesNotMatch(app.read('.github/workflows/ci.yml'), /pnpm|setup-bun|bun (install|run)/);
+        assert.match(JSON.parse(app.read('package.json')).scripts.dev, /"npm run dev:server"/);
+    } finally {
+        app.done();
+    }
 });
