@@ -78,3 +78,28 @@ func (h *PostHandler) Index(r *web.Request) *web.Response {
 
 `services/mongodb` wraps the official driver (`go.mongodb.org/mongo-driver/v2`). Its live test runs when `MONGO_URL` is set: `MONGO_URL=mongodb://127.0.0.1:27017 go test ./services/mongodb`.
 <!-- @lgs-end -->
+
+## Testing against real servers
+
+`tests/integration` checks the drivers this project uses, not only that they compile:
+
+- SQL: migrations create every table, and a user is created, read, updated and deleted on the database that `DATABASE_URL` names.
+- Cache and queue on the `database` driver: put, get, `Remember`, increment, forget and expiry, and a job that waits in the queue until a worker runs it.
+<!-- @lgs-if redis -->
+- Redis: the same cache and queue checks on Redis. They run only when `REDIS_URL` is set in the shell.
+- Sessions in Redis: a login whose session lives in Redis, also only with `REDIS_URL` set. <!-- @lgs ui -->
+<!-- @lgs-end -->
+<!-- @lgs-if mongo -->
+- MongoDB: the app's own Mongo service connects from `MONGO_URL`, and `services/mongodb` creates, reads, updates and deletes a document. They run only when `MONGO_URL` is set in the shell.
+<!-- @lgs-end -->
+
+Start the servers and point the tests at them:
+
+```bash
+docker compose up -d
+export REDIS_URL=redis://127.0.0.1:6379  # @lgs redis
+export MONGO_URL=mongodb://127.0.0.1:27017  # @lgs mongo
+go test ./...
+```
+
+Run the suite once per SQL database you support by changing `DATABASE_URL` for each run.

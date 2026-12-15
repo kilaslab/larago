@@ -53,7 +53,8 @@ export function removals(flags) {
     const paths = [...MAINTAINER_ONLY];
     if (!flags.dashboard) paths.push(...DASHBOARD_ONLY);
     if (flags.api) paths.push(...FRONTEND);
-    if (!flags.mongo) paths.push('services/mongodb');
+    if (!flags.mongo) paths.push('services/mongodb', 'tests/integration/mongo_test.go');
+    if (!flags.redis) paths.push('tests/integration/redis_test.go');
     return paths;
 }
 

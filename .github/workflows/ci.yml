@@ -11,6 +11,50 @@ permissions:
 jobs:
   app:
     runs-on: ubuntu-latest
+    # Tests run once per SQL database, with the other servers beside them.
+    strategy:
+      fail-fast: false
+      matrix:
+        database:
+          - sqlite:storage/database.sqlite # @lgs sqlite
+          - postgres://laravel:secret@127.0.0.1:5432/laravel?sslmode=disable # @lgs postgres
+          - mysql://root:secret@127.0.0.1:3306/laravel # @lgs mysql
+    # @lgs-if postgres | mysql | mongo | redis
+    services:
+      # @lgs-if postgres
+      postgres:
+        image: postgres:17-alpine
+        env:
+          POSTGRES_USER: laravel
+          POSTGRES_PASSWORD: secret
+          POSTGRES_DB: laravel
+        ports: ['5432:5432']
+        options: --health-cmd "pg_isready -U laravel" --health-interval 5s --health-timeout 5s --health-retries 10
+      # @lgs-end
+      # @lgs-if mysql
+      mysql:
+        image: mysql:8.4
+        env:
+          MYSQL_DATABASE: laravel
+          MYSQL_ROOT_PASSWORD: secret
+        ports: ['3306:3306']
+        options: --health-cmd "mysqladmin ping -psecret" --health-interval 5s --health-timeout 5s --health-retries 20
+      # @lgs-end
+      # @lgs-if mongo
+      mongo:
+        image: mongo:8
+        ports: ['27017:27017']
+      # @lgs-end
+      # @lgs-if redis
+      redis:
+        image: redis:8-alpine
+        ports: ['6379:6379']
+      # @lgs-end
+    # @lgs-end
+    env:
+      DATABASE_URL: ${{ matrix.database }}
+      MONGO_URL: mongodb://127.0.0.1:27017 # @lgs mongo
+      REDIS_URL: redis://127.0.0.1:6379 # @lgs redis
     steps:
       - uses: actions/checkout@v4
 
@@ -38,4 +82,4 @@ jobs:
 
       - run: go vet ./...
       - run: test -z "$(gofmt -l .)"
-      - run: go test ./...
+      - run: go test -count=1 ./...

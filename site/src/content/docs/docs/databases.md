@@ -33,6 +33,26 @@ cursor, err := posts.Find(r, bson.D{})
 
 Leave `MONGO_URL` empty to switch it off. `services/mongodb` wraps the official `go.mongodb.org/mongo-driver/v2`.
 
+## Tests that hit real servers
+
+Every project gets `tests/integration`, which proves the picked drivers work instead of only compiling:
+
+| Driver | What the tests do |
+| --- | --- |
+| SQLite, PostgreSQL, MySQL | Run every migration, then create, read, update and delete a user |
+| Database cache and queue | Put, get, `Remember`, increment, forget and expiry; a job waits in the queue until `queue:work` runs it |
+| Redis | The same cache and queue checks on Redis, plus a login whose session lives in Redis |
+| MongoDB | The app's Mongo service connects from `MONGO_URL`; a document is created, read, updated and deleted |
+
+Redis and MongoDB tests run when `REDIS_URL` or `MONGO_URL` is set in the shell, so `go test ./...` still passes on a laptop with no servers:
+
+```bash
+docker compose up -d
+REDIS_URL=redis://127.0.0.1:6379 MONGO_URL=mongodb://127.0.0.1:27017 go test ./...
+```
+
+The installer's own CI generates presets for every database, starts PostgreSQL, MySQL, MongoDB and Redis, and runs the generated tests once per SQL database in each preset.
+
 ## Switch later
 
 Each SQL driver is one import and one line in `Drivers` in `bootstrap/app.go`. Add one, set `DATABASE_URL`, and run `go mod tidy` and `go run . migrate --seed`. The data does not move between databases.
