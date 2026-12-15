@@ -1,0 +1,17 @@
+/* Colour preset: Grape violet. Swap this import in resources/css/app.css to change the brand colour. */
+:root {
+    --fu-accent: #7c3aed;
+    --fu-accent-soft: #f4efff;
+    --fu-accent-ink: #ffffff;
+    --fu-accent-text: #6425d0;
+    --fu-accent-grad: linear-gradient(180deg, #9461f1 0%, #7c3aed 100%);
+    --fu-tint-1: #e9ddff;
+}
+
+.dark {
+    --fu-accent: #7f4be0;
+    --fu-accent-soft: #2a1a47;
+    --fu-accent-text: #c0a2fb;
+    --fu-accent-grad: linear-gradient(180deg, #9165e8 0%, #7f4be0 100%);
+    --fu-tint-1: #2a1a47;
+}

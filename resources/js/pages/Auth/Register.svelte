@@ -84,6 +84,6 @@
 
     {#snippet footer()}
         Already have an account?
-        <Link href="/login" class="font-medium text-primary hover:underline">Sign in</Link>
+        <Link href="/login" class="font-medium text-fu-accent-text hover:underline">Sign in</Link>
     {/snippet}
 </AuthLayout>

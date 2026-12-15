@@ -16,7 +16,9 @@ This is a full-stack Laravel for Go application with an Inertia + Svelte 5 + Typ
 - `events/` & `listeners/` — Application events and listeners.
 - `database/` — Migrations, seeders, and factories.
 - `resources/js/pages/` — Inertia Svelte page components (`.svelte`).
-- `resources/js/components/ui/` — shadcn-svelte components.
+- `resources/js/components/ui/` — shadcn-svelte components, restyled to the Loopo tokens.
+- `resources/js/components/loopo/` — Loopo dashboard components (KPI cards, charts, badges). Import from `@/components/loopo`.
+- `resources/css/loopo/tokens.css` — Loopo design tokens (`--fu-*`); `resources/css/themes/*.css` — colour presets. Switch the preset by changing the import in `resources/css/app.css`. Use `fu-*` utilities (`bg-fu-surface`, `text-fu-muted`, `border-fu-line`) or the shadcn tokens, never raw colours.
 - `usecases/` and `repositories/sql/` — Business logic and SQL queries used by the handlers.
 - `tests/feature/` — Feature and direct component tests using `tests.New(t)`.
 

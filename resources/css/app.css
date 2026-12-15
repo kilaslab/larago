@@ -1,7 +1,13 @@
 @import 'tailwindcss';
 @import 'tw-animate-css';
 @import 'shadcn-svelte/tailwind.css';
-@import '@fontsource-variable/dm-sans';
+@import '@fontsource-variable/geist';
+@import '@fontsource-variable/geist-mono';
+
+/* Loopo design system by Ingot UI (MIT): https://github.com/jubayer910/Loopo */
+@import './loopo/tokens.css';
+/* Colour preset. Other presets: ocean.css, forest.css, grape.css, mono.css. */
+@import './themes/loopo.css';
 
 @custom-variant dark (&:is(.dark *));
 
@@ -9,18 +15,62 @@
 
 @source not '../../storage';
 
-@source inline("flex items-center justify-between gap-1 rounded-md border border-gray-200 border-gray-300 border-gray-900 bg-gray-900 hover:bg-gray-50 px-3 py-1.5 text-sm text-white text-gray-400 text-gray-700");
-
-@theme {
-    --font-sans:
-        'Instrument Sans', ui-sans-serif, system-ui, sans-serif, 'Apple Color Emoji', 'Segoe UI Emoji',
-        'Segoe UI Symbol', 'Noto Color Emoji';
-    --font-serif: 'Instrument Serif', ui-serif, Georgia, serif;
+/* Loopo utilities: bg-fu-surface, text-fu-ink, border-fu-line, rounded-fu-md, shadow-fu-card ... */
+@theme inline {
+    --color-fu-page: var(--fu-page);
+    --color-fu-surface: var(--fu-surface);
+    --color-fu-raised: var(--fu-raised);
+    --color-fu-sunken: var(--fu-sunken);
+    --color-fu-hover: var(--fu-hover);
+    --color-fu-line: var(--fu-line);
+    --color-fu-line-strong: var(--fu-line-strong);
+    --color-fu-ink: var(--fu-ink);
+    --color-fu-body: var(--fu-body);
+    --color-fu-muted: var(--fu-muted);
+    --color-fu-faint: var(--fu-faint);
+    --color-fu-accent: var(--fu-accent);
+    --color-fu-accent-soft: var(--fu-accent-soft);
+    --color-fu-accent-ink: var(--fu-accent-ink);
+    --color-fu-accent-text: var(--fu-accent-text);
+    --color-fu-series-2: var(--fu-series-2);
+    --color-fu-series-3: var(--fu-series-3);
+    --color-fu-series-4: var(--fu-series-4);
+    --color-fu-positive: var(--fu-positive);
+    --color-fu-positive-soft: var(--fu-positive-soft);
+    --color-fu-positive-text: var(--fu-positive-text);
+    --color-fu-negative: var(--fu-negative);
+    --color-fu-negative-soft: var(--fu-negative-soft);
+    --color-fu-negative-text: var(--fu-negative-text);
+    --color-fu-warning: var(--fu-warning);
+    --color-fu-warning-soft: var(--fu-warning-soft);
+    --color-fu-warning-text: var(--fu-warning-text);
+    --color-fu-selected: var(--fu-selected);
+    --color-fu-track: var(--fu-track);
+    --color-fu-track-soft: var(--fu-track-soft);
+    --color-fu-grid: var(--fu-grid);
+    --color-fu-grid-base: var(--fu-grid-base);
+    --color-fu-axis: var(--fu-axis);
+    --color-fu-tooltip: var(--fu-tooltip);
+    --color-fu-tooltip-line: var(--fu-tooltip-line);
+    --color-fu-inset: var(--fu-inset);
+    --color-fu-band: var(--fu-band);
+    --color-fu-scrim: var(--fu-scrim);
+    --radius-fu-xs: var(--fu-radius-xs);
+    --radius-fu-sm: var(--fu-radius-sm);
+    --radius-fu-md: var(--fu-radius-md);
+    --radius-fu-lg: var(--fu-radius-lg);
+    --radius-fu-xl: var(--fu-radius-xl);
+    --shadow-fu-card: var(--fu-shadow-card);
+    --shadow-fu-overlay: var(--fu-shadow-overlay);
+    --shadow-fu-button: var(--fu-shadow-button);
+    --font-fu-mono: var(--fu-font-mono);
 }
 
+/* shadcn-svelte tokens, mapped onto Loopo so every shadcn component follows the theme. */
 @theme inline {
-    --font-heading: var(--font-sans);
-    --font-sans: 'DM Sans Variable', sans-serif;
+    --font-sans: var(--fu-font);
+    --font-mono: var(--fu-font-mono);
+    --font-heading: var(--fu-font);
     --color-sidebar-ring: var(--sidebar-ring);
     --color-sidebar-border: var(--sidebar-border);
     --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
@@ -61,73 +111,40 @@
     --radius-4xl: calc(var(--radius) * 2.6);
 }
 
-:root {
-    --background: oklch(1 0 0);
-    --foreground: oklch(0.145 0.008 326);
-    --card: oklch(1 0 0);
-    --card-foreground: oklch(0.145 0.008 326);
-    --popover: oklch(1 0 0);
-    --popover-foreground: oklch(0.145 0.008 326);
-    --primary: oklch(0.511 0.096 186.391);
-    --primary-foreground: oklch(0.984 0.014 180.72);
-    --secondary: oklch(0.967 0.001 286.375);
-    --secondary-foreground: oklch(0.21 0.006 285.885);
-    --muted: oklch(0.96 0.003 325.6);
-    --muted-foreground: oklch(0.542 0.034 322.5);
-    --accent: oklch(0.96 0.003 325.6);
-    --accent-foreground: oklch(0.212 0.019 322.12);
-    --destructive: oklch(0.577 0.245 27.325);
-    --border: oklch(0.922 0.005 325.62);
-    --input: oklch(0.922 0.005 325.62);
-    --ring: oklch(0.711 0.019 323.02);
-    --chart-1: oklch(0.855 0.138 181.071);
-    --chart-2: oklch(0.704 0.14 182.503);
-    --chart-3: oklch(0.6 0.118 184.704);
-    --chart-4: oklch(0.511 0.096 186.391);
-    --chart-5: oklch(0.437 0.078 188.216);
-    --radius: 0.625rem;
-    --sidebar: oklch(0.985 0 0);
-    --sidebar-foreground: oklch(0.145 0.008 326);
-    --sidebar-primary: oklch(0.6 0.118 184.704);
-    --sidebar-primary-foreground: oklch(0.984 0.014 180.72);
-    --sidebar-accent: oklch(0.96 0.003 325.6);
-    --sidebar-accent-foreground: oklch(0.212 0.019 322.12);
-    --sidebar-border: oklch(0.922 0.005 325.62);
-    --sidebar-ring: oklch(0.711 0.019 323.02);
-}
-
+:root,
 .dark {
-    --background: oklch(0.145 0.008 326);
-    --foreground: oklch(0.985 0 0);
-    --card: oklch(0.212 0.019 322.12);
-    --card-foreground: oklch(0.985 0 0);
-    --popover: oklch(0.212 0.019 322.12);
-    --popover-foreground: oklch(0.985 0 0);
-    --primary: oklch(0.437 0.078 188.216);
-    --primary-foreground: oklch(0.984 0.014 180.72);
-    --secondary: oklch(0.274 0.006 286.033);
-    --secondary-foreground: oklch(0.985 0 0);
-    --muted: oklch(0.263 0.024 320.12);
-    --muted-foreground: oklch(0.711 0.019 323.02);
-    --accent: oklch(0.263 0.024 320.12);
-    --accent-foreground: oklch(0.985 0 0);
-    --destructive: oklch(0.704 0.191 22.216);
-    --border: oklch(1 0 0 / 10%);
-    --input: oklch(1 0 0 / 15%);
-    --ring: oklch(0.542 0.034 322.5);
-    --chart-1: oklch(0.855 0.138 181.071);
-    --chart-2: oklch(0.704 0.14 182.503);
-    --chart-3: oklch(0.6 0.118 184.704);
-    --chart-4: oklch(0.511 0.096 186.391);
-    --chart-5: oklch(0.437 0.078 188.216);
-    --sidebar: oklch(0.212 0.019 322.12);
-    --sidebar-foreground: oklch(0.985 0 0);
-    --sidebar-primary: oklch(0.704 0.14 182.503);
-    --sidebar-primary-foreground: oklch(0.277 0.046 192.524);
-    --sidebar-accent: oklch(0.263 0.024 320.12);
-    --sidebar-accent-foreground: oklch(0.985 0 0);
-    --sidebar-border: oklch(1 0 0 / 10%);
-    --sidebar-ring: oklch(0.542 0.034 322.5);
+    --background: var(--fu-page);
+    --foreground: var(--fu-ink);
+    --card: var(--fu-surface);
+    --card-foreground: var(--fu-ink);
+    --popover: var(--fu-surface);
+    --popover-foreground: var(--fu-ink);
+    --primary: var(--fu-accent);
+    --primary-foreground: var(--fu-accent-ink);
+    --secondary: var(--fu-hover);
+    --secondary-foreground: var(--fu-ink);
+    --muted: var(--fu-hover);
+    --muted-foreground: var(--fu-muted);
+    --accent: var(--fu-hover);
+    --accent-foreground: var(--fu-ink);
+    --destructive: var(--fu-negative);
+    --border: var(--fu-line);
+    --input: var(--fu-line-strong);
+    --ring: var(--fu-accent);
+    --chart-1: var(--fu-accent);
+    --chart-2: var(--fu-series-2);
+    --chart-3: var(--fu-series-3);
+    --chart-4: var(--fu-series-4);
+    --chart-5: var(--fu-positive);
+    --radius: 0.625rem;
+    --sidebar: var(--fu-page);
+    --sidebar-foreground: var(--fu-body);
+    --sidebar-primary: var(--fu-accent);
+    --sidebar-primary-foreground: var(--fu-accent-ink);
+    --sidebar-accent: var(--fu-selected);
+    --sidebar-accent-foreground: var(--fu-ink);
+    --sidebar-border: var(--fu-line);
+    --sidebar-ring: var(--fu-accent);
 }
 
 @layer base {
@@ -135,7 +152,7 @@
         @apply border-border outline-ring/50;
     }
     body {
-        @apply bg-background text-foreground;
+        @apply bg-background text-foreground antialiased;
     }
     button:not(:disabled),
     [role='button']:not(:disabled) {

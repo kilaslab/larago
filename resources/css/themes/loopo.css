@@ -1,0 +1,17 @@
+/* Colour preset: Loopo orange (the original Loopo palette). Swap this import in resources/css/app.css to change the brand colour. */
+:root {
+    --fu-accent: #fd4b23;
+    --fu-accent-soft: #fff1ed;
+    --fu-accent-ink: #ffffff;
+    --fu-accent-text: #c2361a;
+    --fu-accent-grad: linear-gradient(180deg, #fd6a48 0%, #fd4b23 100%);
+    --fu-tint-1: #ffe3d9;
+}
+
+.dark {
+    --fu-accent: #d63f1c;
+    --fu-accent-soft: #3d1f18;
+    --fu-accent-text: #f99b86;
+    --fu-accent-grad: linear-gradient(180deg, #e2532f 0%, #d63f1c 100%);
+    --fu-tint-1: #3d1f18;
+}

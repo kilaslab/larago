@@ -4,6 +4,6 @@ import { createInertiaApp } from '@inertiajs/svelte';
 void createInertiaApp({
     serverHead: true,
     progress: {
-        color: '#F53003',
+        color: 'var(--fu-accent)',
     },
 });

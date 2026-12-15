@@ -1,0 +1,17 @@
+/* Colour preset: Forest green. Swap this import in resources/css/app.css to change the brand colour. */
+:root {
+    --fu-accent: #16a34a;
+    --fu-accent-soft: #ecfaf1;
+    --fu-accent-ink: #ffffff;
+    --fu-accent-text: #11733a;
+    --fu-accent-grad: linear-gradient(180deg, #34b866 0%, #16a34a 100%);
+    --fu-tint-1: #d6f5e1;
+}
+
+.dark {
+    --fu-accent: #1c9a4b;
+    --fu-accent-soft: #13301f;
+    --fu-accent-text: #6fdc98;
+    --fu-accent-grad: linear-gradient(180deg, #2fae5f 0%, #1c9a4b 100%);
+    --fu-tint-1: #13301f;
+}

@@ -3,20 +3,22 @@
     import {
         Check,
         ChevronDown,
+        ChevronRight,
         ChevronsUpDown,
         KeyRound,
+        Layers,
         LogOut,
         Menu,
         Moon,
         PanelLeftClose,
         PanelLeftOpen,
-        ShieldCheck,
         Sun,
         X,
     } from '@lucide/svelte';
     import { ModeWatcher, mode, setMode } from 'mode-watcher';
     import type { Snippet } from 'svelte';
 
+    import { SearchField } from '@/components/loopo';
     import * as DropdownMenu from '@/components/ui/dropdown-menu';
     import { Toaster } from '@/components/ui/sonner';
     import { useFlashToast } from '@/lib/flash-toast.svelte';
@@ -91,288 +93,282 @@
         return prefix !== '#' && prefix !== '' && page.url.startsWith(prefix);
     }
 
+    const currentTitle = $derived.by(() => {
+        for (const item of navItems) {
+            const child = item.children?.find((c) => isActivePrefix(c.active_prefix || c.href));
+            if (child) return child.label;
+            if (isActivePrefix(item.active_prefix || item.href)) return item.label;
+        }
+        return page.component.split('/').at(-1) ?? '';
+    });
+
+    // Loopo sidebar item: active surface with a hairline, muted otherwise.
     const itemClass = (active: boolean) =>
         cn(
-            'group relative flex w-full items-center gap-3 rounded-lg px-3 py-2.5 text-left text-sm font-medium transition-all duration-200',
+            'group flex h-9 w-full items-center gap-2.5 rounded-fu-md border px-2.5 text-left text-[13px] font-medium transition-colors',
             sidebarCollapsed && 'lg:justify-center lg:px-0',
             active
-                ? 'bg-gradient-to-r from-primary/18 via-primary/10 to-primary/5 font-semibold text-primary ring-1 ring-primary/20 dark:from-primary/25 dark:via-primary/15 dark:to-primary/5 dark:text-sidebar-primary dark:ring-primary/30'
-                : 'text-sidebar-foreground/80 hover:bg-sidebar-accent/90 hover:text-sidebar-accent-foreground dark:text-sidebar-foreground/85',
+                ? 'border-fu-line-strong bg-fu-selected text-fu-ink'
+                : 'border-transparent text-fu-muted hover:bg-fu-hover hover:text-fu-body',
         );
 </script>
 
 <ModeWatcher />
 
-<div class="flex min-h-screen bg-muted/40 text-foreground">
+<div class="flex min-h-screen bg-fu-page text-fu-ink">
     {#if sidebarOpen}
         <button
             type="button"
-            class="fixed inset-0 z-40 bg-black/45 backdrop-blur-xs lg:hidden"
+            class="fixed inset-0 z-40 bg-fu-scrim backdrop-blur-xs lg:hidden"
             aria-label="Close navigation menu"
             onclick={() => (sidebarOpen = false)}
         ></button>
     {/if}
 
-    <div
+    <aside
         class={cn(
-            'fixed inset-y-0 left-0 z-50 flex transition-all duration-300 ease-out lg:sticky lg:top-0 lg:h-screen lg:p-3 lg:pr-0',
-            sidebarOpen ? 'translate-x-0' : '-translate-x-full lg:translate-x-0',
+            'fixed inset-y-0 left-0 z-50 flex w-64 flex-col gap-5 bg-fu-page p-3 transition-all duration-300 ease-out lg:sticky lg:top-0 lg:h-screen',
+            sidebarOpen ? 'translate-x-0 shadow-fu-overlay' : '-translate-x-full lg:translate-x-0',
+            sidebarCollapsed ? 'lg:w-[68px]' : 'lg:w-60',
         )}
     >
-        <aside
+        <div
             class={cn(
-                'flex h-full w-68 flex-col border-r border-sidebar-border/80 bg-sidebar/95 text-sidebar-foreground backdrop-blur-md transition-all duration-300 ease-out',
-                'lg:rounded-2xl lg:border lg:shadow-xl lg:shadow-black/[0.05] dark:lg:shadow-black/30',
-                sidebarCollapsed ? 'lg:w-[76px]' : 'lg:w-64',
+                'flex items-center gap-2 px-2 pt-1',
+                sidebarCollapsed ? 'lg:justify-center lg:px-0' : 'justify-between',
             )}
         >
-            <div
-                class={cn(
-                    'flex h-16 items-center border-b border-sidebar-border/70 px-4',
-                    sidebarCollapsed ? 'lg:justify-center lg:px-2' : 'justify-between',
-                )}
-            >
-                <Link
-                    href="/dashboard"
-                    class={cn(
-                        'flex items-center gap-3 font-semibold tracking-tight',
-                        sidebarCollapsed && 'lg:justify-center',
-                    )}
-                    title={appName}
+            <Link href="/dashboard" class="flex min-w-0 items-center gap-2" title={appName}>
+                <span
+                    class="flex size-7 shrink-0 items-center justify-center rounded-fu-sm text-fu-accent-ink shadow-fu-button [background:var(--fu-accent-grad)]"
                 >
-                    <span
-                        class="flex size-9 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-primary to-primary/80 text-primary-foreground shadow-md shadow-primary/25 ring-1 ring-primary-foreground/15"
-                    >
-                        <ShieldCheck class="size-4.5" />
-                    </span>
-                    <div class={cn('flex flex-col leading-none', sidebarCollapsed && 'lg:hidden')}>
-                        <span class="text-sm font-bold tracking-tight">{appName}</span>
-                        <span class="mt-1 text-[11px] font-medium text-muted-foreground">Workspace</span>
-                    </div>
-                </Link>
+                    <Layers class="size-[15px]" />
+                </span>
+                <span
+                    class={cn('truncate text-[15px] font-medium tracking-[-0.02em]', sidebarCollapsed && 'lg:hidden')}
+                >
+                    {appName}
+                </span>
+            </Link>
 
-                {#if !sidebarCollapsed}
-                    <button
-                        type="button"
-                        onclick={() => (sidebarCollapsed = true)}
-                        class="hidden rounded-lg p-1.5 text-muted-foreground transition-colors hover:bg-sidebar-accent hover:text-sidebar-accent-foreground lg:inline-flex"
-                        title="Collapse sidebar"
-                        aria-label="Collapse sidebar"
-                    >
-                        <PanelLeftClose class="size-4" />
-                    </button>
-                {/if}
-
+            {#if !sidebarCollapsed}
                 <button
                     type="button"
-                    onclick={() => (sidebarOpen = false)}
-                    class="rounded-lg p-1.5 text-muted-foreground hover:bg-sidebar-accent hover:text-sidebar-accent-foreground lg:hidden"
-                    aria-label="Close navigation menu"
+                    onclick={() => (sidebarCollapsed = true)}
+                    class="hidden rounded-fu-xs p-1.5 text-fu-muted transition-colors hover:bg-fu-hover hover:text-fu-body lg:inline-flex"
+                    title="Collapse sidebar"
+                    aria-label="Collapse sidebar"
                 >
-                    <X class="size-5" />
+                    <PanelLeftClose class="size-4" />
                 </button>
-            </div>
-
-            {#if sidebarCollapsed}
-                <div class="hidden justify-center border-b border-sidebar-border/60 py-2 lg:flex">
-                    <button
-                        type="button"
-                        onclick={() => (sidebarCollapsed = false)}
-                        class="rounded-lg p-1.5 text-muted-foreground transition-colors hover:bg-sidebar-accent hover:text-sidebar-accent-foreground"
-                        title="Expand sidebar"
-                        aria-label="Expand sidebar"
-                    >
-                        <PanelLeftOpen class="size-4" />
-                    </button>
-                </div>
             {/if}
 
-            <nav class="flex flex-1 flex-col gap-1.5 p-3" aria-label="Main Navigation">
-                <p
-                    class={cn(
-                        'px-3 py-1 text-[11px] font-semibold tracking-wider text-muted-foreground/80 uppercase',
-                        sidebarCollapsed && 'lg:hidden',
-                    )}
-                >
-                    Menu
-                </p>
-                {#each navItems as item (item.id)}
-                    {@const hasChildren = Boolean(item.children?.length)}
-                    {@const childActive =
-                        item.children?.some((child: SidebarMenu) =>
-                            page.url.startsWith(child.active_prefix || child.href),
-                        ) ?? false}
-                    {@const active = childActive || isActivePrefix(item.active_prefix || item.href)}
-                    {@const isOpen = openSubmenus[item.id] ?? childActive}
-                    {@const Icon = getSidebarIcon(item.icon)}
-
-                    <div class="flex flex-col gap-1">
-                        {#if hasChildren}
-                            <button
-                                type="button"
-                                onclick={() => {
-                                    if (sidebarCollapsed) {
-                                        sidebarCollapsed = false;
-                                        openSubmenus[item.id] = true;
-                                        return;
-                                    }
-                                    openSubmenus[item.id] = !isOpen;
-                                }}
-                                title={sidebarCollapsed ? item.label : undefined}
-                                aria-expanded={isOpen}
-                                class={itemClass(active)}
-                            >
-                                <Icon
-                                    class={cn(
-                                        'size-4.5 shrink-0 transition-transform duration-200',
-                                        !active && 'group-hover:scale-105',
-                                    )}
-                                />
-                                <span class={cn('flex-1 truncate', sidebarCollapsed && 'lg:hidden')}>{item.label}</span>
-                                <ChevronDown
-                                    class={cn(
-                                        'size-4 shrink-0 text-muted-foreground transition-transform duration-200',
-                                        sidebarCollapsed && 'lg:hidden',
-                                        !isOpen && '-rotate-90',
-                                    )}
-                                />
-                            </button>
-                        {:else}
-                            <Link
-                                href={item.href}
-                                onclick={() => (sidebarOpen = false)}
-                                title={sidebarCollapsed ? item.label : undefined}
-                                aria-current={active ? 'page' : undefined}
-                                class={itemClass(active)}
-                            >
-                                <Icon
-                                    class={cn(
-                                        'size-4.5 shrink-0 transition-transform duration-200',
-                                        !active && 'group-hover:scale-105',
-                                    )}
-                                />
-                                <span class={cn('flex-1 truncate', sidebarCollapsed && 'lg:hidden')}>{item.label}</span>
-                            </Link>
-                        {/if}
-
-                        {#if !sidebarCollapsed && hasChildren && isOpen}
-                            <div class="ml-4 flex flex-col gap-1 border-l border-sidebar-border/70 pl-3">
-                                {#each item.children ?? [] as child (child.id)}
-                                    {@const isChildActive = isActivePrefix(child.active_prefix || child.href)}
-                                    {@const ChildIcon = getSidebarIcon(child.icon)}
-                                    <Link
-                                        href={child.href}
-                                        onclick={() => (sidebarOpen = false)}
-                                        aria-current={isChildActive ? 'page' : undefined}
-                                        class={cn(
-                                            'flex items-center gap-2.5 rounded-lg px-2.5 py-2 text-xs font-medium transition-colors',
-                                            isChildActive
-                                                ? 'bg-primary/12 font-semibold text-primary dark:bg-primary/20 dark:text-sidebar-primary'
-                                                : 'text-sidebar-foreground/75 hover:bg-sidebar-accent/80 hover:text-sidebar-accent-foreground',
-                                        )}
-                                    >
-                                        <ChildIcon class="size-3.5 shrink-0" />
-                                        <span class="truncate">{child.label}</span>
-                                    </Link>
-                                {/each}
-                            </div>
-                        {/if}
-                    </div>
-                {/each}
-            </nav>
-
-            <div class="border-t border-sidebar-border/70 p-3">
-                <DropdownMenu.Root>
-                    <DropdownMenu.Trigger
-                        class={cn(
-                            'flex w-full items-center gap-2.5 rounded-xl border border-sidebar-border/60 bg-muted/50 p-2 text-left transition-all hover:bg-sidebar-accent hover:text-sidebar-accent-foreground focus-visible:ring-2 focus-visible:ring-sidebar-ring focus-visible:outline-none',
-                            sidebarCollapsed ? 'lg:justify-center lg:p-2' : 'justify-between',
-                        )}
-                        aria-label="User menu"
-                    >
-                        <div class={cn('flex min-w-0 items-center gap-2.5', sidebarCollapsed && 'lg:justify-center')}>
-                            <div
-                                class="flex size-8 shrink-0 items-center justify-center rounded-lg bg-gradient-to-br from-primary/20 to-primary/10 text-xs font-bold text-primary ring-1 ring-primary/25"
-                            >
-                                {getInitials(displayUser.name)}
-                            </div>
-                            <div class={cn('min-w-0', sidebarCollapsed && 'lg:hidden')}>
-                                <p class="truncate text-sm font-semibold text-foreground">{displayUser.name}</p>
-                                <p class="truncate text-xs text-muted-foreground">{displayUser.email}</p>
-                            </div>
-                        </div>
-                        <ChevronsUpDown
-                            class={cn('size-4 shrink-0 text-muted-foreground', sidebarCollapsed && 'lg:hidden')}
-                        />
-                    </DropdownMenu.Trigger>
-
-                    <DropdownMenu.Content
-                        side={sidebarCollapsed ? 'right' : 'top'}
-                        align={sidebarCollapsed ? 'end' : 'start'}
-                        sideOffset={8}
-                        class="w-60 rounded-xl p-1.5"
-                    >
-                        <div class="px-2.5 py-2">
-                            <p class="truncate text-sm font-semibold">{displayUser.name}</p>
-                            <p class="truncate text-xs text-muted-foreground">{displayUser.email}</p>
-                        </div>
-
-                        <DropdownMenu.Separator />
-                        <DropdownMenu.Label class="text-[11px] font-semibold tracking-wider uppercase">
-                            Appearance
-                        </DropdownMenu.Label>
-                        <DropdownMenu.Item onSelect={() => setMode('light')} class="justify-between">
-                            <span class="flex items-center gap-2.5">
-                                <Sun class="size-4 text-muted-foreground" />
-                                Light mode
-                            </span>
-                            {#if mode.current === 'light'}<Check class="size-4 text-primary" />{/if}
-                        </DropdownMenu.Item>
-                        <DropdownMenu.Item onSelect={() => setMode('dark')} class="justify-between">
-                            <span class="flex items-center gap-2.5">
-                                <Moon class="size-4 text-muted-foreground" />
-                                Dark mode
-                            </span>
-                            {#if mode.current === 'dark'}<Check class="size-4 text-primary" />{/if}
-                        </DropdownMenu.Item>
-
-                        {#if currentUser}
-                            <DropdownMenu.Separator />
-                            <DropdownMenu.Item
-                                onSelect={() => {
-                                    sidebarOpen = false;
-                                    router.visit('/change-password');
-                                }}
-                            >
-                                <KeyRound class="size-4 text-muted-foreground" />
-                                Change password
-                            </DropdownMenu.Item>
-                            <DropdownMenu.Separator />
-                            <DropdownMenu.Item variant="destructive" onSelect={() => router.post('/logout')}>
-                                <LogOut class="size-4" />
-                                Sign out
-                            </DropdownMenu.Item>
-                        {/if}
-                    </DropdownMenu.Content>
-                </DropdownMenu.Root>
-            </div>
-        </aside>
-    </div>
-
-    <main class="min-w-0 flex-1 p-4 sm:p-6 lg:p-8">
-        <div class="mb-4 flex items-center lg:hidden">
             <button
                 type="button"
-                onclick={() => (sidebarOpen = true)}
-                class="inline-flex items-center gap-2 rounded-xl border border-border bg-background/90 px-3 py-2 text-sm font-medium text-muted-foreground shadow-xs backdrop-blur-xs hover:bg-muted hover:text-foreground"
-                aria-label="Open navigation menu"
+                onclick={() => (sidebarOpen = false)}
+                class="rounded-fu-xs p-1.5 text-fu-muted hover:bg-fu-hover lg:hidden"
+                aria-label="Close navigation menu"
             >
-                <Menu class="size-4.5" />
-                <span>Menu</span>
+                <X class="size-5" />
             </button>
         </div>
-        <div class="mx-auto max-w-6xl">{@render children()}</div>
-    </main>
+
+        {#if sidebarCollapsed}
+            <button
+                type="button"
+                onclick={() => (sidebarCollapsed = false)}
+                class="mx-auto hidden rounded-fu-xs p-1.5 text-fu-muted transition-colors hover:bg-fu-hover hover:text-fu-body lg:inline-flex"
+                title="Expand sidebar"
+                aria-label="Expand sidebar"
+            >
+                <PanelLeftOpen class="size-4" />
+            </button>
+        {/if}
+
+        <nav class="flex flex-1 flex-col gap-0.5 overflow-y-auto" aria-label="Main">
+            <p
+                class={cn(
+                    'px-2.5 pb-1 text-[11px] font-medium tracking-[0.05em] text-fu-faint uppercase',
+                    sidebarCollapsed && 'lg:hidden',
+                )}
+            >
+                Workspace
+            </p>
+            {#each navItems as item (item.id)}
+                {@const hasChildren = Boolean(item.children?.length)}
+                {@const childActive =
+                    item.children?.some((child: SidebarMenu) =>
+                        page.url.startsWith(child.active_prefix || child.href),
+                    ) ?? false}
+                {@const active = childActive || isActivePrefix(item.active_prefix || item.href)}
+                {@const isOpen = openSubmenus[item.id] ?? childActive}
+                {@const Icon = getSidebarIcon(item.icon)}
+
+                {#if hasChildren}
+                    <button
+                        type="button"
+                        onclick={() => {
+                            if (sidebarCollapsed) {
+                                sidebarCollapsed = false;
+                                openSubmenus[item.id] = true;
+                                return;
+                            }
+                            openSubmenus[item.id] = !isOpen;
+                        }}
+                        title={sidebarCollapsed ? item.label : undefined}
+                        aria-expanded={isOpen}
+                        class={itemClass(active && !isOpen)}
+                    >
+                        <Icon class="size-[17px] shrink-0" />
+                        <span class={cn('flex-1 truncate', sidebarCollapsed && 'lg:hidden')}>{item.label}</span>
+                        <ChevronDown
+                            class={cn(
+                                'size-4 shrink-0 text-fu-faint transition-transform duration-200',
+                                sidebarCollapsed && 'lg:hidden',
+                                !isOpen && '-rotate-90',
+                            )}
+                        />
+                    </button>
+                    {#if !sidebarCollapsed && isOpen}
+                        <div class="ml-[18px] flex flex-col gap-0.5 border-l border-fu-line pl-2">
+                            {#each item.children ?? [] as child (child.id)}
+                                {@const isChildActive = isActivePrefix(child.active_prefix || child.href)}
+                                {@const ChildIcon = getSidebarIcon(child.icon)}
+                                <Link
+                                    href={child.href}
+                                    onclick={() => (sidebarOpen = false)}
+                                    aria-current={isChildActive ? 'page' : undefined}
+                                    class={itemClass(isChildActive)}
+                                >
+                                    <ChildIcon class="size-[15px] shrink-0" />
+                                    <span class="truncate">{child.label}</span>
+                                </Link>
+                            {/each}
+                        </div>
+                    {/if}
+                {:else}
+                    <Link
+                        href={item.href}
+                        onclick={() => (sidebarOpen = false)}
+                        title={sidebarCollapsed ? item.label : undefined}
+                        aria-current={active ? 'page' : undefined}
+                        class={itemClass(active)}
+                    >
+                        <Icon class="size-[17px] shrink-0" />
+                        <span class={cn('flex-1 truncate', sidebarCollapsed && 'lg:hidden')}>{item.label}</span>
+                    </Link>
+                {/if}
+            {/each}
+        </nav>
+
+        <DropdownMenu.Root>
+            <DropdownMenu.Trigger
+                class={cn(
+                    'flex w-full items-center gap-2.5 rounded-fu-md border border-fu-line bg-fu-surface p-2 text-left shadow-fu-card transition-colors hover:bg-fu-hover focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none',
+                    sidebarCollapsed ? 'lg:justify-center lg:p-1.5' : 'justify-between',
+                )}
+                aria-label="User menu"
+            >
+                <div class={cn('flex min-w-0 items-center gap-2.5', sidebarCollapsed && 'lg:justify-center')}>
+                    <div
+                        class="flex size-8 shrink-0 items-center justify-center rounded-full bg-fu-accent-soft text-xs font-medium text-fu-accent-text"
+                    >
+                        {getInitials(displayUser.name)}
+                    </div>
+                    <div class={cn('min-w-0', sidebarCollapsed && 'lg:hidden')}>
+                        <p class="truncate text-[13px] font-medium text-fu-ink">{displayUser.name}</p>
+                        <p class="truncate text-[11px] text-fu-muted">{displayUser.email}</p>
+                    </div>
+                </div>
+                <ChevronsUpDown class={cn('size-4 shrink-0 text-fu-faint', sidebarCollapsed && 'lg:hidden')} />
+            </DropdownMenu.Trigger>
+
+            <DropdownMenu.Content
+                side={sidebarCollapsed ? 'right' : 'top'}
+                align={sidebarCollapsed ? 'end' : 'start'}
+                sideOffset={8}
+                class="w-60 rounded-fu-md p-1.5 shadow-fu-overlay"
+            >
+                <div class="px-2.5 py-2">
+                    <p class="truncate text-sm font-medium">{displayUser.name}</p>
+                    <p class="truncate text-xs text-fu-muted">{displayUser.email}</p>
+                </div>
+
+                <DropdownMenu.Separator />
+                <DropdownMenu.Label class="text-[11px] font-medium tracking-wider text-fu-faint uppercase">
+                    Appearance
+                </DropdownMenu.Label>
+                <DropdownMenu.Item onSelect={() => setMode('light')} class="justify-between">
+                    <span class="flex items-center gap-2.5">
+                        <Sun class="size-4 text-fu-muted" />
+                        Light mode
+                    </span>
+                    {#if mode.current === 'light'}<Check class="size-4 text-fu-accent" />{/if}
+                </DropdownMenu.Item>
+                <DropdownMenu.Item onSelect={() => setMode('dark')} class="justify-between">
+                    <span class="flex items-center gap-2.5">
+                        <Moon class="size-4 text-fu-muted" />
+                        Dark mode
+                    </span>
+                    {#if mode.current === 'dark'}<Check class="size-4 text-fu-accent" />{/if}
+                </DropdownMenu.Item>
+
+                {#if currentUser}
+                    <DropdownMenu.Separator />
+                    <DropdownMenu.Item
+                        onSelect={() => {
+                            sidebarOpen = false;
+                            router.visit('/change-password');
+                        }}
+                    >
+                        <KeyRound class="size-4 text-fu-muted" />
+                        Change password
+                    </DropdownMenu.Item>
+                    <DropdownMenu.Separator />
+                    <DropdownMenu.Item variant="destructive" onSelect={() => router.post('/logout')}>
+                        <LogOut class="size-4" />
+                        Sign out
+                    </DropdownMenu.Item>
+                {/if}
+            </DropdownMenu.Content>
+        </DropdownMenu.Root>
+    </aside>
+
+    <div class="flex min-w-0 flex-1 flex-col lg:py-2 lg:pr-2">
+        <div
+            class="flex min-h-screen flex-1 flex-col bg-fu-surface lg:min-h-0 lg:rounded-fu-xl lg:border lg:border-fu-line lg:shadow-fu-card"
+        >
+            <header class="flex h-14 shrink-0 items-center gap-3 border-b border-fu-line px-4 sm:px-6">
+                <button
+                    type="button"
+                    onclick={() => (sidebarOpen = true)}
+                    class="-ml-1 rounded-fu-xs p-1.5 text-fu-muted hover:bg-fu-hover hover:text-fu-ink lg:hidden"
+                    aria-label="Open navigation menu"
+                >
+                    <Menu class="size-5" />
+                </button>
+                <nav aria-label="Breadcrumb" class="flex min-w-0 items-center gap-1.5 text-[13px]">
+                    <span class="hidden text-fu-muted sm:inline">{appName}</span>
+                    <ChevronRight class="hidden size-3.5 text-fu-faint sm:inline" />
+                    <span class="truncate font-medium text-fu-ink">{currentTitle}</span>
+                </nav>
+                <div class="ml-auto flex items-center gap-2">
+                    <SearchField class="hidden w-64 md:flex" placeholder="Search" aria-label="Search" />
+                    <button
+                        type="button"
+                        onclick={() => setMode(mode.current === 'dark' ? 'light' : 'dark')}
+                        class="flex size-9 items-center justify-center rounded-fu-sm border border-fu-line-strong bg-fu-surface text-fu-muted transition-colors hover:bg-fu-hover hover:text-fu-ink"
+                        aria-label="Toggle dark mode"
+                    >
+                        {#if mode.current === 'dark'}<Sun class="size-4" />{:else}<Moon class="size-4" />{/if}
+                    </button>
+                </div>
+            </header>
+            <main class="min-w-0 flex-1 p-4 sm:p-6">
+                <div class="mx-auto max-w-7xl">{@render children()}</div>
+            </main>
+        </div>
+    </div>
 </div>
 
 <Toaster richColors position="bottom-right" />
