@@ -1,6 +1,6 @@
 {
     "name": "create-larago",
-    "version": "0.1.0",
+    "version": "0.1.1",
     "description": "Create a Laravel for Go + Inertia + Svelte 5 SaaS starter: dashboard, barebone or API only, with SQLite, PostgreSQL, MySQL, MongoDB and Redis to pick from.",
     "keywords": [
         "laravel",
