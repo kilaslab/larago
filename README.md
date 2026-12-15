@@ -1,174 +1,124 @@
-# Laravel Go Svelte Starter
+<div align="center">
 
-A full-stack starter that compiles to **one binary**: Laravel for Go on the server, Inertia and Svelte 5 in the browser.
+# laravel-go-svelte
 
-[![Go](https://img.shields.io/badge/Go-1.27-00ADD8?logo=go&logoColor=white)](https://go.dev)
+**A SaaS starter that compiles to one Go binary.**<br />
+Laravel for Go on the server, Inertia and Svelte 5 in the browser, the Loopo dashboard on top.<br />
+Pick what you need in one command, and skip the rest.
+
+[![CI](https://github.com/underworld14/laravel-go-svelte/actions/workflows/ci.yml/badge.svg)](https://github.com/underworld14/laravel-go-svelte/actions/workflows/ci.yml)
+[![CLI](https://github.com/underworld14/laravel-go-svelte/actions/workflows/cli.yml/badge.svg)](https://github.com/underworld14/laravel-go-svelte/actions/workflows/cli.yml)
 [![Laravel for Go](https://img.shields.io/badge/Laravel%20for%20Go-v0.3.0-FF2D20?logo=laravel&logoColor=white)](https://go.laravel.com)
+[![Go](https://img.shields.io/badge/Go-1.27-00ADD8?logo=go&logoColor=white)](https://go.dev)
 [![Svelte](https://img.shields.io/badge/Svelte-5-FF3E00?logo=svelte&logoColor=white)](https://svelte.dev)
-[![Tailwind CSS](https://img.shields.io/badge/Tailwind%20CSS-v4-06B6D4?logo=tailwindcss&logoColor=white)](https://tailwindcss.com)
-[![Database](https://img.shields.io/badge/DB-SQLite%20%7C%20PostgreSQL-003B57?logo=sqlite&logoColor=white)](docs/database.md)
 [![License: MIT](https://img.shields.io/badge/License-MIT-green.svg)](LICENSE.md)
 
-<!-- Screenshot placeholder: save a screenshot as docs/images/screenshot.png, then replace this comment with:
-![Dashboard](docs/images/screenshot.png) -->
+</div>
+
+```bash
+npm create laravel-go-svelte@latest my-saas
+```
+
+<!-- Screenshot: save docs/images/dashboard.png, then replace this comment with
+![The Loopo dashboard](docs/images/dashboard.png) -->
+
+## Why
+
+Starting a SaaS from a big boilerplate means deleting what you do not need, and your coding agent pays for every file it reads on the way. This starter asks three questions and copies only the answers:
+
+| Question | Choices |
+| :--- | :--- |
+| **Template** | `dashboard`: auth, analytics dashboard, users, access levels, sidebar menus · `barebone`: auth and an empty app shell · `api`: Go only, bearer tokens |
+| **Databases** | any mix of SQLite, PostgreSQL, MySQL/MariaDB, MongoDB and Redis |
+| **Colour preset** | `loopo` (orange), `ocean`, `forest`, `grape`, `mono` |
+
+Every combination is generated, built and tested in CI against real PostgreSQL, MySQL, MongoDB and Redis servers.
 
 ## Features
 
-- **One binary.** `go build` embeds the views, the database schema and the Vite build. Copy the binary and a `.env` file to a server, and run it.
-- **Authentication.** Log in, register, log out, forgot password, reset password and change password.
-- **Admin panel.** Dashboard with charts, user management, user access levels and a dynamic sidebar menu.
-- **Dynamic sidebar.** Create, edit, reorder (drag and drop) and limit menus to access levels. The menu tree is cached and cleared on each change.
-- **Svelte 5 UI.** A dashboard and auth screens in the [Loopo](https://github.com/jubayer910/Loopo) design system, shadcn-svelte components on Bits UI, Tailwind CSS v4, five colour presets, and a light and dark mode.
-- **SQLite or PostgreSQL.** SQLite is the default. Change one line in `.env` to use PostgreSQL.
-- **Ready for agents.** `AGENTS.md` and `.agents/skills/` tell coding agents how this project works.
+- **One binary.** `go build` embeds the views, the schema and the Vite build. Copy it and a `.env` to a server and run it.
+- **Loopo dashboard.** KPI cards, line, bar and donut charts, a cohort heatmap and tables from [Loopo](https://github.com/jubayer910/Loopo), ported to Svelte 5. Plain SVG, no chart library.
+- **Auth, both ways.** Session login, register, password reset and change for the web, plus bearer tokens at `/api/login` for mobile apps and CLIs.
+- **Admin panel.** Users, access levels and a database-driven sidebar you can reorder by drag and drop, each menu limited to the levels you choose.
+- **Any database mix.** The installer compiles in only the drivers you pick and writes `.env.example` and `compose.yaml` for them.
+- **Made for agents.** `AGENTS.md` and version-matched skills in `.agents/skills/` describe exactly the template you picked. `npx create-laravel-go-svelte --print-prompt` gives you a prompt for Claude Code, Codex, Cursor or Gemini CLI.
+
+## Quick start
+
+You need Go 1.27+ and Node.js 22+ (Go only for the `api` template).
+
+```bash
+npm create laravel-go-svelte@latest my-saas
+cd my-saas
+docker compose up -d        # only if you picked a database server
+go run . migrate --seed     # the installer already did this on SQLite
+npm run dev
+```
+
+Open http://localhost:8000 and sign in as `test@example.com` with the password `password`.
+
+Skip the questions with flags:
+
+```bash
+npx create-laravel-go-svelte my-saas --template dashboard --db postgres,redis --theme ocean --yes
+npx create-laravel-go-svelte my-api  --template api --db mysql,mongo --yes
+```
+
+All options are in the [installer docs](site/src/content/docs/docs/cli.md).
+
+### With an AI agent
+
+```bash
+npx create-laravel-go-svelte --print-prompt
+```
+
+Paste the output into your agent. It asks for your choices, runs the installer, then checks that the tests and the build pass.
 
 ## Tech stack
 
 | Layer | Technology |
 | :--- | :--- |
-| Backend | [Laravel for Go](https://go.laravel.com) v0.3.0 (`go.laravel.com`), Go 1.27 |
-| Frontend | [Svelte 5](https://svelte.dev) with runes, [Inertia.js v3](https://inertiajs.com) (`@inertiajs/svelte`), TypeScript |
-| UI | [shadcn-svelte](https://shadcn-svelte.com) on [Bits UI](https://bits-ui.com), [Tailwind CSS v4](https://tailwindcss.com), [Lucide](https://lucide.dev) icons, [LayerChart](https://layerchart.com) |
-| Build | [Vite 8](https://vite.dev), `laravel-vite-plugin`, `@inertiajs/vite` |
-| Database | SQLite (pure Go driver, no CGO) or PostgreSQL |
-| Tests | Go feature tests with `laraveltest`, `svelte-check` |
+| Backend | [Laravel for Go](https://go.laravel.com) v0.3.0, Go 1.27 |
+| Frontend | [Svelte 5](https://svelte.dev) runes, [Inertia v3](https://inertiajs.com), TypeScript, [Vite 8](https://vite.dev) |
+| UI | [Loopo](https://github.com/jubayer910/Loopo) tokens and components, [shadcn-svelte](https://shadcn-svelte.com) on [Bits UI](https://bits-ui.com), [Tailwind CSS v4](https://tailwindcss.com), [Lucide](https://lucide.dev), Geist |
+| Data | SQLite (pure Go), PostgreSQL, MySQL/MariaDB, MongoDB, Redis |
+| Tests | Go feature tests, `svelte-check`, Node tests and a preset smoke matrix for the installer |
 
-## Quick start
-
-You need Go 1.27+ and Node.js 22.18+ (or 24.11+).
-
-```bash
-git clone https://github.com/underworld14/laravel-go-svelte.git my-app
-cd my-app
-npm install
-cp .env.example .env
-go run . key:generate
-go run . migrate --seed
-npm run dev
-```
-
-Open http://localhost:8000. Log in as `test@example.com` with the password `password`.
-
-The full steps are in the [installation guide](docs/installation.md).
-
-## Build one binary
-
-1. Build the frontend into `public/build`:
-
-   ```bash
-   npm run build
-   ```
-
-2. Build the binary. `main.go` embeds `public/`, so run this step after step 1:
-
-   ```bash
-   CGO_ENABLED=0 go build -ldflags="-s -w" -o app .
-   ```
-
-3. For a Linux server, cross-compile from any machine:
-
-   ```bash
-   CGO_ENABLED=0 GOOS=linux GOARCH=amd64 go build -ldflags="-s -w" -o app .
-   ```
-
-## Deploy
-
-Copy `app` and `.env` to a folder on the server. Then run these commands in that folder:
-
-```bash
-./app key:generate
-./app migrate --force
-./app
-```
-
-- Set `APP_ENV=production`, `APP_DEBUG=false` and `APP_URL` in `.env`. In production, Laravel answers only requests for the `APP_URL` host. Other hosts get `400 Bad Request`.
-- The binary creates `storage/` on start. Keep `storage/` between deploys, because the SQLite database is there.
-- Run a queue worker as a second process: `./app queue:work`.
-
-### Docker
-
-The image has one runtime file: the binary.
-
-```bash
-docker build -t my-app .
-docker run -d --name my-app -p 8000:8000 \
-  -e APP_KEY="base64:$(head -c 32 /dev/urandom | base64)" \
-  -e APP_URL=http://localhost:8000 \
-  -v my-app-storage:/app/storage \
-  my-app
-docker exec my-app ./app migrate --seed --force
-```
-
-## Project structure
-
-```text
-├── main.go                 # Embeds public/ and starts the app
-├── bootstrap/
-│   ├── app.go              # Options: routes, middleware, drivers, shared props
-│   └── assets.go           # Serves the embedded public/ files and Vite build
-├── commands/               # Console commands and scheduled tasks
-├── database/
-│   ├── factories/          # Model factories
-│   ├── migrations/         # Go migrations
-│   ├── schema/             # Embedded schema dumps
-│   └── seeders/            # Seeders
-├── docs/                   # Installation and database guides
-├── events/  listeners/     # Events and listeners
-├── handlers/               # HTTP and Inertia handlers
-├── jobs/                   # Queued jobs
-├── models/                 # Models
-├── public/                 # Static files; Vite writes public/build
-├── repositories/sql/       # SQL queries
-├── resources/
-│   ├── css/app.css         # Tailwind CSS v4 and theme tokens
-│   ├── js/
-│   │   ├── components/loopo/  # Loopo dashboard components (charts, KPI cards, badges)
-│   │   ├── components/ui/  # shadcn-svelte components
-│   │   ├── layouts/        # AppLayout and AuthLayout
-│   │   ├── lib/            # Helpers (cn, icons, flash toast)
-│   │   ├── pages/          # Inertia pages (.svelte)
-│   │   └── types/          # TypeScript types
-│   └── views/app.html      # Root HTML view
-├── routes/                 # Web, API and channel routes
-├── services/               # Application services
-├── tests/feature/          # Feature tests
-└── usecases/               # Business logic
-```
-
-## Scripts
+## Commands
 
 | Command | What it does |
 | :--- | :--- |
-| `npm run dev` | Starts the Go server (with reload), the queue worker and the Vite dev server |
+| `npm run dev` | Go server with reload, queue worker and Vite together |
 | `npm run build` | Builds the frontend into `public/build` |
-| `npm run build:ssr` | Builds the frontend and the SSR bundle in `bootstrap/ssr` |
-| `npm run types:check` | Runs `svelte-check` |
-| `npm run check` | Runs `svelte-check` and the Prettier check |
-| `npm run check:fix` | Formats the frontend with Prettier |
-| `go run . <command>` | Runs an app command, such as `migrate`, `db:seed` or `route:list` |
+| `CGO_ENABLED=0 go build -o app .` | Builds the single binary (after `npm run build`) |
 | `go test ./...` | Runs the Go tests |
-| `go vet ./...` | Vets the Go code |
+| `npm run check` | `svelte-check` and Prettier |
+| `go run . <command>` | App commands: `migrate`, `db:seed`, `route:list`, `queue:work` |
+| `docker build -t my-app .` | Builds an Alpine image with the binary only |
 
-## Testing
+## Docs
+
+- [Getting started](site/src/content/docs/docs/getting-started.mdx) and [installation guide](docs/installation.md)
+- [Templates](site/src/content/docs/docs/templates.md), [databases](docs/database.md), [theming and components](site/src/content/docs/docs/theming.md)
+- [API auth](site/src/content/docs/docs/api-auth.md), [deployment](site/src/content/docs/docs/deployment.md)
+- [Using it with AI agents](site/src/content/docs/docs/ai-agents.md)
+
+The docs site and landing page live in [`site/`](site) (Astro Starlight): `cd site && npm install && npm run dev`.
+
+## Contributing
+
+Issues and pull requests are welcome. The repository is the full app with every option on; `@lgs` comments in the code tell the installer what to drop for each choice. [The contributing guide](site/src/content/docs/docs/contributing.md) explains the markers and the checks:
 
 ```bash
-go test ./...
-npm run check
+go vet ./... && go test ./...
+npm run check && npm run build
+cd cli && npm test && node test/smoke.js api-sqlite
 ```
 
-The feature tests use the database in `DATABASE_URL`. They make a separate test database and do not touch your data. To test on PostgreSQL, set `DATABASE_URL` to a PostgreSQL URL first. See the [database guide](docs/database.md).
+## Credits
 
-## Guides
-
-- [Installation guide](docs/installation.md)
-- [Switch between SQLite and PostgreSQL](docs/database.md)
-- [Install with a coding agent](docs/installation.md#install-with-a-coding-agent)
-
-## License and credits
-
-This project is open-source software under the [MIT license](LICENSE.md).
-
-- Based on [laravel-go-react-starter-kit](https://github.com/rahmatrdn/laravel-go-react-starter-kit) by [rahmatrdn](https://github.com/rahmatrdn).
-- Built on [Laravel for Go](https://go.laravel.com) by Laravel.
 - Dashboard design, tokens and components ported to Svelte from [Loopo](https://github.com/jubayer910/Loopo) by [Ingot UI](https://ingotui.com/systems/loopo) (MIT). Thanks to [@jubayer6910](https://x.com/jubayer6910) for open-sourcing it. See [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).
-- UI components from [shadcn-svelte](https://shadcn-svelte.com).
+- Based on [laravel-go-react-starter-kit](https://github.com/rahmatrdn/laravel-go-react-starter-kit) by [rahmatrdn](https://github.com/rahmatrdn).
+- Built on [Laravel for Go](https://go.laravel.com), with components from [shadcn-svelte](https://shadcn-svelte.com).
+
+Released under the [MIT license](LICENSE.md).
