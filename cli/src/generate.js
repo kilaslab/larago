@@ -1,0 +1,120 @@
+import { execFileSync } from 'node:child_process';
+import { existsSync, readdirSync, readFileSync, statSync, writeFileSync, mkdirSync, rmSync } from 'node:fs';
+import { dirname, join, relative, sep } from 'node:path';
+import { fileURLToPath } from 'node:url';
+
+import { applyMarkers, hasMarkers } from './markers.js';
+import { flagsFor, DATABASES, TEMPLATES, THEMES } from './options.js';
+import { FRONTEND_SKILLS, isRemoved, removals } from './plan.js';
+import { compose, configureEnv, dropSkills, setPackageName, setTheme } from './files.js';
+
+const CLI_ROOT = fileURLToPath(new URL('..', import.meta.url));
+const SKIP = [/^node_modules\//, /^\.git\//, /^public\/build\//, /^public\/hot$/, /^\.env$/, /^storage\/.*\.sqlite/, /(^|\/)\.DS_Store$/];
+
+// templateDir is the copy shipped inside the npm package, or the repository
+// this CLI lives in when it runs from a checkout.
+export function templateDir(source) {
+    if (source) return source;
+    const packed = join(CLI_ROOT, 'template');
+    if (existsSync(packed)) return packed;
+    return join(CLI_ROOT, '..');
+}
+
+export function listFiles(root) {
+    if (existsSync(join(root, '.git'))) {
+        const out = execFileSync('git', ['ls-files', '-co', '--exclude-standard', '-z'], { cwd: root, encoding: 'utf8' });
+        return out
+            .split('\0')
+            .filter(Boolean)
+            .filter((file) => existsSync(join(root, file)) && !SKIP.some((re) => re.test(file)))
+            .sort();
+    }
+    const files = [];
+    const walk = (dir) => {
+        for (const entry of readdirSync(dir, { withFileTypes: true })) {
+            const full = join(dir, entry.name);
+            const rel = relative(root, full).split(sep).join('/');
+            if (SKIP.some((re) => re.test(entry.isDirectory() ? `${rel}/` : rel))) continue;
+            if (entry.isDirectory()) walk(full);
+            else files.push(rel);
+        }
+    };
+    walk(root);
+    return files.sort();
+}
+
+// npm drops .gitignore files from packages, so the packed template stores them as _gitignore.
+const outputName = (file) => file.replace(/(^|\/)_gitignore$/, '$1.gitignore').replace(/\.tmpl$/, '');
+
+function copyFile(from, to, flags, label) {
+    let data = readFileSync(from);
+    const text = data.toString('utf8');
+    if (hasMarkers(text) && !text.includes('�')) data = Buffer.from(applyMarkers(text, flags, label));
+    mkdirSync(dirname(to), { recursive: true });
+    writeFileSync(to, data);
+    if (statSync(from).mode & 0o111) execFileSync('chmod', ['+x', to]);
+}
+
+function edit(target, file, change) {
+    const path = join(target, file);
+    if (!existsSync(path)) return;
+    writeFileSync(path, change(readFileSync(path, 'utf8')));
+}
+
+export function generate({ source, target, opts, name }) {
+    const root = templateDir(source);
+    const flags = flagsFor(opts);
+    const removed = removals(flags);
+
+    if (existsSync(target) && readdirSync(target).length) throw new Error(`${target} is not empty.`);
+    mkdirSync(target, { recursive: true });
+
+    const written = [];
+    for (const file of listFiles(root)) {
+        const out = outputName(file);
+        if (isRemoved(out, removed)) continue;
+        copyFile(join(root, file), join(target, out), flags, file);
+        written.push(out);
+    }
+
+    // Whole-file swaps for a template, e.g. the API-only routes/web.go.
+    for (const flag of ['barebone', 'api']) {
+        const dir = join(CLI_ROOT, 'overlays', flag);
+        if (!flags[flag] || !existsSync(dir)) continue;
+        for (const file of listFiles(dir)) copyFile(join(dir, file), join(target, outputName(file)), flags, `overlays/${flag}/${file}`);
+    }
+
+    edit(target, '.env.example', (text) => configureEnv(text, opts, name));
+    edit(target, 'resources/css/app.css', (text) => setTheme(text, opts.theme));
+    edit(target, 'package.json', (text) => setPackageName(text, name));
+    if (flags.api) edit(target, 'skills-lock.json', (text) => dropSkills(text, FRONTEND_SKILLS));
+
+    const composeFile = compose(opts);
+    if (composeFile) writeFileSync(join(target, 'compose.yaml'), composeFile);
+    else rmSync(join(target, 'compose.yaml'), { force: true });
+
+    const readme = readFileSync(join(CLI_ROOT, 'templates', 'README.md'), 'utf8');
+    writeFileSync(join(target, 'README.md'), renderReadme(readme, opts, name, flags));
+
+    const leftover = listFiles(target).filter((file) => {
+        const text = readFileSync(join(target, file), 'utf8');
+        return /@lgs[\s-]/.test(text);
+    });
+    if (leftover.length) throw new Error(`Unprocessed template markers in ${leftover.join(', ')}`);
+
+    return { files: written.length, removed };
+}
+
+export function renderReadme(text, opts, name, flags) {
+    const values = {
+        name,
+        template: TEMPLATES[opts.template].split(':')[0],
+        databases: opts.databases.map((db) => DATABASES[db]).join(', '),
+        theme: THEMES[opts.theme],
+    };
+    return applyMarkers(text, flags, 'README.md').replace(/\{\{(\w+)\}\}/g, (_, key) => values[key] ?? '');
+}
+
+export function cleanup(target) {
+    rmSync(target, { recursive: true, force: true });
+}

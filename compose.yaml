@@ -1,0 +1,36 @@
+# Local database servers for development: docker compose up -d
+services:
+  postgres:
+    image: postgres:17-alpine
+    environment:
+      POSTGRES_USER: laravel
+      POSTGRES_PASSWORD: secret
+      POSTGRES_DB: laravel
+    ports: ['5432:5432']
+    volumes: [postgres:/var/lib/postgresql/data]
+
+  mysql:
+    image: mysql:8.4
+    environment:
+      MYSQL_DATABASE: laravel
+      MYSQL_USER: laravel
+      MYSQL_PASSWORD: secret
+      MYSQL_ROOT_PASSWORD: secret
+    ports: ['3306:3306']
+    volumes: [mysql:/var/lib/mysql]
+
+  mongo:
+    image: mongo:8
+    ports: ['27017:27017']
+    volumes: [mongo:/data/db]
+
+  redis:
+    image: redis:8-alpine
+    ports: ['6379:6379']
+    volumes: [redis:/data]
+
+volumes:
+  postgres:
+  mysql:
+  mongo:
+  redis:

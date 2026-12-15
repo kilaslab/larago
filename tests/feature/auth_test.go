@@ -7,7 +7,7 @@ import (
 
 	"go.laravel.com/auth"
 	"go.laravel.com/db"
-	"go.laravel.com/factory"
+	"go.laravel.com/factory" // @lgs dashboard
 	"go.laravel.com/hash"
 	"go.laravel.com/mailtest"
 	"go.laravel.com/model"
@@ -22,9 +22,9 @@ func TestGuestsAreRedirectedToLogin(t *testing.T) {
 
 	client.Get("/").AssertRedirect("/login")
 	client.Get("/dashboard").AssertRedirect("/login")
-	client.Get("/users").AssertRedirect("/login")
-	client.Get("/sidebar-menus").AssertRedirect("/login")
-	client.Get("/user-access-levels").AssertRedirect("/login")
+	client.Get("/users").AssertRedirect("/login")              // @lgs dashboard
+	client.Get("/sidebar-menus").AssertRedirect("/login")      // @lgs dashboard
+	client.Get("/user-access-levels").AssertRedirect("/login") // @lgs dashboard
 }
 
 func TestUsersCanLogInAndLogOut(t *testing.T) {
@@ -82,11 +82,13 @@ func TestLoginAttemptsAreRateLimited(t *testing.T) {
 
 func TestUsersCanRegister(t *testing.T) {
 	client := tests.New(t)
+	// @lgs-if dashboard
 	defaultLevel := client.Create(factories.UserAccessLevel.State(func(_ *factory.Faker, level *models.UserAccessLevel) {
 		level.Name = "User"
 		level.Slug = "user"
 		level.Level = 10
 	}))
+	// @lgs-end
 
 	client.Get("/register").AssertOK().AssertInertia("Auth/Register")
 
@@ -107,7 +109,7 @@ func TestUsersCanRegister(t *testing.T) {
 	client.AssertDatabaseHas("users", db.Values{
 		"name":                 "New Member",
 		"email":                "member@example.com",
-		"user_access_level_id": defaultLevel.ID,
+		"user_access_level_id": defaultLevel.ID, // @lgs dashboard
 	})
 
 	created, err := model.Query[models.User]().WhereEq("email", "member@example.com").First(client.Context())

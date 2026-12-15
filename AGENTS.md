@@ -1,25 +1,38 @@
 # Laravel for Go Application
 
+<!-- @lgs-if ui -->
 This is a full-stack Laravel for Go application with an Inertia + Svelte 5 + TypeScript + shadcn-svelte + Tailwind CSS v4 frontend. `go build` makes one binary that holds the backend and the built frontend.
+<!-- @lgs-end -->
+<!-- @lgs-if api -->
+This is an API-only Laravel for Go application. Clients authenticate with bearer tokens from `POST /api/login` or `POST /api/register`. `go build` makes one binary.
+<!-- @lgs-end -->
 
 ## Project Layout
 
 - `main.go` — Embeds `public/` (with the Vite build in `public/build`) and passes it to `bootstrap.Options`.
-- `bootstrap/app.go` — Application options (`bootstrap.Options(public)`), routes, middleware, database drivers (SQLite and PostgreSQL), migrations, seeders, commands, schedule, listeners, jobs, and services.
+- `bootstrap/app.go` — Application options (`bootstrap.Options(public)`), routes, middleware, SQL database drivers (picked by the `DATABASE_URL` scheme), migrations, seeders, commands, schedule, listeners, jobs, and services.
 - `bootstrap/assets.go` — Serves the embedded `public/` files when they are not on disk.
 - `routes/` — Route definitions (`web.go`, `api.go`, `channels.go`).
-- `handlers/` — Request handler packages organized by resource.
+- `handlers/` — Request handler packages organized by resource. `handlers/apitokens` issues and checks API bearer tokens.
 - `models/` — Database models (and `CurrentUser`).
 - `services/` — Application services built in `services.New` and accessed via `services.From(ctx)`.
+<!-- @lgs-if mongo -->
+- `services/mongodb` — MongoDB client (`services.From(ctx).Mongo`), configured by `MONGO_URL`. Users, sessions and migrations stay in SQL.
+<!-- @lgs-end -->
 - `commands/` — Console commands and scheduled tasks.
 - `jobs/` — Queued jobs.
 - `events/` & `listeners/` — Application events and listeners.
 - `database/` — Migrations, seeders, and factories.
+<!-- @lgs-if ui -->
 - `resources/js/pages/` — Inertia Svelte page components (`.svelte`).
 - `resources/js/components/ui/` — shadcn-svelte components, restyled to the Loopo tokens.
 - `resources/js/components/loopo/` — Loopo dashboard components (KPI cards, charts, badges). Import from `@/components/loopo`.
 - `resources/css/loopo/tokens.css` — Loopo design tokens (`--fu-*`); `resources/css/themes/*.css` — colour presets. Switch the preset by changing the import in `resources/css/app.css`. Use `fu-*` utilities (`bg-fu-surface`, `text-fu-muted`, `border-fu-line`) or the shadcn tokens, never raw colours.
-- `usecases/` and `repositories/sql/` — Business logic and SQL queries used by the handlers.
+<!-- @lgs-end -->
+<!-- @lgs-if dashboard -->
+- `usecases/` and `repositories/sql/` — Business logic and SQL queries used by the user, access level and sidebar menu handlers.
+<!-- @lgs-end -->
+- `docs/database.md` — Switching databases, Redis and local servers.
 - `tests/feature/` — Feature and direct component tests using `tests.New(t)`.
 
 ## Commands
@@ -28,10 +41,15 @@ This is a full-stack Laravel for Go application with an Inertia + Svelte 5 + Typ
 - Run app commands: `laravel <command>` (e.g. `laravel route:list`, `laravel list`, `laravel migrate`), or `go run . <command>` if the `laravel` CLI is not installed
 - Vet Go: `go vet ./...`
 - Format Go: `gofmt -w .`
+<!-- @lgs-if ui -->
 - Typecheck frontend: `npm run types:check` (svelte-check)
 - Check/format frontend: `npm run check` / `npm run check:fix` (svelte-check + Prettier)
 - Build frontend assets: `npm run build`
 - Build the single binary: `npm run build && CGO_ENABLED=0 go build -o app .`
+<!-- @lgs-end -->
+<!-- @lgs-if api -->
+- Build the single binary: `CGO_ENABLED=0 go build -o app .`
+<!-- @lgs-end -->
 
 ## Conventions
 
@@ -51,8 +69,10 @@ Load the relevant skill under `.agents/skills/` when working on these areas:
 - `auth-and-authorization` — Session/request authentication, `models.CurrentUser`, `auth.Ability` policies, and permission checks.
 - `queues-and-workflows` — Queued jobs, durable workflows, events, listeners, and scheduled tasks.
 - `testing-laravel-go-apps` — Writing feature tests, database/factory/seeder setup, faking subsystems, and testing jobs and scheduled code directly.
-- `inertia-frontend` — Building Inertia v3 + Svelte 5 + TypeScript pages, forms, page titles, shared props, shadcn-svelte components, and Vite assets.
 - `upgrading-laravel-go` — Upgrading `go.laravel.com` to a newer release, migrating breaking changes, and verifying the app.
+<!-- @lgs-if ui -->
+- `inertia-frontend` — Building Inertia v3 + Svelte 5 + TypeScript pages, forms, page titles, shared props, shadcn-svelte components, and Vite assets.
 - `svelte-core-bestpractices` — Svelte 5 reactivity, runes, events, and styling rules. Load it before you write or change a `.svelte` file.
 - `svelte-code-writer` — Svelte 5 docs lookup and the autofixer through `npx @sveltejs/mcp`. Run the autofixer on each `.svelte` file that you change.
 - `shadcn-svelte` — Adding, composing, and styling shadcn-svelte components. Use the aliases in `components.json` (`@/components/ui/...`), not `$lib`.
+<!-- @lgs-end -->

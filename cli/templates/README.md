@@ -1,0 +1,101 @@
+# {{name}}
+
+Made with [laravel-go-svelte](https://github.com/underworld14/laravel-go-svelte): Laravel for Go on the backend, one binary in production.
+<!-- @lgs-if ui -->
+Inertia, Svelte 5 and Tailwind v4 on the frontend, with the [Loopo](https://github.com/jubayer910/Loopo) design system.
+<!-- @lgs-end -->
+
+| Choice | Value |
+| --- | --- |
+| Template | {{template}} |
+| Databases | {{databases}} |
+<!-- @lgs-if ui -->
+| Colour preset | {{theme}} |
+<!-- @lgs-end -->
+
+## Requirements
+
+- Go 1.27 or newer
+<!-- @lgs-if ui -->
+- Node.js 22 or newer
+<!-- @lgs-end -->
+<!-- @lgs-if postgres | mysql | mongo | redis -->
+- Docker, for the database servers in `compose.yaml`
+<!-- @lgs-end -->
+
+## Getting started
+
+```bash
+<!-- @lgs-if postgres | mysql | mongo | redis -->
+docker compose up -d          # start the database servers
+<!-- @lgs-end -->
+cp .env.example .env          # skip if the installer already made it
+go run . key:generate
+go run . migrate --seed
+<!-- @lgs-if ui -->
+npm install
+npm run dev                   # Go server, queue worker and Vite together
+<!-- @lgs-end -->
+<!-- @lgs-if api -->
+go run github.com/air-verse/air@v1.67.4   # Go server with live reload
+<!-- @lgs-end -->
+```
+
+<!-- @lgs-if ui -->
+Open http://localhost:8000 and sign in as `test@example.com` with the password `password`.
+<!-- @lgs-end -->
+<!-- @lgs-if api -->
+The API lives under http://localhost:8000/api. Register or log in to get a bearer token:
+
+```bash
+curl -X POST localhost:8000/api/login -H 'Content-Type: application/json' \
+  -d '{"email":"test@example.com","password":"password"}'
+curl localhost:8000/api/user -H 'Authorization: Bearer <token>'
+```
+<!-- @lgs-end -->
+
+## Commands
+
+| Task | Command |
+| --- | --- |
+| Run tests | `go test ./...` |
+| Vet and format Go | `go vet ./... && gofmt -w .` |
+<!-- @lgs-if ui -->
+| Typecheck and lint the frontend | `npm run check` |
+| Build for production | `npm run build && CGO_ENABLED=0 go build -o app .` |
+<!-- @lgs-end -->
+<!-- @lgs-if api -->
+| Build for production | `CGO_ENABLED=0 go build -o app .` |
+<!-- @lgs-end -->
+| Build the Docker image | `docker build -t {{name}} .` |
+| List routes | `go run . route:list` |
+
+## Configuration
+
+- `DATABASE_URL` picks the SQL database by its scheme: `sqlite:`, `postgres://`, `mysql://` or `mariadb://`.
+<!-- @lgs-if redis -->
+- Sessions, cache and queues use Redis (`REDIS_URL`). Set them back to `database` in `.env` to drop Redis.
+<!-- @lgs-end -->
+<!-- @lgs-if mongo -->
+- `MONGO_URL` and `MONGO_DATABASE` set up the MongoDB client. Get it in a handler with `services.From(r).Mongo.Collection("posts")`.
+<!-- @lgs-end -->
+<!-- @lgs-if ui -->
+- Switch the colour preset by changing the theme import in `resources/css/app.css` (loopo, ocean, forest, grape or mono).
+<!-- @lgs-end -->
+
+## Working with AI agents
+
+`AGENTS.md` (also read by Claude Code through `CLAUDE.md`) explains the layout and conventions. Point your agent at it before it writes code.
+<!-- @lgs-if ui -->
+`.agents/skills/` holds version-matched skills for Laravel for Go, Inertia, Svelte 5 and shadcn-svelte.
+<!-- @lgs-end -->
+<!-- @lgs-if api -->
+`.agents/skills/` holds version-matched skills for Laravel for Go.
+<!-- @lgs-end -->
+
+## Credits
+
+- [Laravel for Go](https://go.laravel.com) and [laravel-go-svelte](https://github.com/underworld14/laravel-go-svelte).
+<!-- @lgs-if ui -->
+- Dashboard design and components ported from [Loopo](https://github.com/jubayer910/Loopo) by [Ingot UI](https://ingotui.com/systems/loopo) (MIT). See `THIRD_PARTY_NOTICES.md`.
+<!-- @lgs-end -->

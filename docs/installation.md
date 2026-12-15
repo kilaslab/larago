@@ -17,7 +17,16 @@ You do not need a C compiler. The SQLite driver is pure Go.
 
 The `laravel` CLI is optional. This guide uses `go run . <command>`, which does the same thing.
 
-## 2. Clone the repository
+## 2. Create the project
+
+The installer asks for a template (dashboard, barebone or API only), the databases and a colour preset, then copies only what you picked:
+
+```bash
+npm create laravel-go-svelte@latest my-app
+cd my-app
+```
+
+It can also run steps 3 to 6 for you. To work on the starter itself instead, clone it:
 
 ```bash
 git clone https://github.com/underworld14/laravel-go-svelte.git my-app
@@ -43,7 +52,7 @@ The default database is SQLite, in `storage/database.sqlite`:
 DATABASE_URL=sqlite:storage/database.sqlite
 ```
 
-To use PostgreSQL, read the [database guide](database.md) before step 6.
+To use PostgreSQL, MySQL, MongoDB or Redis, read the [database guide](database.md) before step 6.
 
 ## 5. Generate the application key
 
@@ -130,30 +139,6 @@ npm run check
 
 ## Install with a coding agent
 
-Copy this block into your coding agent (for example Claude Code or Codex). It installs the starter and, if you ask for it, switches the database to PostgreSQL. Replace the values in angle brackets first.
+Run `npx create-laravel-go-svelte --print-prompt` and paste what it prints into your coding agent (Claude Code, Codex, Cursor, Gemini CLI). The agent asks which template, databases and colour preset you want, runs the installer, then checks that the tests and the build pass.
 
-```text
-Install the Laravel Go Svelte Starter in this folder and make it run.
-
-Facts:
-- Stack: Laravel for Go (go.laravel.com), Inertia v3, Svelte 5, shadcn-svelte, Tailwind CSS v4, Vite.
-- Read AGENTS.md and .agents/skills/ before you change code. Read the framework docs from the path that
-  .agents/skills/writing-laravel-go-apps/scripts/docs-path.sh prints. Do not guess the Go API from Laravel PHP.
-
-Steps:
-1. Check the tools: go version (1.27+), node --version (22.18+ or 24.11+), npm --version. Stop and tell me if one is missing.
-2. Clone https://github.com/underworld14/laravel-go-svelte.git into ./<app-name> and cd into it. Skip this step if the repository is already here.
-3. Run: go mod download, then npm install.
-4. Run: cp .env.example .env. Set APP_NAME="<app name>" in .env.
-5. Database: use <sqlite|postgres>.
-   - sqlite: keep DATABASE_URL=sqlite:storage/database.sqlite.
-   - postgres: set DATABASE_URL=postgres://<user>:<password>@<host>:5432/<database>?sslmode=disable.
-     Make sure the database exists. Do not change Go code: both drivers are already in bootstrap/app.go.
-     Follow docs/database.md.
-6. Run: go run . key:generate, then go run . migrate --seed.
-7. Verify: go test ./... must pass. npm run check must pass. npm run build must pass.
-8. Build the binary: CGO_ENABLED=0 go build -o app . Start it with SERVER_PORT=8000 ./app in the background,
-   check that http://localhost:8000/login returns 200, then stop it.
-9. Report: the commands you ran, the test and build results, the login URL, and the seeded login
-   (test@example.com / password). Do not commit or push unless I ask.
-```
+To skip the questions, add your choices: `npx create-laravel-go-svelte my-saas --template dashboard --db postgres,redis --print-prompt`.

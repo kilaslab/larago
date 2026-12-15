@@ -1,5 +1,6 @@
 # syntax=docker/dockerfile:1
 
+# @lgs-if ui
 # 1. Build the frontend (Inertia + Svelte + Vite) into public/build.
 FROM node:24-alpine AS frontend-builder
 WORKDIR /app
@@ -12,6 +13,7 @@ COPY resources ./resources
 COPY public ./public
 
 RUN rm -f public/hot && npm run build
+# @lgs-end
 
 # 2. Build one static Go binary. It embeds the views, the schema and public/,
 #    including the Vite build from stage 1.
@@ -22,7 +24,9 @@ COPY go.mod go.sum ./
 RUN go mod download
 
 COPY . .
+# @lgs-if ui
 COPY --from=frontend-builder /app/public/build ./public/build
+# @lgs-end
 RUN CGO_ENABLED=0 GOOS=linux go build -ldflags="-s -w" -o /app/bin/app .
 
 # 3. Runtime: the binary only. It creates storage/ on first start.

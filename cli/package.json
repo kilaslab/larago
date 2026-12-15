@@ -1,0 +1,47 @@
+{
+    "name": "create-laravel-go-svelte",
+    "version": "0.1.0",
+    "description": "Create a Laravel for Go + Inertia + Svelte 5 SaaS starter: dashboard, barebone or API only, with SQLite, PostgreSQL, MySQL, MongoDB and Redis to pick from.",
+    "keywords": [
+        "laravel",
+        "go",
+        "golang",
+        "svelte",
+        "inertia",
+        "saas",
+        "starter",
+        "boilerplate",
+        "create"
+    ],
+    "homepage": "https://github.com/underworld14/laravel-go-svelte#readme",
+    "repository": {
+        "type": "git",
+        "url": "git+https://github.com/underworld14/laravel-go-svelte.git",
+        "directory": "cli"
+    },
+    "bugs": "https://github.com/underworld14/laravel-go-svelte/issues",
+    "license": "MIT",
+    "type": "module",
+    "bin": {
+        "create-laravel-go-svelte": "bin/create-laravel-go-svelte.js"
+    },
+    "files": [
+        "bin",
+        "src",
+        "overlays",
+        "templates",
+        "template"
+    ],
+    "engines": {
+        "node": ">=20"
+    },
+    "scripts": {
+        "test": "node --test test/*.test.js",
+        "smoke": "node test/smoke.js",
+        "prepack": "node scripts/pack-template.js",
+        "postpack": "node -e \"require('node:fs').rmSync('template',{recursive:true,force:true})\""
+    },
+    "dependencies": {
+        "@clack/prompts": "^1.9.0"
+    }
+}

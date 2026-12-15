@@ -9,15 +9,15 @@ import (
 	"go.laravel.com/web"
 
 	"app/handlers"
-	"app/usecases"
+	"app/usecases" // @lgs dashboard
 )
 
 func Web(route *routing.Router, cfg *config.Config) {
 	authHandler := handlers.NewAuthHandler()
 	dashboardHandler := handlers.NewDashboardHandler()
-	userHandler := handlers.NewUserHandler(usecases.DefaultUserUsecase())
-	sidebarMenuHandler := handlers.NewSidebarMenuHandler(usecases.DefaultSidebarMenuUsecase())
-	userAccessLevelHandler := handlers.NewUserAccessLevelHandler(usecases.DefaultSidebarMenuUsecase())
+	userHandler := handlers.NewUserHandler(usecases.DefaultUserUsecase())                              // @lgs dashboard
+	sidebarMenuHandler := handlers.NewSidebarMenuHandler(usecases.DefaultSidebarMenuUsecase())         // @lgs dashboard
+	userAccessLevelHandler := handlers.NewUserAccessLevelHandler(usecases.DefaultSidebarMenuUsecase()) // @lgs dashboard
 
 	route.Middleware(auth.RedirectIfAuthenticated{}).Group(func(route *routing.Router) {
 		route.Get("/login", authHandler.ShowLogin).Name("login")
@@ -39,6 +39,7 @@ func Web(route *routing.Router, cfg *config.Config) {
 		route.Put("/change-password", authHandler.ChangePassword)
 		route.Get("/dashboard", dashboardHandler.Show).Name("dashboard")
 
+		// @lgs-if dashboard
 		route.Resource("users", routing.Resource{
 			Index:   userHandler.Index,
 			Create:  userHandler.Create,
@@ -66,6 +67,7 @@ func Web(route *routing.Router, cfg *config.Config) {
 			Update:  sidebarMenuHandler.Update,
 			Destroy: sidebarMenuHandler.Destroy,
 		})
+		// @lgs-end
 	})
 
 	route.Fallback(func(*web.Request) *web.Response {
