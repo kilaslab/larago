@@ -8,7 +8,7 @@ pnpm create laravel-go-svelte my-saas
 bun create laravel-go-svelte my-saas
 ```
 
-The installer asks five questions:
+The installer asks four questions:
 
 | Question | Choices |
 | --- | --- |
@@ -16,7 +16,6 @@ The installer asks five questions:
 | Databases | any mix of `sqlite`, `postgres`, `mysql`, `mongo`, `redis`. One SQL database is required. |
 | Colour preset | `loopo`, `ocean`, `forest`, `grape`, `mono` |
 | Package manager | `npm`, `pnpm`, `bun`. The default is the one that ran the installer; `--pm` overrides it. |
-| Lint and format | `--lint eslint` (ESLint + Prettier, default and recommended), `biome`, or `oxc` (Oxlint + Prettier). |
 
 Skip the questions with flags:
 

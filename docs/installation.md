@@ -139,6 +139,6 @@ npm run check
 
 ## Install with a coding agent
 
-Run `npx create-laravel-go-svelte --print-prompt` and paste what it prints into your coding agent (Claude Code, Codex, Cursor, Gemini CLI). The agent asks which template, databases, colour preset, package manager and linter you want, runs the installer, then checks that the tests and the build pass.
+Run `npx create-laravel-go-svelte --print-prompt` and paste what it prints into your coding agent (Claude Code, Codex, Cursor, Gemini CLI). The agent asks which template, databases, colour preset and package manager you want, runs the installer, then checks that the tests and the build pass.
 
 To skip the questions, add your choices: `npx create-laravel-go-svelte my-saas --template dashboard --db postgres,redis --print-prompt`.
