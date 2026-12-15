@@ -1,0 +1,14 @@
+package feature_test
+
+import (
+	"testing"
+
+	"app/tests"
+)
+
+func TestTheIndexPointsToTheAPI(t *testing.T) {
+	t.Setenv("APP_NAME", "Acme")
+	client := tests.New(t)
+
+	client.GetJSON("/").AssertOK().AssertJSON(map[string]string{"name": "Acme", "api": "/api"})
+}

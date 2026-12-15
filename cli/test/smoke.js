@@ -1,0 +1,81 @@
+// Generate every preset and prove it builds and its tests pass.
+//   node test/smoke.js                 all cases
+//   node test/smoke.js api-full        one case by name
+// SMOKE_NODE_MODULES=/path/to/node_modules links an existing install instead
+// of running npm ci for every UI case (handy locally).
+import { execFileSync } from 'node:child_process';
+import { copyFileSync, existsSync, mkdtempSync, rmSync, symlinkSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+
+import { generate } from '../src/generate.js';
+import { normalize } from '../src/options.js';
+
+export const CASES = {
+    'dashboard-sqlite': { template: 'dashboard', databases: ['sqlite'], theme: 'loopo' },
+    'dashboard-postgres-redis': { template: 'dashboard', databases: ['postgres', 'redis'], theme: 'ocean' },
+    'barebone-sqlite-mysql': { template: 'barebone', databases: ['sqlite', 'mysql'], theme: 'forest' },
+    'barebone-postgres-mongo': { template: 'barebone', databases: ['postgres', 'mongo'], theme: 'grape' },
+    'barebone-all': { template: 'barebone', databases: ['sqlite', 'mongo', 'redis'], theme: 'mono' },
+    'api-sqlite': { template: 'api', databases: ['sqlite'] },
+    'api-full': { template: 'api', databases: ['postgres', 'mysql', 'mongo', 'redis'] },
+};
+
+// Root users, because tests create a database per test process.
+const LIVE_URLS = {
+    sqlite: 'sqlite:storage/database.sqlite',
+    postgres: 'postgres://laravel:secret@127.0.0.1:5432/laravel?sslmode=disable',
+    mysql: 'mysql://root:secret@127.0.0.1:3306/laravel',
+};
+
+function liveEnv(opts) {
+    const env = { DATABASE_URL: LIVE_URLS[opts.primary] };
+    if (opts.databases.includes('mongo')) env.MONGO_URL = 'mongodb://127.0.0.1:27017';
+    if (opts.databases.includes('redis')) env.REDIS_URL = 'redis://127.0.0.1:6379';
+    return env;
+}
+
+const sh = (cmd, args, cwd, env = {}) => {
+    console.log(`  $ ${cmd} ${args.join(' ')}`);
+    execFileSync(cmd, args, { cwd, stdio: 'inherit', env: { ...process.env, ...env } });
+};
+
+function smoke(name, choices) {
+    const opts = normalize(choices);
+    const root = mkdtempSync(join(tmpdir(), 'lgs-smoke-'));
+    const target = join(root, name);
+    console.log(`\n== ${name}`);
+    try {
+        generate({ target, opts, name });
+        sh('gofmt', ['-w', '.'], target);
+        sh('go', ['mod', 'tidy'], target);
+        const unformatted = execFileSync('gofmt', ['-l', '.'], { cwd: target, encoding: 'utf8' }).trim();
+        if (unformatted) throw new Error(`gofmt changed nothing but still lists: ${unformatted}`);
+        sh('go', ['vet', './...'], target);
+        sh('go', ['build', '-o', join(root, 'app'), '.'], target);
+        copyFileSync(join(target, '.env.example'), join(target, '.env'));
+        sh('go', ['run', '.', 'key:generate'], target);
+        // Tests need a live database. With SMOKE_LIVE=1 (CI starts the servers)
+        // they run against it; otherwise, without SQLite, they only compile.
+        if (process.env.SMOKE_LIVE) sh('go', ['test', './...'], target, liveEnv(opts));
+        else if (opts.primary === 'sqlite') sh('go', ['test', './...'], target);
+        else sh('go', ['test', '-run', '^$', './...'], target);
+
+        if (existsSync(join(target, 'package.json'))) {
+            if (process.env.SMOKE_NODE_MODULES) symlinkSync(process.env.SMOKE_NODE_MODULES, join(target, 'node_modules'));
+            else sh('npm', ['ci', '--no-audit', '--no-fund'], target);
+            sh('npm', ['run', 'check'], target);
+            sh('npm', ['run', 'build'], target);
+        }
+        console.log(`ok ${name}`);
+    } finally {
+        rmSync(root, { recursive: true, force: true });
+    }
+}
+
+const only = process.argv.slice(2);
+const names = only.length ? only : Object.keys(CASES);
+for (const name of names) {
+    if (!CASES[name]) throw new Error(`Unknown case ${name}. Cases: ${Object.keys(CASES).join(', ')}`);
+    smoke(name, CASES[name]);
+}
