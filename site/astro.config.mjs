@@ -9,12 +9,12 @@ export default defineConfig({
     base: process.env.BASE_PATH ?? '/',
     integrations: [
         starlight({
-            title: 'laravel-go-svelte',
+            title: 'larago',
             description: 'A SaaS starter on Laravel for Go, Inertia and Svelte 5, installed with one command.',
             logo: { src: './src/assets/logo.svg' },
             favicon: '/favicon.svg',
-            social: [{ icon: 'github', label: 'GitHub', href: 'https://github.com/underworld14/laravel-go-svelte' }],
-            editLink: { baseUrl: 'https://github.com/underworld14/laravel-go-svelte/edit/main/site/' },
+            social: [{ icon: 'github', label: 'GitHub', href: 'https://github.com/kilaslab/larago' }],
+            editLink: { baseUrl: 'https://github.com/kilaslab/larago/edit/main/site/' },
             customCss: ['@fontsource-variable/geist', '@fontsource-variable/geist-mono', './src/styles/starlight.css'],
             sidebar: [
                 {

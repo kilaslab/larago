@@ -44,7 +44,7 @@ export const GET: APIRoute = ({ site }) => {
         .sort((a, b) => (ORDER.indexOf(a.slug) + 1 || 99) - (ORDER.indexOf(b.slug) + 1 || 99))
         .map(({ slug, raw }) => `${toMarkdown(raw)}\n\nSource: ${new URL(`docs/${slug}/`, base)}`);
     const text = [
-        '# laravel-go-svelte docs\n\n> A SaaS starter on Laravel for Go (go.laravel.com), Inertia and Svelte 5 that compiles to one Go binary.',
+        '# larago docs\n\n> A SaaS starter on Laravel for Go (go.laravel.com), Inertia and Svelte 5 that compiles to one Go binary.',
         ...sections,
     ].join('\n\n---\n\n');
     return new Response(`${text}\n`, { headers: { 'Content-Type': 'text/plain; charset=utf-8' } });

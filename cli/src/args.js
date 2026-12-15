@@ -2,9 +2,9 @@ import { parseArgs } from 'node:util';
 
 import { DATABASES, PACKAGE_MANAGERS, TEMPLATES, THEMES } from './options.js';
 
-const USAGE = `Usage: npm create laravel-go-svelte@latest [directory] -- [options]
-       pnpm create laravel-go-svelte [directory] [options]
-       bun create laravel-go-svelte [directory] [options]
+const USAGE = `Usage: npm create larago@latest [directory] -- [options]
+       pnpm create larago [directory] [options]
+       bun create larago [directory] [options]
 
 Options:
   -t, --template <name>   ${Object.keys(TEMPLATES).join(' | ')} (default: dashboard)
@@ -20,11 +20,11 @@ Options:
   -h, --help              show this help
 
 Examples:
-  npm create laravel-go-svelte@latest my-saas
-  pnpm create laravel-go-svelte my-saas --template barebone --db postgres,redis
-  bunx create-laravel-go-svelte my-api --template api --db postgres,redis --yes
-  npx create-laravel-go-svelte my-app -t barebone -d mysql,mongo --theme forest --pm pnpm -y
-  npx create-laravel-go-svelte my-app -t api -d postgres --dry-run --json`;
+  npm create larago@latest my-saas
+  pnpm create larago my-saas --template barebone --db postgres,redis
+  bunx create-larago my-api --template api --db postgres,redis --yes
+  npx create-larago my-app -t barebone -d mysql,mongo --theme forest --pm pnpm -y
+  npx create-larago my-app -t api -d postgres --dry-run --json`;
 
 export function usage() {
     return USAGE;

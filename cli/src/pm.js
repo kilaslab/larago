@@ -13,7 +13,7 @@ const COMMANDS = {
         ci: 'npm ci',
         run: 'npm run',
         exec: 'npx',
-        create: 'npm create laravel-go-svelte@latest',
+        create: 'npm create larago@latest',
         lockfile: 'package-lock.json',
     },
     pnpm: {
@@ -21,7 +21,7 @@ const COMMANDS = {
         ci: 'pnpm install --frozen-lockfile',
         run: 'pnpm run',
         exec: 'pnpm dlx',
-        create: 'pnpm create laravel-go-svelte',
+        create: 'pnpm create larago',
         lockfile: 'pnpm-lock.yaml',
     },
     bun: {
@@ -29,7 +29,7 @@ const COMMANDS = {
         ci: 'bun install --frozen-lockfile',
         run: 'bun run',
         exec: 'bunx',
-        create: 'bun create laravel-go-svelte',
+        create: 'bun create larago',
         lockfile: 'bun.lock',
     },
 };
@@ -54,7 +54,7 @@ export function rewriteCommands(text, pm) {
     if (pm === 'npm') return text;
     const c = commandsFor(pm);
     return text
-        .replace(/\bnpm create laravel-go-svelte@latest\b/g, c.create)
+        .replace(/\bnpm create larago@latest\b/g, c.create)
         .replace(/\bnpm run\b/g, c.run)
         .replace(/\bnpm ci\b/g, c.ci)
         .replace(/\bnpm install\b/g, c.install)

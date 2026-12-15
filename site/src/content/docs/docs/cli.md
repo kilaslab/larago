@@ -1,13 +1,13 @@
 ---
 title: Installer options
-description: Every flag of create-laravel-go-svelte.
+description: Every flag of create-larago.
 ---
 
 ```bash
-npm create laravel-go-svelte@latest [directory] -- [options]
-pnpm create laravel-go-svelte [directory] [options]
-bun create laravel-go-svelte [directory] [options]
-npx create-laravel-go-svelte [directory] [options]
+npm create larago@latest [directory] -- [options]
+pnpm create larago [directory] [options]
+bun create larago [directory] [options]
+npx create-larago [directory] [options]
 ```
 
 With no options, the installer asks. Any option you pass is not asked again.
@@ -50,16 +50,16 @@ We tried Biome and Oxlint too. Both are much faster, but neither covers a whole 
 
 ```bash
 # Full dashboard on PostgreSQL with Redis for sessions, cache and queues
-npx create-laravel-go-svelte acme --template dashboard --db postgres,redis --yes
+npx create-larago acme --template dashboard --db postgres,redis --yes
 
 # Login and an empty shell on MySQL, with a MongoDB client, green brand colour
-npx create-laravel-go-svelte acme -t barebone -d mysql,mongo --theme forest -y
+npx create-larago acme -t barebone -d mysql,mongo --theme forest -y
 
 # Same dashboard with pnpm, from npx
-npx create-laravel-go-svelte acme -t dashboard -d sqlite --pm pnpm -y
+npx create-larago acme -t dashboard -d sqlite --pm pnpm -y
 
 # Go-only API, files only, install later
-npx create-laravel-go-svelte acme-api -t api -d sqlite -y --no-install
+npx create-larago acme-api -t api -d sqlite -y --no-install
 ```
 
 At the end, the installer prints the exact command that recreates the same setup.
@@ -69,7 +69,7 @@ At the end, the installer prints the exact command that recreates the same setup
 `--dry-run` renders the project into a temporary folder, reports what it would create and removes it again. Add `--json` to get the same as JSON, which is handy in scripts and for agents:
 
 ```bash
-npx create-laravel-go-svelte acme -t barebone -d postgres,redis --dry-run --json
+npx create-larago acme -t barebone -d postgres,redis --dry-run --json
 ```
 
 ```json
@@ -81,7 +81,7 @@ npx create-laravel-go-svelte acme -t barebone -d postgres,redis --dry-run --json
   "nextSteps": ["cd acme", "docker compose up -d", "go mod tidy", "..."],
   "signIn": "Open http://localhost:8000 and sign in as test@example.com / password",
   "verify": ["go vet ./...", "go test ./...", "npm run check", "npm run build"],
-  "command": "npx create-laravel-go-svelte@latest acme --template barebone --db postgres,redis --theme loopo --yes"
+  "command": "npx create-larago@latest acme --template barebone --db postgres,redis --theme loopo --yes"
 }
 ```
 

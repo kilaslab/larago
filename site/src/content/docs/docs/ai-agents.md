@@ -8,13 +8,13 @@ The starter is built to save tokens. The installer removes what you did not pick
 ## Copy the prompt
 
 ```bash
-npx create-laravel-go-svelte --print-prompt
+npx create-larago --print-prompt
 ```
 
 Paste the output into your agent. It asks you four questions, runs the installer, then runs the tests and the build. To skip the questions, pass your choices:
 
 ```bash
-npx create-laravel-go-svelte my-saas --template barebone --db postgres,redis --print-prompt
+npx create-larago my-saas --template barebone --db postgres,redis --print-prompt
 ```
 
 The [home page](../../#configure) builds the same prompt in the browser.

@@ -30,7 +30,7 @@ jobs:
       - run: npm run build
         env:
           SITE_URL: https://underworld14.github.io
-          BASE_PATH: /laravel-go-svelte
+          BASE_PATH: /larago
       - uses: actions/upload-pages-artifact@v3
         if: github.event_name == 'workflow_dispatch'
         with:

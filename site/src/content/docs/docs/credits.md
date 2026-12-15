@@ -9,4 +9,4 @@ description: The work this starter stands on.
 - **[Svelte](https://svelte.dev)**, **[Inertia](https://inertiajs.com)**, **[Tailwind CSS](https://tailwindcss.com)**, **[shadcn-svelte](https://shadcn-svelte.com)** and **[Lucide](https://lucide.dev)** icons.
 - **[Geist](https://vercel.com/font)** fonts (SIL Open Font License).
 
-laravel-go-svelte is maintained at [github.com/underworld14/laravel-go-svelte](https://github.com/underworld14/laravel-go-svelte). Issues and pull requests are welcome.
+larago is maintained at [github.com/kilaslab/larago](https://github.com/kilaslab/larago). Issues and pull requests are welcome.

@@ -6,7 +6,7 @@ import { commandsFor } from './pm.js';
 export function commandFor(opts, name) {
     const pm = opts.packageManager ?? 'npm';
     const ui = opts.template !== 'api';
-    const parts = [`${commandsFor(ui ? pm : 'npm').exec} create-laravel-go-svelte@latest`, name, `--template ${opts.template}`, `--db ${opts.databases.join(',')}`];
+    const parts = [`${commandsFor(ui ? pm : 'npm').exec} create-larago@latest`, name, `--template ${opts.template}`, `--db ${opts.databases.join(',')}`];
     if (ui) parts.push(`--theme ${opts.theme}`);
     if (ui && pm !== 'npm') parts.push(`--pm ${pm}`);
     parts.push('--yes');
@@ -28,10 +28,10 @@ export function agentPrompt(opts, name = 'my-saas') {
               '',
               'Then run, with my answers (skip --theme and --pm for the api template):',
               '',
-              '    npx create-laravel-go-svelte@latest <folder> --template <template> --db <list> --theme <theme> --pm <package manager> --yes',
+              '    npx create-larago@latest <folder> --template <template> --db <list> --theme <theme> --pm <package manager> --yes',
           ].join('\n');
 
-    return `Set up a new SaaS project from the laravel-go-svelte starter (Laravel for Go + Inertia + Svelte 5, one Go binary).
+    return `Set up a new SaaS project from the larago starter (Laravel for Go + Inertia + Svelte 5, one Go binary).
 
 ${install}
 

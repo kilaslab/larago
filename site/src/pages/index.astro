@@ -5,7 +5,7 @@ import '../styles/landing.css';
 import { DATABASES, PACKAGE_MANAGERS, TEMPLATES, THEMES } from '../../../cli/src/options.js';
 
 const base = import.meta.env.BASE_URL.replace(/\/?$/, '/');
-const repo = 'https://github.com/underworld14/laravel-go-svelte';
+const repo = 'https://github.com/kilaslab/larago';
 const accents: Record<string, string> = {
     loopo: '#fd4b23',
     ocean: '#2563eb',
@@ -14,9 +14,9 @@ const accents: Record<string, string> = {
     mono: '#202020',
 };
 const createCommands: Record<string, string> = {
-    npm: 'npm create laravel-go-svelte@latest',
-    pnpm: 'pnpm create laravel-go-svelte',
-    bun: 'bun create laravel-go-svelte',
+    npm: 'npm create larago@latest',
+    pnpm: 'pnpm create larago',
+    bun: 'bun create larago',
 };
 const tree = `my-saas/
 ├─ AGENTS.md              what your agent reads first
@@ -66,7 +66,7 @@ const features = [
     <head>
         <meta charset="utf-8" />
         <meta name="viewport" content="width=device-width, initial-scale=1" />
-        <title>laravel-go-svelte · SaaS starter on Laravel for Go and Svelte 5</title>
+        <title>larago · SaaS starter on Laravel for Go and Svelte 5</title>
         <meta
             name="description"
             content="Start a SaaS on Laravel for Go, Inertia and Svelte 5 with one command. Dashboard, barebone or API only, with the databases you pick."
@@ -82,7 +82,7 @@ const features = [
     </head>
     <body>
         <header class="nav">
-            <a class="brand" href={base}><img src={`${base}favicon.svg`} alt="" width="26" height="26" />laravel-go-svelte</a>
+            <a class="brand" href={base}><img src={`${base}favicon.svg`} alt="" width="26" height="26" />larago</a>
             <nav>
                 <a href={`${base}docs/getting-started/`}>Docs</a>
                 <a href="#configure">Configure</a>
