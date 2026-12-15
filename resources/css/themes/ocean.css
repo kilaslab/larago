@@ -1,0 +1,17 @@
+/* Colour preset: Ocean blue. Swap this import in resources/css/app.css to change the brand colour. */
+:root {
+    --fu-accent: #2563eb;
+    --fu-accent-soft: #eef4ff;
+    --fu-accent-ink: #ffffff;
+    --fu-accent-text: #1d4ed8;
+    --fu-accent-grad: linear-gradient(180deg, #4b82f1 0%, #2563eb 100%);
+    --fu-tint-1: #dbe7ff;
+}
+
+.dark {
+    --fu-accent: #3b6fe0;
+    --fu-accent-soft: #172447;
+    --fu-accent-text: #93b4fb;
+    --fu-accent-grad: linear-gradient(180deg, #5585ea 0%, #3b6fe0 100%);
+    --fu-tint-1: #172447;
+}

@@ -1,0 +1,18 @@
+/* Colour preset: Mono ink (neutral, no brand hue). Swap this import in resources/css/app.css to change the brand colour. */
+:root {
+    --fu-accent: #202020;
+    --fu-accent-soft: #f1f1f1;
+    --fu-accent-ink: #ffffff;
+    --fu-accent-text: #202020;
+    --fu-accent-grad: linear-gradient(180deg, #4a4a4a 0%, #202020 100%);
+    --fu-tint-1: #e8e8e8;
+}
+
+.dark {
+    --fu-accent: #e6e6e6;
+    --fu-accent-ink: #161616;
+    --fu-accent-soft: #262626;
+    --fu-accent-text: #ededed;
+    --fu-accent-grad: linear-gradient(180deg, #ffffff 0%, #e6e6e6 100%);
+    --fu-tint-1: #262626;
+}
