@@ -14,7 +14,7 @@ export const DATABASES = {
 };
 export const SQL_DATABASES = ['sqlite', 'postgres', 'mysql'];
 export const THEMES = {
-    loopo: 'Loopo (indigo)',
+    loopo: 'Loopo (orange)',
     ocean: 'Ocean (blue)',
     forest: 'Forest (green)',
     grape: 'Grape (purple)',
