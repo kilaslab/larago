@@ -10,4 +10,5 @@ var All = []db.Migration{
 	{Name: "2026_12_03_123225_add_user_access_level_id_to_users_table", Run: addUserAccessLevelIdToUsersTable},
 	{Name: "2026_12_03_125228_create_sidebar_menus_table", Run: createSidebarMenusTable},
 	{Name: "2026_12_03_125237_create_sidebar_menu_user_access_level_table", Run: createSidebarMenuUserAccessLevelTable},
+	{Name: "2026_12_15_000000_create_personal_access_tokens_table", Run: createPersonalAccessTokensTable},
 }
