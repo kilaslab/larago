@@ -5,13 +5,14 @@ import (
 	"os"
 
 	laravel "go.laravel.com"
-	"go.laravel.com/auth"
+	"go.laravel.com/auth" // @lgs ui
 	"go.laravel.com/config"
 	"go.laravel.com/db"
-	"go.laravel.com/db/postgres"
-	"go.laravel.com/db/sqlite"
-	"go.laravel.com/inertia"
-	"go.laravel.com/web"
+	"go.laravel.com/db/mysql"    // @lgs mysql
+	"go.laravel.com/db/postgres" // @lgs postgres
+	"go.laravel.com/db/sqlite"   // @lgs sqlite
+	"go.laravel.com/inertia"     // @lgs ui
+	"go.laravel.com/web"         // @lgs ui
 
 	"app/commands"
 	"app/database/migrations"
@@ -19,11 +20,11 @@ import (
 	"app/database/seeders"
 	"app/jobs"
 	"app/listeners"
-	"app/models"
+	"app/models" // @lgs ui
 	"app/resources"
 	"app/routes"
 	"app/services"
-	"app/usecases"
+	"app/usecases" // @lgs dashboard
 )
 
 // Options builds the application. public is the embedded public directory
@@ -44,6 +45,11 @@ func Options(public fs.FS) laravel.Options {
 			Health:   "/up",
 		},
 		Middleware: func(m *laravel.Middleware, cfg *config.Config) {
+			if embedded != nil {
+				m.Global.Append(embedded)
+			}
+
+			// @lgs-if ui
 			m.Web.Append(auth.Session[models.User]{})
 
 			pages := inertia.Middleware{
@@ -52,16 +58,20 @@ func Options(public fs.FS) laravel.Options {
 				EncryptHistory: true,
 			}
 			if embedded != nil {
-				m.Global.Append(embedded)
 				pages.Version = embedded.version
 			}
 			m.Web.Append(pages)
+			// @lgs-end
 		},
 		Views: resources.Views,
 
-		// Both drivers are compiled in, so DATABASE_URL alone picks SQLite
-		// (sqlite:) or PostgreSQL (postgres://).
-		Drivers:    []db.Driver{sqlite.Driver, postgres.Driver},
+		// Every listed driver is compiled in, so DATABASE_URL alone picks the
+		// database: sqlite:, postgres:// or mysql:// (MySQL and MariaDB).
+		Drivers: []db.Driver{
+			sqlite.Driver,   // @lgs sqlite
+			postgres.Driver, // @lgs postgres
+			mysql.Driver,    // @lgs mysql
+		},
 		Migrations: migrations.All,
 		Schema:     schema.Dumps,
 		Seeders:    seeders.All,
@@ -80,19 +90,26 @@ func Options(public fs.FS) laravel.Options {
 	return options
 }
 
+// @lgs-if ui
 func share(r *web.Request) (inertia.Props, error) {
+	props := inertia.Props{
+		"name":   config.From(r).App.Name,
+		"status": r.Session().Get("status"),
+		"auth":   inertia.Props{"user": models.CurrentUser(r)},
+	}
+
+	// @lgs-if dashboard
 	sidebarMenus, err := usecases.DefaultSidebarMenuUsecase().ListActiveForUser(r, models.CurrentUser(r))
 	if err != nil {
 		return nil, err
 	}
+	props["sidebarMenus"] = sidebarMenus
+	// @lgs-end
 
-	return inertia.Props{
-		"name":         config.From(r).App.Name,
-		"status":       r.Session().Get("status"),
-		"auth":         inertia.Props{"user": models.CurrentUser(r)},
-		"sidebarMenus": sidebarMenus,
-	}, nil
+	return props, nil
 }
+
+// @lgs-end
 
 // createStorageDirs makes the storage directories that a binary deployed to
 // an empty folder lacks. SQLite creates its file only inside a directory that

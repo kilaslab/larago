@@ -5,12 +5,19 @@ import (
 
 	laravel "go.laravel.com"
 	"go.laravel.com/config"
+
+	"app/services/mongodb" // @lgs mongo
 )
 
-type Services struct{}
+// Services holds application-wide clients. Reach them with services.From(ctx).
+type Services struct {
+	Mongo *mongodb.Mongo // @lgs mongo
+}
 
 func New(env *config.Env, app *laravel.App) Services {
-	return Services{}
+	return Services{
+		Mongo: mongodb.New(env.String("MONGO_URL", ""), env.String("MONGO_DATABASE", "app")), // @lgs mongo
+	}
 }
 
 func From(ctx context.Context) *Services {
