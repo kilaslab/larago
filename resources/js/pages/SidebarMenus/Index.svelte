@@ -29,6 +29,8 @@
     function buildMenuGroups(list: SidebarMenu[]): { groups: MenuCardGroup[]; orphans: SidebarMenu[] } {
         const topLevel = list.filter((item) => item.parent_id === null);
         const topLevelIDs = new Set(topLevel.map((item) => item.id));
+        // A plain Map: it lives only inside this function and is never reactive state.
+        // eslint-disable-next-line svelte/prefer-svelte-reactivity
         const childrenByParent = new Map<number, SidebarMenu[]>();
         const orphans: SidebarMenu[] = [];
 

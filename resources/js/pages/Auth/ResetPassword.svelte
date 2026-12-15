@@ -41,7 +41,6 @@
 
                 <div class="flex flex-col gap-1.5">
                     <Label for="password">New Password</Label>
-                    <!-- svelte-ignore a11y_autofocus -->
                     <Input
                         id="password"
                         name="password"

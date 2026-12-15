@@ -6,7 +6,8 @@ import * as p from '@clack/prompts';
 import { generate } from './generate.js';
 import { parseCli, usage } from './args.js';
 import { dropNpmLockfile, installFrontend } from './install.js';
-import { DATABASES, DEFAULTS, normalize, PACKAGE_MANAGERS, TEMPLATES, THEMES } from './options.js';
+import { needsReformat } from './linters.js';
+import { DATABASES, DEFAULTS, LINTERS, normalize, PACKAGE_MANAGERS, TEMPLATES, THEMES } from './options.js';
 import { commandsFor, detectPackageManager } from './pm.js';
 import { agentPrompt, commandFor } from './prompt.js';
 
@@ -73,7 +74,18 @@ async function ask(cli) {
                       options: Object.entries(PACKAGE_MANAGERS).map(([value, label]) => ({ value, label, hint: has(value) ? undefined : 'not installed' })),
                   }),
               ));
-    return { directory, template, databases, theme, packageManager };
+    const lint =
+        cli.lint ??
+        (template === 'api'
+            ? DEFAULTS.lint
+            : cancelled(
+                  await p.select({
+                      message: 'Lint and format',
+                      initialValue: DEFAULTS.lint,
+                      options: Object.entries(LINTERS).map(([value, label]) => ({ value, label: label.split(' (')[0], hint: label.match(/\((.*)\)/)?.[1] })),
+                  }),
+              ));
+    return { directory, template, databases, theme, packageManager, lint };
 }
 
 export async function main(argv) {
@@ -91,7 +103,7 @@ export async function main(argv) {
     // pnpm create and bun create pass themselves on in npm_config_user_agent.
     cli.detectedPackageManager = detectPackageManager(process.env.npm_config_user_agent);
     if (cli.printPrompt) {
-        const given = cli.template || cli.databases || cli.theme || cli.packageManager;
+        const given = cli.template || cli.databases || cli.theme || cli.packageManager || cli.lint;
         console.log(agentPrompt(given ? normalize({ ...cli, packageManager: cli.packageManager ?? cli.detectedPackageManager }) : null, cli.directory));
         return 0;
     }
@@ -139,6 +151,9 @@ export async function main(argv) {
     if (frontend && cli.install && has(opts.packageManager)) {
         installed = installFrontend(target, opts.packageManager, run);
         if (!installed) log(interactive, `${pm.install} failed. Fix the error above, then run it again in the project.`);
+        else if (needsReformat(opts.lint) && !run(pm.run.split(' ')[0], [...pm.run.split(' ').slice(1), 'check:fix'], target)) {
+            log(interactive, `${pm.run} check:fix failed. Run it again in the project.`);
+        }
     } else if (frontend) {
         if (cli.install) log(interactive, `${opts.packageManager} was not found. Install it, then run ${pm.install} in the project.`);
         dropNpmLockfile(target, opts.packageManager);
@@ -151,6 +166,7 @@ export async function main(argv) {
     if (!goDone || opts.primary !== 'sqlite') steps.push('go run . migrate --seed');
     if (opts.template !== 'api') {
         if (!installed) steps.push(pm.install);
+        if (!installed && needsReformat(opts.lint)) steps.push(`${pm.run} check:fix`);
         steps.push(`${pm.run} dev`);
     } else {
         steps.push('go run github.com/air-verse/air@v1.67.4');

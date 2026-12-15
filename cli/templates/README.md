@@ -61,7 +61,7 @@ curl localhost:8000/api/user -H 'Authorization: Bearer <token>'
 | Run tests | `go test ./...` |
 | Vet and format Go | `go vet ./... && gofmt -w .` |
 <!-- @lgs-if ui -->
-| Typecheck and lint the frontend | `npm run check` |
+| Typecheck, lint and format-check the frontend | `npm run check` (fix with `npm run check:fix`) |
 | Build for production | `npm run build && CGO_ENABLED=0 go build -o app .` |
 <!-- @lgs-end -->
 <!-- @lgs-if api -->

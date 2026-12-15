@@ -12,6 +12,7 @@ import { join } from 'node:path';
 import { generate } from '../src/generate.js';
 import { installFrontend } from '../src/install.js';
 import { normalize } from '../src/options.js';
+import { needsReformat } from '../src/linters.js';
 import { commandsFor } from '../src/pm.js';
 
 export const CASES = {
@@ -24,6 +25,8 @@ export const CASES = {
     'api-sqlite': { template: 'api', databases: ['sqlite'] },
     'api-full': { template: 'api', databases: ['postgres', 'mysql', 'mongo', 'redis'] },
     'pnpm-dashboard-sqlite': { template: 'dashboard', databases: ['sqlite'], theme: 'loopo', packageManager: 'pnpm' },
+    'biome-dashboard-sqlite': { template: 'dashboard', databases: ['sqlite'], theme: 'ocean', lint: 'biome' },
+    'oxc-barebone-sqlite': { template: 'barebone', databases: ['sqlite'], theme: 'mono', lint: 'oxc' },
     'bun-barebone-postgres-redis': { template: 'barebone', databases: ['postgres', 'redis'], theme: 'grape', packageManager: 'bun' },
 };
 
@@ -76,9 +79,16 @@ function smoke(name, choices) {
 
         if (existsSync(join(target, 'package.json'))) {
             const pm = opts.packageManager;
-            if (pm === 'npm' && process.env.SMOKE_NODE_MODULES) symlinkSync(process.env.SMOKE_NODE_MODULES, join(target, 'node_modules'));
-            else if (pm === 'npm') sh('npm', ['ci', '--no-audit', '--no-fund'], target);
-            else {
+            const [run, ...runArgs] = commandsFor(pm).run.split(' ');
+            // Another linter changes package.json, so the template's lockfile no
+            // longer matches: install the way the installer does.
+            const npmTemplate = pm === 'npm' && opts.lint === 'eslint';
+            if (npmTemplate && process.env.SMOKE_NODE_MODULES) symlinkSync(process.env.SMOKE_NODE_MODULES, join(target, 'node_modules'));
+            else if (npmTemplate) sh('npm', ['ci', '--no-audit', '--no-fund'], target);
+            else if (pm === 'npm') {
+                installFrontend(target, pm, (cmd, args, cwd) => (sh(cmd, args, cwd), true));
+                sh('npm', ['ci', '--no-audit', '--no-fund'], target);
+            } else {
                 // The same steps the installer runs, then the lockfile must hold.
                 installFrontend(target, pm, (cmd, args, cwd) => (sh(cmd, args, cwd), true));
                 const { ci, lockfile } = commandsFor(pm);
@@ -88,7 +98,8 @@ function smoke(name, choices) {
                 sh(cmd, args, target);
                 if (!readFileSync(join(target, 'package.json'), 'utf8').includes(`${pm} run dev:server`)) throw new Error(`package.json scripts do not use ${pm}`);
             }
-            const [run, ...runArgs] = commandsFor(pm).run.split(' ');
+            if (needsReformat(opts.lint)) sh(run, [...runArgs, 'check:fix'], target);
+            sh(run, [...runArgs, 'lint'], target);
             sh(run, [...runArgs, 'check'], target);
             sh(run, [...runArgs, 'build'], target);
         }

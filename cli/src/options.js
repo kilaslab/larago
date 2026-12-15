@@ -1,9 +1,10 @@
 // Choices and their rules. No Node imports here: the website's configurator
 // runs this file in the browser.
 
+import { DEFAULT_LINTER, LINTERS } from './lint.js';
 import { PACKAGE_MANAGERS } from './pm.js';
 
-export { PACKAGE_MANAGERS };
+export { LINTERS, PACKAGE_MANAGERS };
 
 export const TEMPLATES = {
     dashboard: 'Dashboard: auth, Loopo analytics dashboard, users, access levels and sidebar menus',
@@ -26,7 +27,7 @@ export const THEMES = {
     mono: 'Mono (black and white)',
 };
 
-export const DEFAULTS = { template: 'dashboard', databases: ['sqlite'], theme: 'loopo', packageManager: 'npm' };
+export const DEFAULTS = { template: 'dashboard', databases: ['sqlite'], theme: 'loopo', packageManager: 'npm', lint: DEFAULT_LINTER };
 
 // normalize checks choices and fills in what the rest of the installer needs.
 export function normalize(choices) {
@@ -41,6 +42,9 @@ export function normalize(choices) {
         throw new Error(`Unknown package manager "${packageManager}". Pick ${Object.keys(PACKAGE_MANAGERS).join(', ')}.`);
     }
 
+    const lint = choices.lint ?? DEFAULTS.lint;
+    if (!(lint in LINTERS)) throw new Error(`Unknown linter "${lint}". Pick ${Object.keys(LINTERS).join(', ')}.`);
+
     const picked = [...new Set(choices.databases ?? DEFAULTS.databases)];
     for (const db of picked) {
         if (!(db in DATABASES)) throw new Error(`Unknown database "${db}". Pick from ${Object.keys(DATABASES).join(', ')}.`);
@@ -53,7 +57,7 @@ export function normalize(choices) {
     }
     const databases = Object.keys(DATABASES).filter((db) => picked.includes(db));
 
-    return { template, theme, packageManager, databases, primary: databases.find((db) => SQL_DATABASES.includes(db)), notes };
+    return { template, theme, packageManager, lint, databases, primary: databases.find((db) => SQL_DATABASES.includes(db)), notes };
 }
 
 export function flagsFor({ template, databases }) {

@@ -8,7 +8,7 @@
     );
 
     const themeContents = $derived.by(() => {
-        if (!colorConfig || !colorConfig.length) return;
+        if (!colorConfig?.length) return;
 
         const themeContents = [];
         for (const [_theme, prefix] of Object.entries(THEMES)) {
@@ -19,7 +19,7 @@
                 return color ? `\t--color-${key}: ${color};` : null;
             });
 
-            content += color.join('\n') + '\n}';
+            content += `${color.join('\n')}\n}`;
 
             themeContents.push(content);
         }

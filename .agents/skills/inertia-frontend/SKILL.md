@@ -45,7 +45,7 @@ Read `<docs>/inertia.md` and `<docs>/head.md` for the server side of Inertia: re
 
 ```sh
 npm run types:check   # svelte-check, fails on warnings
-npm run check         # svelte-check and Prettier check
-npm run check:fix     # Prettier write
+npm run check         # svelte-check, ESLint and Prettier check
+npm run check:fix     # ESLint fix and Prettier write
 npm run build         # production build into public/build
 ```

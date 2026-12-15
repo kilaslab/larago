@@ -20,7 +20,7 @@
             const a0 = ((start + GAP / 2) * Math.PI) / 180;
             const a1 = ((start + GAP / 2 + sweep) * Math.PI) / 180;
             start += (d.value / total) * 360;
-            const p = (a: number) => (90 + R * Math.cos(a)).toFixed(2) + ' ' + (90 + R * Math.sin(a)).toFixed(2);
+            const p = (a: number) => `${(90 + R * Math.cos(a)).toFixed(2)} ${(90 + R * Math.sin(a)).toFixed(2)}`;
             return { label: d.label, d: `M${p(a0)} A${R} ${R} 0 ${sweep > 180 ? 1 : 0} 1 ${p(a1)}`, color: d.color };
         });
     });

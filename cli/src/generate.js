@@ -6,6 +6,7 @@ import { fileURLToPath } from 'node:url';
 import { applyMarkers, hasMarkers } from './markers.js';
 import { flagsFor, DATABASES, TEMPLATES, THEMES } from './options.js';
 import { FRONTEND_SKILLS, isRemoved, removals } from './plan.js';
+import { useLinter } from './linters.js';
 import { ciFor, compose, configureEnv, dockerfileFor, dropSkills, installGuideFor, setPackageName, setTheme } from './files.js';
 import { rewriteCommands } from './pm.js';
 
@@ -97,6 +98,8 @@ export function generate({ source, target, opts, name }) {
     const readme = readFileSync(join(CLI_ROOT, 'templates', 'README.md'), 'utf8');
     writeFileSync(join(target, 'README.md'), renderReadme(readme, opts, name, flags));
 
+    // Before the package manager, which rewrites the npm commands this adds.
+    useLinter(target, opts.lint ?? 'eslint');
     usePackageManager(target, opts.packageManager ?? 'npm');
 
     const leftover = listFiles(target).filter((file) => {

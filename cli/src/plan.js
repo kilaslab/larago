@@ -40,6 +40,7 @@ const FRONTEND = [
     'tsconfig.json',
     'components.json',
     '.prettierrc.json',
+    'eslint.config.js',
     'THIRD_PARTY_NOTICES.md',
     'handlers/auth_handler.go',
     'handlers/dashboard_handler.go',
