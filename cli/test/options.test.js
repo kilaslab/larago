@@ -1,6 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { flagsFor, normalize, parseCli } from '../src/options.js';
+import { parseCli } from '../src/args.js';
+import { flagsFor, normalize } from '../src/options.js';
 
 test('parses flags, aliases and the directory', () => {
     const cli = parseCli(['my-app', '-t', 'api', '--db', 'pg, Mongodb,redis', '-y', '--no-install']);

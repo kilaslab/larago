@@ -1,0 +1,248 @@
+---
+import '@fontsource-variable/geist';
+import '@fontsource-variable/geist-mono';
+import '../styles/landing.css';
+import { DATABASES, TEMPLATES, THEMES } from '../../../cli/src/options.js';
+
+const base = import.meta.env.BASE_URL.replace(/\/?$/, '/');
+const repo = 'https://github.com/underworld14/laravel-go-svelte';
+const accents: Record<string, string> = {
+    loopo: '#fd4b23',
+    ocean: '#2563eb',
+    forest: '#16a34a',
+    grape: '#7c3aed',
+    mono: '#202020',
+};
+const features = [
+    ['One command', 'npm create laravel-go-svelte asks three questions and copies only what you picked. No dead code to delete.'],
+    ['One binary', 'Laravel for Go serves the API and the built Svelte app from a single static Go binary.'],
+    ['Loopo dashboard', 'KPI cards, line, bar and donut charts, cohort heatmap and tables, ported to Svelte 5 from Loopo.'],
+    ['Any database mix', 'SQLite, PostgreSQL, MySQL, MongoDB and Redis. Pick any set and get the drivers, .env and compose.yaml.'],
+    ['Agent ready', 'AGENTS.md and version-matched skills keep Claude Code, Codex and Cursor on track, with fewer tokens spent exploring.'],
+    ['Tested presets', 'CI generates every preset and runs its build and tests against live database servers.'],
+];
+---
+
+<!doctype html>
+<html lang="en">
+    <head>
+        <meta charset="utf-8" />
+        <meta name="viewport" content="width=device-width, initial-scale=1" />
+        <title>laravel-go-svelte · SaaS starter on Laravel for Go and Svelte 5</title>
+        <meta
+            name="description"
+            content="Start a SaaS on Laravel for Go, Inertia and Svelte 5 with one command. Dashboard, barebone or API only, with the databases you pick."
+        />
+        <link rel="icon" href={`${base}favicon.svg`} type="image/svg+xml" />
+        <script is:inline>
+            document.documentElement.classList.toggle(
+                'dark',
+                localStorage.getItem('starlight-theme') === 'dark' ||
+                    (!localStorage.getItem('starlight-theme') && matchMedia('(prefers-color-scheme: dark)').matches),
+            );
+        </script>
+    </head>
+    <body>
+        <header class="nav">
+            <a class="brand" href={base}><img src={`${base}favicon.svg`} alt="" width="26" height="26" />laravel-go-svelte</a>
+            <nav>
+                <a href={`${base}docs/getting-started/`}>Docs</a>
+                <a href="#configure">Configure</a>
+                <a href={repo}>GitHub</a>
+                <button class="mode" type="button" aria-label="Toggle dark mode" data-mode>◐</button>
+            </nav>
+        </header>
+
+        <main>
+            <section class="hero">
+                <p class="eyebrow">Open source SaaS starter</p>
+                <h1>Laravel for Go and Svelte 5,<br />set up your way in one command.</h1>
+                <p class="lede">
+                    Pick a template, your databases and a colour preset. You get a project with only those parts, a
+                    Loopo dashboard, and instructions your coding agent can follow.
+                </p>
+                <div class="command">
+                    <code>npm create laravel-go-svelte@latest</code>
+                    <button type="button" data-copy="npm create laravel-go-svelte@latest">Copy</button>
+                </div>
+                <div class="cta">
+                    <a class="btn primary" href={`${base}docs/getting-started/`}>Get started</a>
+                    <a class="btn" href={repo}>Star on GitHub</a>
+                </div>
+            </section>
+
+            <section class="preview" aria-label="Dashboard preview">
+                <div class="window">
+                    <aside>
+                        <span class="dot"></span>
+                        <span class="item active">Dashboard</span>
+                        <span class="item">Users</span>
+                        <span class="item">Access levels</span>
+                        <span class="item">Sidebar menus</span>
+                    </aside>
+                    <div class="panel">
+                        <div class="kpis">
+                            {[
+                                ['Revenue', '$482.1k', '+12.4%'],
+                                ['Active users', '24,318', '+8.2%'],
+                                ['Conversion', '3.42%', '-0.6%'],
+                                ['Avg. order', '$86.40', '+4.1%'],
+                            ].map(([label, value, delta]) => (
+                                <div class="kpi">
+                                    <span>{label}</span>
+                                    <strong>{value}</strong>
+                                    <em class={delta.startsWith('-') ? 'down' : 'up'}>{delta}</em>
+                                </div>
+                            ))}
+                        </div>
+                        <div class="chart">
+                            <svg viewBox="0 0 400 120" preserveAspectRatio="none" aria-hidden="true">
+                                <path
+                                    class="area"
+                                    d="M0 95 C40 90 60 70 100 72 S160 60 200 52 S260 58 300 36 S360 30 400 18 L400 120 L0 120 Z"
+                                ></path>
+                                <path class="line" d="M0 95 C40 90 60 70 100 72 S160 60 200 52 S260 58 300 36 S360 30 400 18"></path>
+                                <path class="compare" d="M0 100 C50 98 80 88 120 86 S200 80 240 74 S320 70 400 58"></path>
+                            </svg>
+                        </div>
+                    </div>
+                </div>
+                <p class="caption">
+                    Design by <a href="https://github.com/jubayer910/Loopo">Loopo</a> from
+                    <a href="https://ingotui.com/systems/loopo">Ingot UI</a>, ported to Svelte.
+                </p>
+            </section>
+
+            <section class="features">
+                {
+                    features.map(([title, text]) => (
+                        <article>
+                            <h3>{title}</h3>
+                            <p>{text}</p>
+                        </article>
+                    ))
+                }
+            </section>
+
+            <section class="configure" id="configure">
+                <h2>Configure your project</h2>
+                <p class="lede">Your choices become one command, or a prompt to paste into your coding agent.</p>
+                <form data-config>
+                    <fieldset>
+                        <legend>Template</legend>
+                        {
+                            Object.entries(TEMPLATES).map(([value, label], i) => (
+                                <label class="choice">
+                                    <input type="radio" name="template" value={value} checked={i === 0} />
+                                    <span>
+                                        <b>{label.split(': ')[0]}</b>
+                                        <small>{label.split(': ')[1]}</small>
+                                    </span>
+                                </label>
+                            ))
+                        }
+                    </fieldset>
+                    <fieldset>
+                        <legend>Databases</legend>
+                        {
+                            Object.entries(DATABASES).map(([value, label]) => (
+                                <label class="chip">
+                                    <input type="checkbox" name="db" value={value} checked={value === 'sqlite'} />
+                                    <span>{label}</span>
+                                </label>
+                            ))
+                        }
+                    </fieldset>
+                    <fieldset data-theme-field>
+                        <legend>Colour preset</legend>
+                        {
+                            Object.entries(THEMES).map(([value, label], i) => (
+                                <label class="chip">
+                                    <input type="radio" name="theme" value={value} checked={i === 0} />
+                                    <span><i style={`background:${accents[value]}`}></i>{label.split(' (')[0]}</span>
+                                </label>
+                            ))
+                        }
+                    </fieldset>
+                    <label class="name">
+                        <span>Folder</span>
+                        <input name="name" value="my-saas" pattern="[A-Za-z0-9._-]+" />
+                    </label>
+                </form>
+                <div class="outputs">
+                    <div class="out">
+                        <div class="out-head">
+                            <span>Command</span><button type="button" data-copy-target="command">Copy</button>
+                        </div>
+                        <pre data-output="command"></pre>
+                    </div>
+                    <div class="out">
+                        <div class="out-head">
+                            <span>Prompt for your AI agent</span><button type="button" data-copy-target="prompt">Copy</button>
+                        </div>
+                        <pre data-output="prompt"></pre>
+                    </div>
+                </div>
+                <p class="note" data-note hidden></p>
+            </section>
+        </main>
+
+        <footer>
+            <p>
+                MIT licensed. Built on <a href="https://go.laravel.com">Laravel for Go</a>,
+                <a href="https://svelte.dev">Svelte</a> and <a href="https://inertiajs.com">Inertia</a>. Dashboard design
+                from <a href="https://github.com/jubayer910/Loopo">Loopo</a> by
+                <a href="https://ingotui.com/systems/loopo">Ingot UI</a> (MIT), thanks to
+                <a href="https://x.com/jubayer6910">@jubayer6910</a>.
+            </p>
+            <p><a href={`${base}docs/credits/`}>Credits</a> · <a href={repo}>GitHub</a> · <a href={`${base}llms.txt`}>llms.txt</a></p>
+        </footer>
+
+        <script>
+            import { normalize } from '../../../cli/src/options.js';
+            import { agentPrompt, commandFor } from '../../../cli/src/prompt.js';
+
+            const form = document.querySelector<HTMLFormElement>('[data-config]')!;
+            const out = (name: string) => document.querySelector<HTMLElement>(`[data-output="${name}"]`)!;
+            const note = document.querySelector<HTMLElement>('[data-note]')!;
+            const themeField = document.querySelector<HTMLFieldSetElement>('[data-theme-field]')!;
+
+            function render() {
+                const data = new FormData(form);
+                const template = String(data.get('template'));
+                const name = String(data.get('name') || 'my-saas').replace(/[^A-Za-z0-9._-]/g, '-');
+                const opts = normalize({
+                    template,
+                    databases: data.getAll('db').map(String),
+                    theme: String(data.get('theme')),
+                });
+                themeField.disabled = template === 'api';
+                out('command').textContent = commandFor(opts, name);
+                out('prompt').textContent = agentPrompt(opts, name);
+                note.hidden = !opts.notes.length;
+                note.textContent = opts.notes.join(' ');
+            }
+
+            async function copy(button: HTMLButtonElement, text: string) {
+                await navigator.clipboard.writeText(text);
+                const label = button.textContent;
+                button.textContent = 'Copied';
+                setTimeout(() => (button.textContent = label), 1500);
+            }
+
+            form.addEventListener('input', render);
+            render();
+
+            document.querySelectorAll<HTMLButtonElement>('[data-copy]').forEach((button) =>
+                button.addEventListener('click', () => copy(button, button.dataset.copy!)),
+            );
+            document.querySelectorAll<HTMLButtonElement>('[data-copy-target]').forEach((button) =>
+                button.addEventListener('click', () => copy(button, out(button.dataset.copyTarget!).textContent ?? '')),
+            );
+            document.querySelector('[data-mode]')!.addEventListener('click', () => {
+                const dark = document.documentElement.classList.toggle('dark');
+                localStorage.setItem('starlight-theme', dark ? 'dark' : 'light');
+            });
+        </script>
+    </body>
+</html>

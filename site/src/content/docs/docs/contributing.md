@@ -1,0 +1,33 @@
+---
+title: Contributing
+description: How the starter and its installer are built.
+---
+
+The repository is a working app: the full dashboard with every database driver. The installer turns it into a smaller project by reading `@lgs` comments.
+
+## Markers
+
+```go
+// @lgs-if dashboard | api
+code kept for the dashboard or api template
+// @lgs-end
+
+"go.laravel.com/db/mysql" // @lgs mysql
+```
+
+- A block runs from `@lgs-if EXPR` to `@lgs-end` and can nest. Any comment style works: `//`, `#`, `<!-- -->`, `/* */`.
+- A trailing `@lgs EXPR` keeps that one line when true and strips the comment.
+- Flags: `dashboard`, `barebone`, `api`, `ui` (dashboard or barebone), `sqlite`, `postgres`, `mysql`, `mongo`, `redis`. Combine with `!`, `&`, `|` and parentheses.
+
+Whole files that belong to one choice are listed in `cli/src/plan.js`. Whole-file swaps live in `cli/overlays/<flag>/`, with `.tmpl` added to Go files so they do not compile in the repository.
+
+## Checks
+
+```bash
+go vet ./... && go test ./...
+npm run check && npm run build
+cd cli && npm test             # markers, options, generated files
+node test/smoke.js api-full    # generate, build and test one preset
+```
+
+CI runs all seven smoke presets against live PostgreSQL, MySQL, MongoDB and Redis.

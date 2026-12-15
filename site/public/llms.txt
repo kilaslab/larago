@@ -1,0 +1,24 @@
+# laravel-go-svelte
+
+> A SaaS starter on Laravel for Go (go.laravel.com), Inertia and Svelte 5 that compiles to one Go binary. The create-laravel-go-svelte installer copies only the template, databases and colour preset you pick.
+
+Install: `npm create laravel-go-svelte@latest my-saas`, or non-interactive `npx create-laravel-go-svelte my-saas --template dashboard|barebone|api --db sqlite,postgres,mysql,mongo,redis --theme loopo|ocean|forest|grape|mono --yes`.
+Agent prompt: `npx create-laravel-go-svelte --print-prompt`.
+In a generated project, read AGENTS.md and .agents/skills/ before writing code.
+
+## Docs
+
+- [Getting started](docs/getting-started/): requirements, install, first run, seeded login
+- [Installer options](docs/cli/): every flag and the rules for database picks
+- [AI agents](docs/ai-agents/): the agent prompt, AGENTS.md and skills
+- [Templates](docs/templates/): what dashboard, barebone and api include
+- [Databases](docs/databases/): SQLite, PostgreSQL, MySQL, MongoDB, Redis, compose.yaml
+- [Theming](docs/theming/): colour presets, Loopo tokens, components
+- [API auth](docs/api-auth/): bearer token endpoints
+- [Deployment](docs/deployment/): binary and Docker
+- [Contributing](docs/contributing/): @lgs template markers and smoke tests
+
+## Source
+
+- Repository: https://github.com/underworld14/laravel-go-svelte
+- Design: Loopo by Ingot UI (MIT), https://github.com/jubayer910/Loopo
