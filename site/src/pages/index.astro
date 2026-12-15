@@ -2,7 +2,7 @@
 import '@fontsource-variable/geist';
 import '@fontsource-variable/geist-mono';
 import '../styles/landing.css';
-import { DATABASES, LINTERS, PACKAGE_MANAGERS, TEMPLATES, THEMES } from '../../../cli/src/options.js';
+import { DATABASES, PACKAGE_MANAGERS, TEMPLATES, THEMES } from '../../../cli/src/options.js';
 
 const base = import.meta.env.BASE_URL.replace(/\/?$/, '/');
 const repo = 'https://github.com/underworld14/laravel-go-svelte';
@@ -40,14 +40,14 @@ const included = [
     ['Admin screens', 'Users, access levels and a sidebar stored in the database, with menus chosen per access level.'],
     ['Dashboard', 'Loopo KPI cards and charts, wired to a typed Inertia page you can replace.'],
     ['Tests that run', 'Feature tests on every template; cache, queue and CRUD tests on each database you pick.'],
-    ['Lint and format', 'ESLint + Prettier by default, Biome or Oxlint if you prefer. One npm run check.'],
+    ['Lint and format', 'ESLint + Prettier with the Svelte plugins, and svelte-check. One npm run check.'],
     ['Seeded login', 'Sign in as test@example.com with the password password right after install.'],
 ];
 const faqs = [
     ['Is this PHP Laravel?', 'No. It runs on Laravel for Go (go.laravel.com), a Go framework with Laravel-style routing, models, queues and auth. There is no PHP anywhere.'],
     ['Do I need Node in production?', 'No, unless you turn on server-side rendering. Vite builds the Svelte app and Go embeds it in the binary, so Node is only for development.'],
     ['Can I add a database later?', 'Yes. A SQL driver is one import and one line in bootstrap/app.go plus DATABASE_URL. The databases page shows what each pick adds, so you can copy it.'],
-    ['Which linter should I pick?', 'ESLint + Prettier. It is the only setup that lints and formats the whole .svelte file. Biome and Oxlint are faster but cover Svelte only partly.'],
+    ['Why ESLint + Prettier and not Biome or Oxlint?', 'They are faster, but neither lints and formats a whole .svelte file yet. ESLint + Prettier with the Svelte plugins does.'],
     ['Does it work with my coding agent?', 'Yes. Copy the prompt from the configurator into Claude Code, Codex, Cursor or Gemini CLI. AGENTS.md and the skills keep it on the framework docs instead of guesses.'],
     ['What does it cost?', 'Nothing. It is MIT licensed, and the Loopo design it uses is MIT too.'],
 ];
@@ -243,17 +243,6 @@ const features = [
                             ))
                         }
                     </fieldset>
-                    <fieldset data-lint-field>
-                        <legend>Lint and format</legend>
-                        {
-                            Object.entries(LINTERS).map(([value, label]) => (
-                                <label class="chip" title={label}>
-                                    <input type="radio" name="lint" value={value} checked={value === 'eslint'} />
-                                    <span>{label.split(' (')[0]}{value === 'eslint' ? ' · recommended' : ''}</span>
-                                </label>
-                            ))
-                        }
-                    </fieldset>
                     <label class="name">
                         <span>Folder</span>
                         <input name="name" value="my-saas" pattern="[A-Za-z0-9._-]+" />
@@ -308,7 +297,6 @@ const features = [
             const note = document.querySelector<HTMLElement>('[data-note]')!;
             const themeField = document.querySelector<HTMLFieldSetElement>('[data-theme-field]')!;
             const pmField = document.querySelector<HTMLFieldSetElement>('[data-pm-field]')!;
-            const lintField = document.querySelector<HTMLFieldSetElement>('[data-lint-field]')!;
 
             function render() {
                 const data = new FormData(form);
@@ -319,11 +307,9 @@ const features = [
                     databases: data.getAll('db').map(String),
                     theme: String(data.get('theme')),
                     packageManager: String(data.get('pm')),
-                    lint: String(data.get('lint')),
                 });
                 themeField.disabled = template === 'api';
                 pmField.disabled = template === 'api';
-                lintField.disabled = template === 'api';
                 out('command').textContent = commandFor(opts, name);
                 out('prompt').textContent = agentPrompt(opts, name);
                 note.hidden = !opts.notes.length;

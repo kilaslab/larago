@@ -24,7 +24,7 @@ npm create laravel-go-svelte@latest my-saas   # or: pnpm create laravel-go-svelt
 
 ## Why
 
-Starting a SaaS from a big boilerplate means deleting what you do not need, and your coding agent pays for every file it reads on the way. This starter asks five questions and copies only the answers:
+Starting a SaaS from a big boilerplate means deleting what you do not need, and your coding agent pays for every file it reads on the way. This starter asks four questions and copies only the answers:
 
 | Question | Choices |
 | :--- | :--- |
@@ -32,7 +32,6 @@ Starting a SaaS from a big boilerplate means deleting what you do not need, and 
 | **Databases** | any mix of SQLite, PostgreSQL, MySQL/MariaDB, MongoDB and Redis |
 | **Colour preset** | `loopo` (orange), `ocean`, `forest`, `grape`, `mono` |
 | **Package manager** | `npm`, `pnpm` or `bun`, picked up from the command you ran |
-| **Lint and format** | ESLint + Prettier (recommended, full `.svelte` support), Biome, or Oxlint + Prettier |
 
 Every combination is generated, built and tested in CI against real PostgreSQL, MySQL, MongoDB and Redis servers.
 

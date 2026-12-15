@@ -76,7 +76,7 @@ test('the agent prompt carries the exact command', () => {
     assert.equal(commandFor(opts, 'acme'), 'npx create-laravel-go-svelte@latest acme --template barebone --db postgres --theme mono --yes');
     assert.match(agentPrompt(opts, 'acme'), /--template barebone --db postgres --theme mono --yes/);
     assert.match(agentPrompt(opts, 'acme'), /npm run check and npm run build/);
-    assert.match(agentPrompt(null), /Ask me these five questions/);
+    assert.match(agentPrompt(null), /Ask me these four questions/);
 });
 
 test('commands follow the picked package manager', () => {
@@ -132,7 +132,7 @@ test('npm projects keep the template as it is', () => {
     }
 });
 
-test('ESLint + Prettier is the default linter', () => {
+test('UI templates lint and format with ESLint + Prettier', () => {
     const app = make({ template: 'dashboard' });
     try {
         const pkg = JSON.parse(app.read('package.json'));
@@ -145,42 +145,10 @@ test('ESLint + Prettier is the default linter', () => {
     }
 });
 
-test('Biome replaces ESLint and Prettier', () => {
-    const opts = normalize({ template: 'barebone', lint: 'biome' });
-    assert.match(commandFor(opts, 'acme'), /--lint biome --yes$/);
-    const app = make({ template: 'barebone', lint: 'biome', packageManager: 'pnpm' });
+test('the api template has no ESLint or Prettier', () => {
+    const app = make({ template: 'api' });
     try {
-        const pkg = JSON.parse(app.read('package.json'));
-        assert.ok(!app.has('eslint.config.js') && !app.has('.prettierrc.json') && app.has('biome.json'));
-        assert.deepEqual(Object.keys(pkg.devDependencies).filter((d) => /eslint|prettier/.test(d)), []);
-        assert.ok(pkg.devDependencies['@biomejs/biome']);
-        assert.equal(pkg.scripts.check, 'pnpm run types:check && biome check resources/js resources/css');
-        assert.match(app.read('AGENTS.md'), /svelte-check \+ Biome\)/);
-        assert.doesNotMatch(app.read('README.md') + app.read('AGENTS.md'), /ESLint|Prettier/);
-    } finally {
-        app.done();
-    }
-});
-
-test('oxc pairs Oxlint with Prettier', () => {
-    const app = make({ template: 'dashboard', lint: 'oxc' });
-    try {
-        const pkg = JSON.parse(app.read('package.json'));
-        assert.ok(!app.has('eslint.config.js') && app.has('.prettierrc.json') && app.has('.oxlintrc.json'));
-        assert.ok(pkg.devDependencies.oxlint && pkg.devDependencies['prettier-plugin-svelte'] && !pkg.devDependencies.eslint);
-        assert.equal(pkg.scripts.lint, 'oxlint resources/js');
-        assert.match(app.read('AGENTS.md'), /svelte-check \+ Oxlint \+ Prettier\)/);
-    } finally {
-        app.done();
-    }
-});
-
-test('the api template has no linter to pick', () => {
-    const opts = normalize({ template: 'api', lint: 'biome' });
-    assert.doesNotMatch(commandFor(opts, 'acme'), /--lint/);
-    const app = make({ template: 'api', lint: 'biome' });
-    try {
-        assert.ok(!app.has('biome.json') && !app.has('eslint.config.js'));
+        assert.ok(!app.has('eslint.config.js') && !app.has('.prettierrc.json'));
     } finally {
         app.done();
     }

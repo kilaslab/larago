@@ -48,8 +48,6 @@ jobs:
           - api-full
           - pnpm-dashboard-sqlite
           - bun-barebone-postgres-redis
-          - biome-dashboard-sqlite
-          - oxc-barebone-sqlite
     services:
       postgres:
         image: postgres:17-alpine

@@ -11,7 +11,7 @@ The starter is built to save tokens. The installer removes what you did not pick
 npx create-laravel-go-svelte --print-prompt
 ```
 
-Paste the output into your agent. It asks you five questions, runs the installer, then runs the tests and the build. To skip the questions, pass your choices:
+Paste the output into your agent. It asks you four questions, runs the installer, then runs the tests and the build. To skip the questions, pass your choices:
 
 ```bash
 npx create-laravel-go-svelte my-saas --template barebone --db postgres,redis --print-prompt

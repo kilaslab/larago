@@ -7,8 +7,7 @@ import * as p from '@clack/prompts';
 import { cleanup, generate } from './generate.js';
 import { parseCli, usage } from './args.js';
 import { dropNpmLockfile, installFrontend } from './install.js';
-import { needsReformat } from './linters.js';
-import { DATABASES, DEFAULTS, LINTERS, normalize, PACKAGE_MANAGERS, TEMPLATES, THEMES } from './options.js';
+import { DATABASES, DEFAULTS, normalize, PACKAGE_MANAGERS, TEMPLATES, THEMES } from './options.js';
 import { commandsFor, detectPackageManager } from './pm.js';
 import { agentPrompt, commandFor } from './prompt.js';
 import { nextSteps, signIn, verifyCommands } from './steps.js';
@@ -81,18 +80,7 @@ async function ask(cli) {
                       options: Object.entries(PACKAGE_MANAGERS).map(([value, label]) => ({ value, label, hint: has(value) ? undefined : 'not installed' })),
                   }),
               ));
-    const lint =
-        cli.lint ??
-        (template === 'api'
-            ? DEFAULTS.lint
-            : cancelled(
-                  await p.select({
-                      message: 'Lint and format',
-                      initialValue: DEFAULTS.lint,
-                      options: Object.entries(LINTERS).map(([value, label]) => ({ value, label: label.split(' (')[0], hint: label.match(/\((.*)\)/)?.[1] })),
-                  }),
-              ));
-    return { directory, template, databases, theme, packageManager, lint };
+    return { directory, template, databases, theme, packageManager };
 }
 
 export async function main(argv) {
@@ -110,7 +98,7 @@ export async function main(argv) {
     // pnpm create and bun create pass themselves on in npm_config_user_agent.
     cli.detectedPackageManager = detectPackageManager(process.env.npm_config_user_agent);
     if (cli.printPrompt) {
-        const given = cli.template || cli.databases || cli.theme || cli.packageManager || cli.lint;
+        const given = cli.template || cli.databases || cli.theme || cli.packageManager;
         console.log(agentPrompt(given ? normalize({ ...cli, packageManager: cli.packageManager ?? cli.detectedPackageManager }) : null, cli.directory));
         return 0;
     }
@@ -131,7 +119,7 @@ export async function main(argv) {
     }
     const target = resolve(choices.directory);
     const name = basename(target);
-    const summary = `${opts.template}, ${opts.databases.join(' + ')}${opts.template === 'api' ? '' : `, ${opts.theme}, ${opts.packageManager}, ${opts.lint}`}`;
+    const summary = `${opts.template}, ${opts.databases.join(' + ')}${opts.template === 'api' ? '' : `, ${opts.theme}, ${opts.packageManager}`}`;
 
     if (cli.dryRun) return dryRun({ cli, opts, target, name, summary, directory: choices.directory, interactive });
 
@@ -163,9 +151,6 @@ export async function main(argv) {
     if (frontend && cli.install && has(opts.packageManager)) {
         installed = installFrontend(target, opts.packageManager, run);
         if (!installed) log(interactive, `${pm.install} failed. Fix the error above, then run it again in the project.`);
-        else if (needsReformat(opts.lint) && !run(pm.run.split(' ')[0], [...pm.run.split(' ').slice(1), 'check:fix'], target)) {
-            log(interactive, `${pm.run} check:fix failed. Run it again in the project.`);
-        }
     } else if (frontend) {
         if (cli.install) log(interactive, `${opts.packageManager} was not found. Install it, then run ${pm.install} in the project.`);
         dropNpmLockfile(target, opts.packageManager);
@@ -231,7 +216,7 @@ function dryRun({ cli, opts, target, name, summary, directory, interactive }) {
 // so an agent can carry on without parsing prose.
 function report({ opts, target, name, files, steps, dryRun, done, top }) {
     const { notes, primary, ...options } = opts;
-    if (opts.template === 'api') for (const key of ['theme', 'packageManager', 'lint']) delete options[key];
+    if (opts.template === 'api') for (const key of ['theme', 'packageManager']) delete options[key];
     return {
         dryRun,
         name,

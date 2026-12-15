@@ -1,4 +1,3 @@
-import { needsReformat } from './linters.js';
 import { commandsFor } from './pm.js';
 
 // The seeder creates this user in every template.
@@ -15,7 +14,6 @@ export function nextSteps(opts, { directory, goDone = false, installed = false }
     if (!goDone || opts.primary !== 'sqlite') steps.push('go run . migrate --seed');
     if (opts.template !== 'api') {
         if (!installed) steps.push(pm.install);
-        if (!installed && needsReformat(opts.lint)) steps.push(`${pm.run} check:fix`);
         steps.push(`${pm.run} dev`);
     } else {
         steps.push('go run github.com/air-verse/air@v1.67.4');

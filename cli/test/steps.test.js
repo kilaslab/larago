@@ -11,7 +11,7 @@ test('next steps after a full install only start the dev server', () => {
 });
 
 test('next steps without install list every setup command for the picked package manager', () => {
-    const opts = normalize({ template: 'barebone', databases: ['postgres', 'redis'], packageManager: 'pnpm', lint: 'biome' });
+    const opts = normalize({ template: 'barebone', databases: ['postgres', 'redis'], packageManager: 'pnpm' });
     assert.deepEqual(nextSteps(opts, { directory: 'app' }), [
         'cd app',
         'docker compose up -d',
@@ -20,7 +20,6 @@ test('next steps without install list every setup command for the picked package
         'go run . key:generate',
         'go run . migrate --seed',
         'pnpm install',
-        'pnpm run check:fix',
         'pnpm run dev',
     ]);
 });

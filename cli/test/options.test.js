@@ -18,7 +18,6 @@ test('fills defaults', () => {
         template: 'dashboard',
         theme: 'loopo',
         packageManager: 'npm',
-        lint: 'eslint',
         databases: ['sqlite'],
         primary: 'sqlite',
         notes: [],
@@ -42,9 +41,6 @@ test('rejects unknown choices', () => {
     assert.throws(() => normalize({ theme: 'pink' }), /Unknown theme/);
     assert.throws(() => normalize({ databases: ['oracle'] }), /Unknown database/);
     assert.throws(() => normalize({ packageManager: 'yarn' }), /Unknown package manager/);
-    assert.throws(() => normalize({ lint: 'tslint' }), /Unknown linter/);
-    assert.equal(normalize({}).lint, 'eslint');
-    assert.equal(parseCli(['--lint', 'Biome']).lint, 'biome');
 });
 
 test('derives marker flags', () => {
