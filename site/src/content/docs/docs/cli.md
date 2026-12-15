@@ -21,6 +21,8 @@ With no options, the installer asks. Any option you pass is not asked again.
 | `--lint` | `eslint` (ESLint + Prettier), `biome`, `oxc` (Oxlint + Prettier) | `eslint` |
 | `-y`, `--yes` | accept defaults for anything not given | off |
 | `--no-install` | skip `go mod tidy`, the package install, `key:generate` and `migrate` | off |
+| `--dry-run` | show the file count, top-level folders and next steps, write nothing | off |
+| `--json` | print a JSON summary on stdout: options, next steps, sign-in, verify commands; no questions, logs go to stderr | off |
 | `--print-prompt` | print a prompt for coding agents and exit | off |
 
 `pg`, `postgresql`, `mariadb` and `mongodb` work as names too.
@@ -71,3 +73,26 @@ npx create-laravel-go-svelte acme-api -t api -d sqlite -y --no-install
 ```
 
 At the end, the installer prints the exact command that recreates the same setup.
+
+## Preview first, or script it
+
+`--dry-run` renders the project into a temporary folder, reports what it would create and removes it again. Add `--json` to get the same as JSON, which is handy in scripts and for agents:
+
+```bash
+npx create-laravel-go-svelte acme -t barebone -d postgres,redis --dry-run --json
+```
+
+```json
+{
+  "dryRun": true,
+  "name": "acme",
+  "files": 250,
+  "options": { "template": "barebone", "databases": ["postgres", "redis"], "primary": "postgres" },
+  "nextSteps": ["cd acme", "docker compose up -d", "go mod tidy", "..."],
+  "signIn": "Open http://localhost:8000 and sign in as test@example.com / password",
+  "verify": ["go vet ./...", "go test ./...", "npm run check", "npm run build"],
+  "command": "npx create-laravel-go-svelte@latest acme --template barebone --db postgres,redis --theme loopo --yes"
+}
+```
+
+Without `--dry-run`, `--json` creates the project and adds `done`, which says whether the Go setup and the package install already ran.

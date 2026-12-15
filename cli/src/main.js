@@ -1,23 +1,30 @@
 import { execFileSync, spawnSync } from 'node:child_process';
-import { copyFileSync, existsSync } from 'node:fs';
+import { copyFileSync, existsSync, mkdtempSync, readdirSync } from 'node:fs';
+import { tmpdir } from 'node:os';
 import { basename, join, resolve } from 'node:path';
 import * as p from '@clack/prompts';
 
-import { generate } from './generate.js';
+import { cleanup, generate } from './generate.js';
 import { parseCli, usage } from './args.js';
 import { dropNpmLockfile, installFrontend } from './install.js';
 import { needsReformat } from './linters.js';
 import { DATABASES, DEFAULTS, LINTERS, normalize, PACKAGE_MANAGERS, TEMPLATES, THEMES } from './options.js';
 import { commandsFor, detectPackageManager } from './pm.js';
 import { agentPrompt, commandFor } from './prompt.js';
+import { nextSteps, signIn, verifyCommands } from './steps.js';
 
 function has(cmd) {
     return spawnSync(cmd, ['--version'], { stdio: 'ignore', shell: process.platform === 'win32' }).status === 0
         || spawnSync(cmd, ['version'], { stdio: 'ignore' }).status === 0;
 }
 
+// With --json, stdout carries only the JSON summary, so child processes and
+// progress messages go to stderr.
+let quiet = false;
+
 function run(cmd, args, cwd) {
-    const result = spawnSync(cmd, args, { cwd, stdio: 'inherit', shell: process.platform === 'win32' });
+    const stdio = quiet ? ['ignore', 2, 2] : 'inherit';
+    const result = spawnSync(cmd, args, { cwd, stdio, shell: process.platform === 'win32' });
     return result.status === 0;
 }
 
@@ -108,7 +115,8 @@ export async function main(argv) {
         return 0;
     }
 
-    const interactive = !cli.yes && process.stdin.isTTY;
+    quiet = cli.json;
+    const interactive = !cli.yes && !cli.json && process.stdin.isTTY;
     if (interactive) p.intro('create-laravel-go-svelte');
     const choices = interactive
         ? await ask(cli)
@@ -123,10 +131,14 @@ export async function main(argv) {
     }
     const target = resolve(choices.directory);
     const name = basename(target);
+    const summary = `${opts.template}, ${opts.databases.join(' + ')}${opts.template === 'api' ? '' : `, ${opts.theme}, ${opts.packageManager}, ${opts.lint}`}`;
 
+    if (cli.dryRun) return dryRun({ cli, opts, target, name, summary, directory: choices.directory, interactive });
+
+    let files;
     try {
-        const { files } = generate({ source: cli.source, target, opts, name });
-        log(interactive, `Created ${name} (${files} files): ${opts.template}, ${opts.databases.join(' + ')}${opts.template === 'api' ? '' : `, ${opts.theme}`}`);
+        ({ files } = generate({ source: cli.source, target, opts, name }));
+        log(interactive, `Created ${name} (${files} files): ${summary}`);
     } catch (error) {
         console.error(error.message);
         return 1;
@@ -134,7 +146,7 @@ export async function main(argv) {
     for (const note of opts.notes) log(interactive, note);
 
     const go = has('go');
-    if (go) execFileSync('gofmt', ['-w', '.'], { cwd: target });
+    if (go) execFileSync('gofmt', ['-w', '.'], { cwd: target, stdio: quiet ? ['ignore', 2, 2] : 'inherit' });
     if (cli.install) {
         if (go) {
             run('go', ['mod', 'tidy'], target);
@@ -159,20 +171,13 @@ export async function main(argv) {
         dropNpmLockfile(target, opts.packageManager);
     }
     const goDone = cli.install && go;
+    const steps = nextSteps(opts, { directory: choices.directory, goDone, installed });
 
-    const steps = [`cd ${choices.directory}`];
-    if (opts.databases.some((db) => db !== 'sqlite')) steps.push('docker compose up -d');
-    if (!goDone) steps.push('go mod tidy', 'cp .env.example .env', 'go run . key:generate');
-    if (!goDone || opts.primary !== 'sqlite') steps.push('go run . migrate --seed');
-    if (opts.template !== 'api') {
-        if (!installed) steps.push(pm.install);
-        if (!installed && needsReformat(opts.lint)) steps.push(`${pm.run} check:fix`);
-        steps.push(`${pm.run} dev`);
-    } else {
-        steps.push('go run github.com/air-verse/air@v1.67.4');
+    if (cli.json) {
+        console.log(JSON.stringify(report({ opts, target, name, files, steps, dryRun: false, done: { go: goDone, frontend: installed } }), null, 2));
+        return 0;
     }
-
-    const next = `${steps.join('\n')}\n\nSame setup again: ${commandFor(opts, name)}\nPrompt for AI agents: ${pm.exec} create-laravel-go-svelte --print-prompt`;
+    const next = `${steps.join('\n')}\n\n${signIn(opts)}\n\nSame setup again: ${commandFor(opts, name)}\nPrompt for AI agents: ${pm.exec} create-laravel-go-svelte --print-prompt`;
     if (interactive) {
         p.note(next, 'Next steps');
         p.outro('Happy building.');
@@ -182,7 +187,69 @@ export async function main(argv) {
     return 0;
 }
 
+// dryRun renders the project into a temporary folder to count what would be
+// written, then removes it. Nothing is installed and the target is untouched.
+function dryRun({ cli, opts, target, name, summary, directory, interactive }) {
+    if (existsSync(target) && readdirSync(target).length) {
+        console.error(`${target} is not empty.`);
+        return 1;
+    }
+    const scratch = join(mkdtempSync(join(tmpdir(), 'lgs-dry-')), name);
+    let files;
+    let top;
+    try {
+        ({ files } = generate({ source: cli.source, target: scratch, opts, name }));
+        if (opts.template !== 'api') dropNpmLockfile(scratch, opts.packageManager);
+        top = readdirSync(scratch).sort();
+    } catch (error) {
+        console.error(error.message);
+        return 1;
+    } finally {
+        cleanup(join(scratch, '..'));
+    }
+    const steps = nextSteps(opts, { directory });
+    if (cli.json) {
+        console.log(JSON.stringify(report({ opts, target, name, files, steps, dryRun: true, top }), null, 2));
+        return 0;
+    }
+    const lines = [
+        `Dry run, nothing written. Would create ${name} (${files} files): ${summary}`,
+        ...opts.notes,
+        `Top level: ${top.join(' ')}`,
+        '',
+        'Then run:',
+        ...steps,
+        '',
+        `Same setup for real: ${commandFor(opts, name)}`,
+    ];
+    if (interactive) p.note(lines.join('\n'), 'Dry run');
+    else console.log(lines.join('\n'));
+    return 0;
+}
+
+// report is the --json output: the resolved options plus what is left to do,
+// so an agent can carry on without parsing prose.
+function report({ opts, target, name, files, steps, dryRun, done, top }) {
+    const { notes, primary, ...options } = opts;
+    if (opts.template === 'api') for (const key of ['theme', 'packageManager', 'lint']) delete options[key];
+    return {
+        dryRun,
+        name,
+        path: target,
+        files,
+        ...(top ? { topLevel: top } : {}),
+        options: { ...options, primary },
+        notes,
+        ...(done ? { done } : {}),
+        nextSteps: steps,
+        signIn: signIn(opts),
+        verify: verifyCommands(opts),
+        command: commandFor(opts, name),
+    };
+}
+
 function log(interactive, message) {
     if (interactive) p.log.info(message);
+    else if (quiet) console.error(message);
     else console.log(message);
 }

@@ -13,6 +13,44 @@ const accents: Record<string, string> = {
     grape: '#7c3aed',
     mono: '#202020',
 };
+const createCommands: Record<string, string> = {
+    npm: 'npm create laravel-go-svelte@latest',
+    pnpm: 'pnpm create laravel-go-svelte',
+    bun: 'bun create laravel-go-svelte',
+};
+const tree = `my-saas/
+├─ AGENTS.md              what your agent reads first
+├─ .agents/skills/        version-matched how-tos
+├─ main.go                one binary: API + built UI
+├─ routes/                web.go, api.go
+├─ handlers/              thin HTTP layer
+├─ usecases/              business logic
+├─ repositories/sql/      queries behind interfaces
+├─ database/              migrations, seeders, factories
+├─ resources/js/
+│  ├─ pages/              Inertia pages (Svelte 5)
+│  ├─ components/loopo/   dashboard charts and cards
+│  └─ components/ui/      shadcn-svelte
+├─ tests/                 feature + integration tests
+├─ compose.yaml           only the servers you picked
+├─ Dockerfile
+└─ .github/workflows/     CI against real databases`;
+const included = [
+    ['Auth', 'Session login, register, password reset and change, plus bearer tokens at /api/login.'],
+    ['Admin screens', 'Users, access levels and a sidebar stored in the database, with menus chosen per access level.'],
+    ['Dashboard', 'Loopo KPI cards and charts, wired to a typed Inertia page you can replace.'],
+    ['Tests that run', 'Feature tests on every template; cache, queue and CRUD tests on each database you pick.'],
+    ['Lint and format', 'ESLint + Prettier by default, Biome or Oxlint if you prefer. One npm run check.'],
+    ['Seeded login', 'Sign in as test@example.com with the password password right after install.'],
+];
+const faqs = [
+    ['Is this PHP Laravel?', 'No. It runs on Laravel for Go (go.laravel.com), a Go framework with Laravel-style routing, models, queues and auth. There is no PHP anywhere.'],
+    ['Do I need Node in production?', 'No, unless you turn on server-side rendering. Vite builds the Svelte app and Go embeds it in the binary, so Node is only for development.'],
+    ['Can I add a database later?', 'Yes. A SQL driver is one import and one line in bootstrap/app.go plus DATABASE_URL. The databases page shows what each pick adds, so you can copy it.'],
+    ['Which linter should I pick?', 'ESLint + Prettier. It is the only setup that lints and formats the whole .svelte file. Biome and Oxlint are faster but cover Svelte only partly.'],
+    ['Does it work with my coding agent?', 'Yes. Copy the prompt from the configurator into Claude Code, Codex, Cursor or Gemini CLI. AGENTS.md and the skills keep it on the framework docs instead of guesses.'],
+    ['What does it cost?', 'Nothing. It is MIT licensed, and the Loopo design it uses is MIT too.'],
+];
 const features = [
     ['One command', 'npm, pnpm or bun create asks a few questions and copies only what you picked. No dead code to delete.'],
     ['One binary', 'Laravel for Go serves the API and the built Svelte app from a single static Go binary.'],
@@ -48,6 +86,7 @@ const features = [
             <nav>
                 <a href={`${base}docs/getting-started/`}>Docs</a>
                 <a href="#configure">Configure</a>
+                <a href="#faq">FAQ</a>
                 <a href={repo}>GitHub</a>
                 <button class="mode" type="button" aria-label="Toggle dark mode" data-mode>◐</button>
             </nav>
@@ -61,11 +100,21 @@ const features = [
                     Pick a template, your databases and a colour preset. You get a project with only those parts, a
                     Loopo dashboard, and instructions your coding agent can follow.
                 </p>
-                <div class="command">
-                    <code>npm create laravel-go-svelte@latest</code>
-                    <button type="button" data-copy="npm create laravel-go-svelte@latest">Copy</button>
+                <div class="hero-install">
+                    <div class="pm-tabs" role="group" aria-label="Package manager">
+                        {
+                            Object.entries(createCommands).map(([pm, command], i) => (
+                                <button type="button" data-hero-pm={pm} data-command={command} aria-pressed={i === 0 ? 'true' : 'false'}>
+                                    {pm}
+                                </button>
+                            ))
+                        }
+                    </div>
+                    <div class="command">
+                        <code data-hero-command>{createCommands.npm}</code>
+                        <button type="button" data-copy={createCommands.npm} data-hero-copy>Copy</button>
+                    </div>
                 </div>
-                <p class="alt">or <code>pnpm create laravel-go-svelte</code> · <code>bun create laravel-go-svelte</code></p>
                 <div class="cta">
                     <a class="btn primary" href={`${base}docs/getting-started/`}>Get started</a>
                     <a class="btn" href={repo}>Star on GitHub</a>
@@ -123,6 +172,24 @@ const features = [
                         </article>
                     ))
                 }
+            </section>
+
+            <section class="inside" id="inside">
+                <div>
+                    <h2>What you get</h2>
+                    <p class="lede">A layered Go backend and a Svelte 5 UI, already wired together. Templates drop the parts you did not pick.</p>
+                    <ul class="included">
+                        {
+                            included.map(([title, text]) => (
+                                <li>
+                                    <b>{title}</b>
+                                    <span>{text}</span>
+                                </li>
+                            ))
+                        }
+                    </ul>
+                </div>
+                <pre class="tree" aria-label="Project layout of the dashboard template">{tree}</pre>
             </section>
 
             <section class="configure" id="configure">
@@ -208,6 +275,17 @@ const features = [
                 </div>
                 <p class="note" data-note hidden></p>
             </section>
+            <section class="faq" id="faq">
+                <h2>Questions</h2>
+                {
+                    faqs.map(([question, answer]) => (
+                        <details>
+                            <summary>{question}</summary>
+                            <p>{answer}</p>
+                        </details>
+                    ))
+                }
+            </section>
         </main>
 
         <footer>
@@ -218,7 +296,7 @@ const features = [
                 <a href="https://ingotui.com/systems/loopo">Ingot UI</a> (MIT), thanks to
                 <a href="https://x.com/jubayer6910">@jubayer6910</a>.
             </p>
-            <p><a href={`${base}docs/credits/`}>Credits</a> · <a href={repo}>GitHub</a> · <a href={`${base}llms.txt`}>llms.txt</a></p>
+            <p><a href={`${base}docs/credits/`}>Credits</a> · <a href={repo}>GitHub</a> · <a href={`${base}llms.txt`}>llms.txt</a> · <a href={`${base}llms-full.txt`}>llms-full.txt</a></p>
         </footer>
 
         <script>
@@ -268,6 +346,22 @@ const features = [
             document.querySelectorAll<HTMLButtonElement>('[data-copy-target]').forEach((button) =>
                 button.addEventListener('click', () => copy(button, out(button.dataset.copyTarget!).textContent ?? '')),
             );
+            const heroCommand = document.querySelector<HTMLElement>('[data-hero-command]')!;
+            const heroCopy = document.querySelector<HTMLButtonElement>('[data-hero-copy]')!;
+            const heroTabs = document.querySelectorAll<HTMLButtonElement>('[data-hero-pm]');
+            heroTabs.forEach((tab) =>
+                tab.addEventListener('click', () => {
+                    heroTabs.forEach((other) => other.setAttribute('aria-pressed', String(other === tab)));
+                    heroCommand.textContent = tab.dataset.command!;
+                    heroCopy.dataset.copy = tab.dataset.command!;
+                    const pm = form.querySelector<HTMLInputElement>(`input[name="pm"][value="${tab.dataset.heroPm}"]`);
+                    if (pm) {
+                        pm.checked = true;
+                        render();
+                    }
+                }),
+            );
+
             document.querySelector('[data-mode]')!.addEventListener('click', () => {
                 const dark = document.documentElement.classList.toggle('dark');
                 localStorage.setItem('starlight-theme', dark ? 'dark' : 'light');

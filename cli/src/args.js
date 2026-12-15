@@ -14,6 +14,8 @@ Options:
       --lint <name>       ${Object.keys(LINTERS).join(' | ')} (default: eslint, i.e. ESLint + Prettier)
   -y, --yes               accept defaults for anything not given, no questions
       --no-install        skip the package install, go mod tidy, key:generate and migrate
+      --dry-run           show what would be created and the next steps, write nothing
+      --json              print a JSON summary on stdout (implies no questions; logs go to stderr)
       --print-prompt      print the copy-paste prompt for AI agents and exit
       --source <dir>      use a local checkout as the template (maintainers)
   -h, --help              show this help
@@ -23,7 +25,8 @@ Examples:
   pnpm create laravel-go-svelte my-saas --template barebone --db postgres,redis
   bunx create-laravel-go-svelte my-api --template api --db postgres,redis --yes
   npx create-laravel-go-svelte my-app -t barebone -d mysql,mongo --theme forest --pm pnpm -y
-  npx create-laravel-go-svelte my-app --lint biome -y`;
+  npx create-laravel-go-svelte my-app --lint biome -y
+  npx create-laravel-go-svelte my-app -t api -d postgres --dry-run --json`;
 
 export function usage() {
     return USAGE;
@@ -43,6 +46,8 @@ export function parseCli(argv) {
             yes: { type: 'boolean', short: 'y', default: false },
             install: { type: 'boolean', default: true },
             'no-install': { type: 'boolean', default: false },
+            'dry-run': { type: 'boolean', default: false },
+            json: { type: 'boolean', default: false },
             'print-prompt': { type: 'boolean', default: false },
             source: { type: 'string' },
             help: { type: 'boolean', short: 'h', default: false },
@@ -59,6 +64,8 @@ export function parseCli(argv) {
         lint: values.lint?.trim().toLowerCase(),
         yes: values.yes,
         install: values.install && !values['no-install'],
+        dryRun: values['dry-run'],
+        json: values.json,
         printPrompt: values['print-prompt'],
         source: values.source,
         help: values.help,

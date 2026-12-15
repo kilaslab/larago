@@ -75,7 +75,7 @@ All options are in the [installer docs](site/src/content/docs/docs/cli.md).
 npx create-laravel-go-svelte --print-prompt
 ```
 
-Paste the output into your agent. It asks for your choices, runs the installer, then checks that the tests and the build pass.
+Paste the output into your agent. It asks for your choices, runs the installer, then checks that the tests and the build pass. Agents that run commands themselves can add `--json` to get the next steps and verify commands as JSON, and `--dry-run` previews a setup without writing files.
 
 ## Tech stack
 

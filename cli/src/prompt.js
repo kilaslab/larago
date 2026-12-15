@@ -20,7 +20,7 @@ export function commandFor(opts, name) {
 // without, the agent asks the person first.
 export function agentPrompt(opts, name = 'my-saas') {
     const install = opts
-        ? `Run this command, then open the new folder:\n\n    ${commandFor(opts, name)}`
+        ? `Run this command, then open the new folder (add --json to get the remaining steps as JSON):\n\n    ${commandFor(opts, name)}`
         : [
               'Ask me these five questions first, one message, with the defaults marked:',
               `1. Template: ${Object.entries(TEMPLATES).map(([k, v]) => `${k} (${v.split(': ')[1]})`).join('; ')}. Default dashboard.`,

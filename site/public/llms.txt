@@ -3,7 +3,8 @@
 > A SaaS starter on Laravel for Go (go.laravel.com), Inertia and Svelte 5 that compiles to one Go binary. The create-laravel-go-svelte installer copies only the template, databases and colour preset you pick.
 
 Install: `npm create laravel-go-svelte@latest my-saas` (or `pnpm create laravel-go-svelte`, `bun create laravel-go-svelte`), or non-interactive `npx create-laravel-go-svelte my-saas --template dashboard|barebone|api --db sqlite,postgres,mysql,mongo,redis --theme loopo|ocean|forest|grape|mono --pm npm|pnpm|bun --lint eslint|biome|oxc --yes`.
-Agent prompt: `npx create-laravel-go-svelte --print-prompt`.
+Agent prompt: `npx create-laravel-go-svelte --print-prompt`. Preview without writing: add `--dry-run`; machine-readable output: add `--json`.
+All docs in one file: [llms-full.txt](llms-full.txt).
 In a generated project, read AGENTS.md and .agents/skills/ before writing code.
 
 ## Docs

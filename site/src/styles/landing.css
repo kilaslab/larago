@@ -468,11 +468,100 @@ footer {
     }
 }
 
-.alt {
-    margin: 0.6rem 0 0;
-    color: var(--muted);
-    font-size: 0.85rem;
+.hero-install {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 12px;
+    margin-top: 32px;
 }
-.alt code {
-    font-family: 'Geist Mono Variable', ui-monospace, monospace;
+.hero-install .command {
+    margin-top: 0;
+}
+.pm-tabs {
+    display: inline-flex;
+    padding: 3px;
+    border: 1px solid var(--line);
+    border-radius: 999px;
+    background: var(--sunken);
+}
+.pm-tabs button {
+    padding: 4px 14px;
+    border: 0;
+    border-radius: 999px;
+    background: transparent;
+    color: var(--muted);
+    font: inherit;
+    font-size: 13px;
+    cursor: pointer;
+}
+.pm-tabs button[aria-pressed='true'] {
+    background: var(--surface);
+    color: var(--ink);
+    box-shadow: var(--shadow);
+}
+
+.inside {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 32px;
+    align-items: start;
+    margin: 0 0 72px;
+}
+.inside .lede {
+    margin-left: 0;
+}
+.included {
+    display: grid;
+    gap: 12px;
+    margin: 24px 0 0;
+    padding: 0;
+    list-style: none;
+}
+.included li {
+    display: grid;
+    gap: 2px;
+    font-size: 14px;
+}
+.included span {
+    color: var(--muted);
+}
+.tree {
+    margin: 0;
+    padding: 20px;
+    overflow-x: auto;
+    border: 1px solid var(--line);
+    border-radius: 18px;
+    background: var(--surface);
+    box-shadow: var(--shadow);
+    font-size: 12.5px;
+    line-height: 1.7;
+}
+
+.faq {
+    max-width: 760px;
+    margin: 72px auto 0;
+}
+.faq h2 {
+    margin-bottom: 18px;
+    text-align: center;
+}
+.faq details {
+    border-bottom: 1px solid var(--line);
+}
+.faq summary {
+    padding: 16px 0;
+    font-weight: 500;
+    cursor: pointer;
+}
+.faq details p {
+    margin: 0 0 16px;
+    color: var(--muted);
+    font-size: 15px;
+}
+
+@media (max-width: 820px) {
+    .inside {
+        grid-template-columns: 1fr;
+    }
 }
