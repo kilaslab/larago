@@ -2,7 +2,10 @@ import { parseArgs } from 'node:util';
 
 import { DATABASES, FRONTENDS, PACKAGE_MANAGERS, TEMPLATES, THEMES } from './options.js';
 
-const USAGE = `Usage: npm create larago@latest [directory] -- [options]
+const USAGE = `Run it with no options for the interactive setup. Options skip those questions,
+and --yes or --json skips them all (for CI and AI agents).
+
+Usage: npm create larago@latest [directory] -- [options]
        pnpm create larago [directory] [options]
        bun create larago [directory] [options]
 
@@ -14,6 +17,7 @@ Options:
       --pm <name>         ${Object.keys(PACKAGE_MANAGERS).join(' | ')} (default: the one running this command)
   -y, --yes               accept defaults for anything not given, no questions
       --no-install        skip the package install, go mod tidy, key:generate and migrate
+      --no-git            skip git init and the first commit (skipped anyway inside a repository)
       --dry-run           show what would be created and the next steps, write nothing
       --json              print a JSON summary on stdout (implies no questions; logs go to stderr)
       --print-prompt      print the copy-paste prompt for AI agents and exit
@@ -46,6 +50,8 @@ export function parseCli(argv) {
             yes: { type: 'boolean', short: 'y', default: false },
             install: { type: 'boolean', default: true },
             'no-install': { type: 'boolean', default: false },
+            git: { type: 'boolean' },
+            'no-git': { type: 'boolean', default: false },
             'dry-run': { type: 'boolean', default: false },
             json: { type: 'boolean', default: false },
             'print-prompt': { type: 'boolean', default: false },
@@ -64,6 +70,8 @@ export function parseCli(argv) {
         packageManager: (values.pm ?? values['package-manager'])?.trim().toLowerCase(),
         yes: values.yes,
         install: values.install && !values['no-install'],
+        installGiven: argv.some((arg) => arg === '--install' || arg === '--no-install'),
+        git: values['no-git'] ? false : values.git,
         dryRun: values['dry-run'],
         json: values.json,
         printPrompt: values['print-prompt'],

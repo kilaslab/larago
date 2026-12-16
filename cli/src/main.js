@@ -35,63 +35,134 @@ function cancelled(value) {
     return value;
 }
 
-async function ask(cli) {
+// ask walks through every choice the flags did not settle. prev holds the
+// earlier answers when the person goes back to change them.
+async function ask(cli, prev = {}) {
+    const initial = (key) => prev[key] ?? DEFAULTS[key];
     const directory =
         cli.directory ??
-        cancelled(await p.text({ message: 'Project folder', placeholder: 'my-saas', defaultValue: 'my-saas' }));
+        cancelled(
+            await p.text({
+                message: 'Project folder',
+                placeholder: 'my-saas',
+                initialValue: prev.directory,
+                defaultValue: prev.directory ?? 'my-saas',
+            }),
+        );
     const template =
         cli.template ??
         cancelled(
             await p.select({
                 message: 'Template',
-                initialValue: DEFAULTS.template,
+                initialValue: initial('template'),
                 options: Object.entries(TEMPLATES).map(([value, label]) => ({ value, label: label.split(': ')[0], hint: label.split(': ')[1] })),
             }),
         );
+    const ui = template !== 'api';
     const frontend =
         cli.frontend ??
-        (template === 'api'
-            ? DEFAULTS.frontend
-            : cancelled(
+        (ui
+            ? cancelled(
                   await p.select({
                       message: 'Frontend',
-                      initialValue: DEFAULTS.frontend,
+                      initialValue: initial('frontend') ?? DEFAULTS.frontend,
                       options: Object.entries(FRONTENDS).map(([value, label]) => ({ value, label })),
                   }),
-              ));
+              )
+            : DEFAULTS.frontend);
     const databases =
         cli.databases ??
         cancelled(
             await p.multiselect({
-                message: 'Databases (space to toggle)',
-                initialValues: DEFAULTS.databases,
+                message: 'Databases (space to toggle, enter to confirm)',
+                initialValues: initial('databases'),
                 required: true,
                 options: Object.entries(DATABASES).map(([value, label]) => ({ value, label })),
             }),
         );
     const theme =
         cli.theme ??
-        (template === 'api'
-            ? DEFAULTS.theme
-            : cancelled(
+        (ui
+            ? cancelled(
                   await p.select({
                       message: 'Colour preset',
-                      initialValue: DEFAULTS.theme,
+                      initialValue: initial('theme') ?? DEFAULTS.theme,
                       options: Object.entries(THEMES).map(([value, label]) => ({ value, label })),
                   }),
-              ));
+              )
+            : DEFAULTS.theme);
     const packageManager =
         cli.packageManager ??
-        (template === 'api'
-            ? cli.detectedPackageManager
-            : cancelled(
+        (ui
+            ? cancelled(
                   await p.select({
                       message: 'Package manager',
-                      initialValue: cli.detectedPackageManager,
+                      initialValue: prev.packageManager ?? cli.detectedPackageManager,
                       options: Object.entries(PACKAGE_MANAGERS).map(([value, label]) => ({ value, label, hint: has(value) ? undefined : 'not installed' })),
                   }),
-              ));
-    return { directory, template, frontend, databases, theme, packageManager };
+              )
+            : cli.detectedPackageManager);
+    const install =
+        cli.installGiven
+            ? cli.install
+            : cancelled(
+                  await p.confirm({
+                      message: ui ? 'Install dependencies and set up the database now?' : 'Run go mod tidy and set up the database now?',
+                      initialValue: prev.install ?? true,
+                  }),
+              );
+    const git =
+        cli.git ??
+        cancelled(await p.confirm({ message: 'Initialise a git repository?', initialValue: prev.git ?? true }));
+    return { directory, template, frontend, databases, theme, packageManager, install, git };
+}
+
+// wizard asks, shows the answers and lets the person create, go back or stop.
+async function wizard(cli) {
+    let answers = await ask(cli);
+    for (;;) {
+        let opts;
+        try {
+            opts = normalize(answers);
+        } catch (error) {
+            p.log.error(error.message);
+            answers = await ask(blank(cli), answers);
+            continue;
+        }
+        p.note(summaryLines(opts, answers).join('\n'), 'Your project');
+        const next = cancelled(
+            await p.select({
+                message: 'Create it?',
+                initialValue: 'create',
+                options: [
+                    { value: 'create', label: 'Create the project' },
+                    { value: 'change', label: 'Change an answer' },
+                    { value: 'cancel', label: 'Cancel' },
+                ],
+            }),
+        );
+        if (next === 'create') return answers;
+        if (next === 'cancel') {
+            p.cancel('Cancelled.');
+            process.exit(1);
+        }
+        answers = await ask(blank(cli), answers);
+    }
+}
+
+// blank keeps only what ask needs to know about the environment, so going
+// back asks every question again, the flags' answers preselected.
+function blank(cli) {
+    return { detectedPackageManager: cli.detectedPackageManager };
+}
+
+function summaryLines(opts, answers) {
+    const lines = [`Folder       ${answers.directory} (${resolve(answers.directory)})`, `Template     ${opts.template}`];
+    if (opts.template !== 'api') lines.push(`Frontend     ${opts.frontend}`, `Theme        ${opts.theme}`);
+    lines.push(`Databases    ${opts.databases.join(', ')}`);
+    if (opts.template !== 'api') lines.push(`Packages     ${opts.packageManager}`);
+    lines.push(`Install      ${answers.install ? 'yes' : 'no'}`, `Git          ${answers.git ? 'yes' : 'no'}`);
+    return lines;
 }
 
 export async function main(argv) {
@@ -118,8 +189,13 @@ export async function main(argv) {
     const interactive = !cli.yes && !cli.json && process.stdin.isTTY;
     if (interactive) p.intro('create-larago');
     const choices = interactive
-        ? await ask(cli)
-        : { ...cli, directory: cli.directory ?? 'my-saas', packageManager: cli.packageManager ?? cli.detectedPackageManager };
+        ? await wizard(cli)
+        : {
+              ...cli,
+              directory: cli.directory ?? 'my-saas',
+              packageManager: cli.packageManager ?? cli.detectedPackageManager,
+              git: cli.git ?? true,
+          };
 
     let opts;
     try {
@@ -146,7 +222,7 @@ export async function main(argv) {
 
     const go = has('go');
     if (go) execFileSync('gofmt', ['-w', '.'], { cwd: target, stdio: quiet ? ['ignore', 2, 2] : 'inherit' });
-    if (cli.install) {
+    if (choices.install) {
         if (go) {
             run('go', ['mod', 'tidy'], target);
             copyFileSync(join(target, '.env.example'), join(target, '.env'));
@@ -159,18 +235,19 @@ export async function main(argv) {
     const frontend = opts.template !== 'api' && existsSync(join(target, 'package.json'));
     const pm = commandsFor(opts.packageManager);
     let installed = false;
-    if (frontend && cli.install && has(opts.packageManager)) {
+    if (frontend && choices.install && has(opts.packageManager)) {
         installed = installFrontend(target, opts.packageManager, run);
         if (!installed) log(interactive, `${pm.install} failed. Fix the error above, then run it again in the project.`);
     } else if (frontend) {
-        if (cli.install) log(interactive, `${opts.packageManager} was not found. Install it, then run ${pm.install} in the project.`);
+        if (choices.install) log(interactive, `${opts.packageManager} was not found. Install it, then run ${pm.install} in the project.`);
         dropNpmLockfile(target, opts.packageManager);
     }
-    const goDone = cli.install && go;
+    const goDone = choices.install && go;
+    const git = choices.git && initGit(target, (message) => log(interactive, message));
     const steps = nextSteps(opts, { directory: choices.directory, goDone, installed });
 
     if (cli.json) {
-        console.log(JSON.stringify(report({ opts, target, name, files, steps, dryRun: false, done: { go: goDone, frontend: installed } }), null, 2));
+        console.log(JSON.stringify(report({ opts, target, name, files, steps, dryRun: false, done: { go: goDone, frontend: installed, git } }), null, 2));
         return 0;
     }
     const next = `${steps.join('\n')}\n\n${signIn(opts)}\n\nSame setup again: ${commandFor(opts, name)}\nPrompt for AI agents: ${pm.exec} create-larago --print-prompt`;
@@ -242,6 +319,28 @@ function report({ opts, target, name, files, steps, dryRun, done, top }) {
         verify: verifyCommands(opts),
         command: commandFor(opts, name),
     };
+}
+
+// initGit makes the first commit of a new project. It does nothing inside an
+// existing repository, and keeps the repository when git has no identity yet.
+function initGit(target, say) {
+    if (!has('git')) {
+        say('git was not found, so no repository was made.');
+        return false;
+    }
+    const git = (args, cwd = target) => spawnSync('git', args, { cwd, stdio: 'ignore' }).status === 0;
+    if (git(['rev-parse', '--is-inside-work-tree'], resolve(target, '..'))) {
+        say('Skipped git init: the folder is already inside a git repository.');
+        return false;
+    }
+    if (!git(['init', '-q']) || !git(['add', '-A'])) {
+        say('git init failed, so no repository was made.');
+        return false;
+    }
+    if (!git(['commit', '-q', '-m', 'Initial commit from create-larago'])) {
+        say('Made a git repository with the files staged. Set your git name and email, then commit.');
+    }
+    return true;
 }
 
 function log(interactive, message) {

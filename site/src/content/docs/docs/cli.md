@@ -1,6 +1,6 @@
 ---
 title: Installer options
-description: Every flag of create-larago.
+description: The setup wizard and every flag of create-larago.
 ---
 
 ```bash
@@ -10,7 +10,23 @@ bun create larago [directory] [options]
 npx create-larago [directory] [options]
 ```
 
-With no options, the installer asks. Any option you pass is not asked again.
+## The wizard
+
+Run it with no options and it asks, one question at a time, with the defaults selected:
+
+1. Project folder
+2. Template: dashboard, barebone or API only
+3. Frontend: Svelte or React (not asked for API only)
+4. Databases: tick any mix
+5. Colour preset and package manager (not asked for API only)
+6. Install dependencies and set up the database now?
+7. Make a git repository with a first commit?
+
+Then it shows a summary. Pick **Create the project**, **Change an answer** to go through the questions again with your answers preselected, or **Cancel**.
+
+## Flags
+
+Any option you pass is not asked again. `--yes` takes the defaults for everything else and asks nothing, which is what CI and coding agents need.
 
 | Option | Values | Default |
 | --- | --- | --- |
@@ -21,6 +37,7 @@ With no options, the installer asks. Any option you pass is not asked again.
 | `--pm` | `npm`, `pnpm`, `bun` | the one that ran the installer |
 | `-y`, `--yes` | accept defaults for anything not given | off |
 | `--no-install` | skip `go mod tidy`, the package install, `key:generate` and `migrate` | off |
+| `--no-git` | skip `git init` and the first commit | off (skipped anyway inside an existing repository) |
 | `--dry-run` | show the file count, top-level folders and next steps, write nothing | off |
 | `--json` | print a JSON summary on stdout: options, next steps, sign-in, verify commands; no questions, logs go to stderr | off |
 | `--print-prompt` | print a prompt for coding agents and exit | off |

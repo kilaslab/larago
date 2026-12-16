@@ -25,7 +25,7 @@ npm create larago@latest my-saas   # or: pnpm create larago · bun create larago
 
 ## Why
 
-Starting a SaaS from a big boilerplate means deleting what you do not need, and your coding agent pays for every file it reads on the way. This starter asks five questions and copies only the answers:
+Starting a SaaS from a big boilerplate means deleting what you do not need, and your coding agent pays for every file it reads on the way. Run the installer and it walks you through five questions, then copies only what you picked:
 
 | Question | Choices |
 | :--- | :--- |
@@ -34,6 +34,8 @@ Starting a SaaS from a big boilerplate means deleting what you do not need, and 
 | **Databases** | any mix of SQLite, PostgreSQL, MySQL/MariaDB, MongoDB and Redis |
 | **Colour preset** | `loopo` (orange), `ocean`, `forest`, `grape`, `mono` |
 | **Package manager** | `npm`, `pnpm` or `bun`, picked up from the command you ran |
+
+It also asks whether to install dependencies and make the first git commit, and shows a summary to confirm or change before it writes anything.
 
 Every combination is generated, built and tested in CI against real PostgreSQL, MySQL, MongoDB and Redis servers.
 
@@ -60,7 +62,9 @@ npm run dev                 # or: pnpm run dev, bun run dev
 
 Open http://localhost:8000 and sign in as `test@example.com` with the password `password`.
 
-Skip the questions with flags:
+### Non-interactive (CI and AI agents)
+
+Every question has a flag, and `--yes` takes the defaults for the rest, so scripts and coding agents can run it without the wizard:
 
 ```bash
 npx create-larago my-saas --template dashboard --db postgres,redis --theme ocean --yes
