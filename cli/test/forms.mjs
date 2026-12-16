@@ -54,15 +54,15 @@ try {
         const { context, page, sent } = await open();
         await page.goto(`${base}/login`);
         await submit(page);
-        await see(page, 'The email field is required.');
-        await see(page, 'The password field is required.');
+        await see(page, 'Enter your email address.');
+        await see(page, 'Enter your password.');
         assert.deepEqual(sent, []);
 
         // After the first submit the schema runs on every change.
         await page.fill('#email', 'not-an-email');
-        await see(page, 'The email field must be a valid email address.');
+        await see(page, 'Enter a valid email address.');
         await page.fill('#email', 'test@example.com');
-        await gone(page, 'The email field must be a valid email address.');
+        await gone(page, 'Enter a valid email address.');
         assert.deepEqual(sent, []);
 
         await page.fill('#password', 'wrong-password');
@@ -83,9 +83,9 @@ try {
         await page.fill('#password', 'short');
         await page.fill('#password_confirmation', 'different');
         await submit(page);
-        await see(page, 'The password field must be at least 8 characters.');
+        await see(page, 'Use at least 8 characters.');
         await page.fill('#password', 'long-enough-1');
-        await see(page, 'The password confirmation does not match.');
+        await see(page, 'Passwords do not match.');
         assert.deepEqual(sent, []);
         await context.close();
     });
@@ -97,9 +97,9 @@ try {
 
         await page.goto(`${base}/users/create`);
         await submit(page);
-        await see(page, 'The name field is required.');
-        await see(page, 'The email field is required.');
-        await see(page, 'The password field is required.');
+        await see(page, 'Enter a name.');
+        await see(page, 'Enter an email address.');
+        await see(page, 'Enter a password.');
         assert.deepEqual(sent, []);
 
         await page.goto(`${base}/users/1/edit`);
@@ -125,11 +125,11 @@ try {
         assert.equal(await page.inputValue('#slug'), 'support_team');
         await page.fill('#level', '');
         await submit(page);
-        await see(page, 'The level field must be a number.');
+        await see(page, 'Enter a level as a number.');
         assert.deepEqual(sent, []);
 
         await page.fill('#level', '5');
-        await gone(page, 'The level field must be a number.');
+        await gone(page, 'Enter a level as a number.');
         await Promise.all([page.waitForURL('**/user-access-levels'), submit(page)]);
         await see(page, 'Support Team');
         assert.deepEqual(sent, ['POST /user-access-levels']);
@@ -149,8 +149,8 @@ try {
 
         await page.goto(`${base}/sidebar-menus/create`);
         await submit(page);
-        await see(page, 'The label field is required.');
-        await see(page, 'The href field is required.');
+        await see(page, 'Enter a label.');
+        await see(page, 'Enter an href.');
         assert.deepEqual(sent, []);
         await context.close();
     });
