@@ -13,6 +13,7 @@ import (
 	"go.laravel.com/model"
 
 	"app/database/factories"
+	"app/handlers/apitokens"
 	"app/models"
 	"app/tests"
 )
@@ -138,6 +139,9 @@ func TestUsersCanResetTheirPassword(t *testing.T) {
 	if err := model.Update(client.Context(), &user, db.Values{"remember_token": "stolen-remember-token"}); err != nil {
 		t.Fatal(err)
 	}
+	if _, err := apitokens.Issue(client.Context(), &user, "stolen"); err != nil {
+		t.Fatal(err)
+	}
 
 	client.Get("/forgot-password").AssertOK().AssertInertia("Auth/ForgotPassword")
 
@@ -170,6 +174,7 @@ func TestUsersCanResetTheirPassword(t *testing.T) {
 	}).AssertRedirect("/login")
 	// A remember cookie made before the reset no longer signs anyone in.
 	client.AssertDatabaseHas("users", db.Values{"id": user.ID, "remember_token": nil})
+	client.AssertDatabaseMissing("personal_access_tokens", db.Values{"user_id": user.ID})
 
 	client.Post("/login", url.Values{
 		"email":    {user.Email},

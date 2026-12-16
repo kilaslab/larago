@@ -7,6 +7,7 @@ ignore ./node_modules
 require (
 	go.laravel.com v0.3.0
 	go.mongodb.org/mongo-driver/v2 v2.11.0
+	rsc.io/qr v0.2.0
 )
 
 require (

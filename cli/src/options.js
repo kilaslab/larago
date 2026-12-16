@@ -36,6 +36,7 @@ export const THEMES = {
 // part of the UI templates.
 export const FEATURES = {
     verification: 'Email verification: new and changed email addresses must be confirmed',
+    'two-factor': 'Two-factor authentication: sign-ins also ask for a code from an authenticator app',
 };
 
 export const DEFAULTS = { template: 'dashboard', frontend: 'svelte', databases: ['sqlite'], theme: 'loopo', packageManager: 'npm', features: [] };

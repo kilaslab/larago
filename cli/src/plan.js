@@ -86,12 +86,24 @@ const VERIFICATION_ONLY = [
     'resources/js/pages/Auth/VerifyEmail.tsx',
 ];
 
+const TWO_FACTOR_ONLY = [
+    'support/twofactor',
+    'handlers/two_factor_handler.go',
+    'database/migrations/2026_12_16_000001_add_two_factor_columns_to_users_table.go',
+    'tests/feature/two_factor_test.go',
+    'resources/js/pages/Auth/TwoFactorChallenge.svelte',
+    'resources/js/pages/Auth/TwoFactorChallenge.tsx',
+    'resources/js/components/profile/TwoFactorAuthenticationForm.svelte',
+    'resources/js/components/profile/TwoFactorAuthenticationForm.tsx',
+];
+
 export function removals(flags) {
     const paths = [...MAINTAINER_ONLY];
     if (!flags.dashboard) paths.push(...DASHBOARD_ONLY);
     if (flags.api) paths.push(...FRONTEND);
     if (flags.react) paths.push(...SVELTE_ONLY);
     if (!flags.verification) paths.push(...VERIFICATION_ONLY);
+    if (!flags['two-factor']) paths.push(...TWO_FACTOR_ONLY);
     if (!flags.mongo) paths.push('services/mongodb', 'tests/integration/mongo_test.go');
     if (!flags.redis) paths.push('tests/integration/redis_test.go');
     return paths;

@@ -92,6 +92,9 @@ curl localhost:8000/api/user -H 'Authorization: Bearer <token>'
 ## Account
 
 Signed-in users manage their account at `/user/profile` (the user menu links to it): name and email, a profile photo, the password, their browser sessions, and deleting the account.
+<!-- @lgs-if two-factor -->
+Two-factor authentication is on: users turn it on from the profile page with an authenticator app, and from then on every sign-in, including `POST /api/login`, also asks for a 6-digit code or one of their recovery codes.
+<!-- @lgs-end -->
 <!-- @lgs-if verification -->
 Email verification is on: new users, and users who change their email address, get a signed link by mail and are sent to `/email/verify` until they open it. With `MAIL_MAILER=log` (the default in `.env.example`) the link is written to the log.
 <!-- @lgs-end -->

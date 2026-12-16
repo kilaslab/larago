@@ -264,6 +264,9 @@ func TestUsersCanLogOutTheirOtherBrowserSessions(t *testing.T) {
 	signIn(t, client, &user, false)
 	laptop := client.NewBrowser()
 	signIn(t, laptop, &user, true)
+	if _, err := apitokens.Issue(client.Context(), &user, "cli"); err != nil {
+		t.Fatal(err)
+	}
 
 	client.From("/user/profile").
 		Post("/user/other-browser-sessions", url.Values{"_method": {"DELETE"}, "password": {"wrong-password"}}).
@@ -279,6 +282,8 @@ func TestUsersCanLogOutTheirOtherBrowserSessions(t *testing.T) {
 
 	client.Get("/dashboard").AssertOK()
 	laptop.Get("/dashboard").AssertRedirect("/login")
+	// API tokens are sign-ins too.
+	client.AssertDatabaseMissing("personal_access_tokens", db.Values{"user_id": user.ID})
 	if !hash.Check("password", reload(t, client, user).Password) {
 		t.Fatal("expected the password to stay the same")
 	}

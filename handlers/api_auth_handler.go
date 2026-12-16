@@ -40,9 +40,11 @@ func (f *APIRegisterForm) Rules() validation.Rules {
 }
 
 type APILoginForm struct {
-	Email      string `json:"email" transform:"lowercase"`
-	Password   string `json:"password"`
-	DeviceName string `json:"device_name"`
+	Email        string `json:"email" transform:"lowercase"`
+	Password     string `json:"password"`
+	DeviceName   string `json:"device_name"`
+	Code         string `json:"code"`          // @lgs two-factor
+	RecoveryCode string `json:"recovery_code"` // @lgs two-factor
 }
 
 func (f *APILoginForm) Rules() validation.Rules {
@@ -50,6 +52,8 @@ func (f *APILoginForm) Rules() validation.Rules {
 		rule.Field(&f.Email, rule.Required, rule.Email),
 		rule.Field(&f.Password, rule.Required),
 		rule.Field(&f.DeviceName, rule.Max(255)),
+		rule.Field(&f.Code, rule.Max(16)),         // @lgs two-factor
+		rule.Field(&f.RecoveryCode, rule.Max(64)), // @lgs two-factor
 	)
 }
 
@@ -117,6 +121,18 @@ func (h *APIAuthHandler) Login(r *web.Request) *web.Response {
 
 		return web.Invalid("email", "Invalid email or password.")
 	}
+
+	// @lgs-if two-factor
+	// A password alone must not get round two-factor authentication.
+	if user.HasTwoFactor() {
+		if form.Code == "" && form.RecoveryCode == "" {
+			return web.Invalid("code", "Enter the code from your authenticator app.")
+		}
+		if failed := verifySecondFactor(r, user, form.Code, form.RecoveryCode, "code"); failed != nil {
+			return failed
+		}
+	}
+	// @lgs-end
 	_ = rate.Clear(r, key)
 
 	token, err := apitokens.Issue(r, user, deviceName(form.DeviceName))

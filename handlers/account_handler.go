@@ -36,7 +36,7 @@ func (h *AccountHandler) Destroy(r *web.Request) *web.Response {
 	}
 
 	err := db.Transaction(r, func(ctx context.Context) error {
-		if _, err := db.Table("personal_access_tokens").WhereEq("user_id", user.ID).Delete(ctx); err != nil {
+		if err := revokeAPITokens(ctx, user.ID); err != nil {
 			return err
 		}
 

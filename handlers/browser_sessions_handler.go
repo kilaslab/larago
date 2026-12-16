@@ -44,7 +44,8 @@ type sessionRow struct {
 	LastActivity time.Time
 }
 
-// Destroy logs out every other session of the user. It works with every
+// Destroy logs out every other session of the user and revokes their API
+// tokens. It works with every
 // session driver: a new password hash invalidates the other sessions and
 // "remember me" cookies, and the database driver also deletes their rows.
 func (h *BrowserSessionHandler) Destroy(r *web.Request) *web.Response {
@@ -59,8 +60,12 @@ func (h *BrowserSessionHandler) Destroy(r *web.Request) *web.Response {
 	if err := rotateRememberToken(r); err != nil {
 		return web.Fail(err)
 	}
+	// Tokens from POST /api/login are sign-ins too, so they go as well.
+	if err := revokeAPITokens(r, models.CurrentUser(r).ID); err != nil {
+		return web.Fail(err)
+	}
 
-	inertia.Flash(r, "toast", "You're logged out of your other browser sessions.")
+	inertia.Flash(r, "toast", "You're logged out of your other browser sessions and apps.")
 
 	return web.Back()
 }

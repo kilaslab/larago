@@ -18,7 +18,7 @@ func API(route *routing.Router, cfg *config.Config) {
 
 	route.Get("/version", version)
 	route.Post("/register", authHandler.Register).Middleware(middleware.ThrottlePerMinute(10).WithBucket("api-register"))
-	route.Post("/login", authHandler.Login)
+	route.Post("/login", authHandler.Login).Middleware(middleware.ThrottlePerMinute(20).WithBucket("api-login"))
 
 	route.Middleware(auth.Via(apitokens.User)).Group(func(route *routing.Router) {
 		route.Get("/user", authHandler.Me)

@@ -108,11 +108,17 @@ func (h *AuthHandler) Login(r *web.Request) *web.Response {
 		return web.Invalid("credentials", "Invalid email or password.")
 	}
 
+	_ = rate.Clear(r, key)
+
+	// @lgs-if two-factor
+	if user.HasTwoFactor() {
+		return startTwoFactorLogin(r, user, form.Remember)
+	}
+	// @lgs-end
+
 	if err := auth.Login(r, user, form.Remember); err != nil {
 		return web.Fail(err)
 	}
-
-	_ = rate.Clear(r, key)
 
 	return auth.RedirectIntendedRoute("dashboard")
 }
@@ -231,6 +237,11 @@ func (h *AuthHandler) ResetPassword(r *web.Request) *web.Response {
 	// The new password already ends every session; clearing the remember
 	// token also ends every "remember me" cookie, whatever key signed it.
 	if err := model.Update(r, user, db.Values{"remember_token": nil}); err != nil {
+		return web.Fail(err)
+	}
+	// Someone who reset the password may be locking an intruder out, so API
+	// tokens go too.
+	if err := revokeAPITokens(r, user.ID); err != nil {
 		return web.Fail(err)
 	}
 

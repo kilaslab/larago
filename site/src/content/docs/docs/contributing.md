@@ -17,7 +17,7 @@ code kept for the dashboard or api template
 
 - A block runs from `@lgs-if EXPR` to `@lgs-end` and can nest. Any comment style works: `//`, `#`, `<!-- -->`, `/* */`.
 - A trailing `@lgs EXPR` keeps that one line when true and strips the comment.
-- Flags: `dashboard`, `barebone`, `api`, `ui` (dashboard or barebone), `sqlite`, `postgres`, `mysql`, `mongo`, `redis`, `svelte`, `react`, and one per account feature in `FEATURES` (`verification`), true only for the UI templates. Combine with `!`, `&`, `|` and parentheses.
+- Flags: `dashboard`, `barebone`, `api`, `ui` (dashboard or barebone), `sqlite`, `postgres`, `mysql`, `mongo`, `redis`, `svelte`, `react`, and one per account feature in `FEATURES` (`verification`, `two-factor`), true only for the UI templates. Combine with `!`, `&`, `|` and parentheses.
 
 Whole files that belong to one choice are listed in `cli/src/plan.js`. The React frontend lives in `frontends/react/` with the same layout as the project root; for `--frontend react` the installer copies it over the Svelte files. Whole-file swaps live in `cli/overlays/<flag>/`, with `.tmpl` added to Go files so they do not compile in the repository.
 

@@ -70,6 +70,10 @@ if [ -f handlers/email_verification_handler.go ]; then
     check /user/profile 'Your email address is not verified'
 fi
 
+if [ -f handlers/two_factor_handler.go ]; then
+    check /user/profile 'Two-factor authentication'
+fi
+
 if [ "$failed" != 0 ]; then
     echo '--- ssr log'; cat "$app/storage/ssr.log"
     echo '--- app log'; tail -50 "$app/storage/app.log"

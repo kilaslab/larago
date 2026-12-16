@@ -16,14 +16,16 @@ import { submitTo, useZodForm } from '@/lib/form';
 
 const schema = z.object({ password: z.string().min(1, 'The password field is required.') });
 
-// Asks for the current password, then sends it with a DELETE request to
-// action. The server checks the password again; this only collects it.
+// Asks for the current password, then sends it to action with method (DELETE
+// by default). The server checks the password again; this only collects it.
 export default function ConfirmPasswordDialog({
     open,
     onOpenChange,
     title,
     description,
     action,
+    method = 'delete',
+    destructive = true,
     confirmLabel,
     processingLabel,
 }: {
@@ -32,6 +34,8 @@ export default function ConfirmPasswordDialog({
     title: string;
     description: string;
     action: string;
+    method?: 'post' | 'delete';
+    destructive?: boolean;
     confirmLabel: string;
     processingLabel: string;
 }) {
@@ -55,7 +59,7 @@ export default function ConfirmPasswordDialog({
             <DialogContent showCloseButton={false} className="sm:max-w-md">
                 <form
                     onSubmit={form.handleSubmit(
-                        submitTo(form, 'delete', action, {
+                        submitTo(form, method, action, {
                             onSuccess: () => {
                                 form.reset();
                                 onOpenChange(false);
@@ -91,7 +95,7 @@ export default function ConfirmPasswordDialog({
                         <Button type="button" variant="outline" onClick={close} disabled={isSubmitting}>
                             Cancel
                         </Button>
-                        <Button type="submit" variant="destructive" disabled={isSubmitting}>
+                        <Button type="submit" variant={destructive ? 'destructive' : 'default'} disabled={isSubmitting}>
                             {isSubmitting ? processingLabel : confirmLabel}
                         </Button>
                     </DialogFooter>
