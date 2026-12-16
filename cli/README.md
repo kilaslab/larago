@@ -8,6 +8,8 @@ pnpm create larago my-saas
 bun create larago my-saas
 ```
 
+With `bun create`, use the long options (`--template`, `--db`, `--yes`): Bun takes `-t`, `-d` and `-y` for itself. `bunx create-larago` accepts both.
+
 The installer asks four questions:
 
 | Question | Choices |
