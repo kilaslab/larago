@@ -38,7 +38,7 @@ function toMarkdown(raw: string) {
 }
 
 export const GET: APIRoute = ({ site }) => {
-    const base = new URL(import.meta.env.BASE_URL, site);
+    const base = new URL(import.meta.env.BASE_URL.replace(/\/?$/, '/'), site);
     const sections = Object.entries(pages)
         .map(([path, raw]) => ({ slug: slug(path), raw }))
         .sort((a, b) => (ORDER.indexOf(a.slug) + 1 || 99) - (ORDER.indexOf(b.slug) + 1 || 99))

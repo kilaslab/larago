@@ -36,6 +36,8 @@ With no options, the installer asks. Any option you pass is not asked again.
 
 The installer picks the package manager that ran it: `pnpm create` gives a pnpm project, `bun create` a Bun one. `--pm` overrides that, which helps with `npx`.
 
+With `bun create`, pass the long options (`--template api --db postgres --yes`). Bun reads short ones like `-t`, `-d` and `-y` as its own and stops with `Invalid Argument`. `bunx create-larago` takes both.
+
 The project then uses it everywhere: the `package.json` scripts, `README.md`, `AGENTS.md`, the agent skills, the `Dockerfile` and the CI workflow.
 
 The starter ships npm's `package-lock.json`, which CI tests. For pnpm the installer runs `pnpm import` and for Bun `bun install` migrates it, so all three install the same versions. Then `package-lock.json` is removed and `pnpm-lock.yaml` or `bun.lock` takes its place. Commit that lockfile: the Dockerfile and CI install with `--frozen-lockfile`.

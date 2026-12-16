@@ -5,7 +5,7 @@ import starlight from '@astrojs/starlight';
 // SITE_URL and BASE_PATH come from the deploy workflow (GitHub Pages serves a
 // project site under /<repo>/). Locally the site runs at /.
 export default defineConfig({
-    site: process.env.SITE_URL ?? 'https://underworld14.github.io',
+    site: process.env.SITE_URL ?? 'https://kilaslab.github.io',
     base: process.env.BASE_PATH ?? '/',
     integrations: [
         starlight({

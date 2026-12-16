@@ -22,7 +22,7 @@ Options:
 Examples:
   npm create larago@latest my-saas
   pnpm create larago my-saas --template barebone --db postgres,redis
-  bunx create-larago my-api --template api --db postgres,redis --yes
+  bun create larago my-api --template api --db postgres,redis --yes   (long options only)
   npx create-larago my-app -t barebone -d mysql,mongo --theme forest --pm pnpm -y
   npx create-larago my-app -t api -d postgres --dry-run --json`;
 
