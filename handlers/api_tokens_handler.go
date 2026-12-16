@@ -58,7 +58,7 @@ func (h *APITokenHandler) Index(r *web.Request) *web.Response {
 		return web.Fail(err)
 	}
 
-	return inertia.Render("ApiTokens/Index", inertia.Props{
+	return inertia.Render("api-tokens/index", inertia.Props{
 		"tokens":           tokens,
 		"abilities":        apitokens.Abilities,
 		"defaultAbilities": apitokens.DefaultAbilities,

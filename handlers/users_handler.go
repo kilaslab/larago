@@ -71,7 +71,7 @@ func (h *UserHandler) Index(r *web.Request) *web.Response {
 
 	head.Merge(r, head.Head{Title: "Users"})
 
-	return inertia.Render("Users/Index", inertia.Props{
+	return inertia.Render("users/index", inertia.Props{
 		"users": paginated,
 		"filters": map[string]string{
 			"search": search,
@@ -82,7 +82,7 @@ func (h *UserHandler) Index(r *web.Request) *web.Response {
 func (h *UserHandler) Create(r *web.Request) *web.Response {
 	head.Merge(r, head.Head{Title: "Create user"})
 
-	return inertia.Render("Users/Create", inertia.Props{})
+	return inertia.Render("users/create", inertia.Props{})
 }
 
 func (h *UserHandler) Store(r *web.Request) *web.Response {
@@ -113,7 +113,7 @@ func (h *UserHandler) Show(r *web.Request) *web.Response {
 
 	head.Merge(r, head.Head{Title: "User details"})
 
-	return inertia.Render("Users/Show", inertia.Props{"user": user})
+	return inertia.Render("users/show", inertia.Props{"user": user})
 }
 
 func (h *UserHandler) Edit(r *web.Request) *web.Response {
@@ -124,7 +124,7 @@ func (h *UserHandler) Edit(r *web.Request) *web.Response {
 
 	head.Merge(r, head.Head{Title: "Edit user"})
 
-	return inertia.Render("Users/Edit", inertia.Props{"user": user})
+	return inertia.Render("users/edit", inertia.Props{"user": user})
 }
 
 func (h *UserHandler) Update(r *web.Request) *web.Response {

@@ -17,13 +17,16 @@ const DASHBOARD_ONLY = [
     'database/migrations/2026_12_03_123225_add_user_access_level_id_to_users_table.go',
     'database/migrations/2026_12_03_125228_create_sidebar_menus_table.go',
     'database/migrations/2026_12_03_125237_create_sidebar_menu_user_access_level_table.go',
-    'resources/js/pages/Users',
-    'resources/js/pages/SidebarMenus',
-    'resources/js/pages/UserAccessLevels',
-    'resources/js/components/ConfirmDeleteDialog.svelte',
-    'resources/js/components/Pagination.svelte',
-    'resources/js/components/ConfirmDeleteDialog.tsx',
-    'resources/js/components/Pagination.tsx',
+    'resources/js/pages/users',
+    'resources/js/pages/sidebar-menus',
+    'resources/js/pages/user-access-levels',
+    'resources/js/modules/users',
+    'resources/js/modules/sidebar-menus',
+    'resources/js/modules/user-access-levels',
+    'resources/js/components/confirm-delete-dialog.svelte',
+    'resources/js/components/pagination.svelte',
+    'resources/js/components/confirm-delete-dialog.tsx',
+    'resources/js/components/pagination.tsx',
     'tests/feature/users_test.go',
     'tests/feature/sidebar_menu_test.go',
     'tests/feature/user_access_level_test.go',
@@ -82,8 +85,9 @@ const FRONTEND = [
 const VERIFICATION_ONLY = [
     'handlers/email_verification_handler.go',
     'tests/feature/email_verification_test.go',
-    'resources/js/pages/Auth/VerifyEmail.svelte',
-    'resources/js/pages/Auth/VerifyEmail.tsx',
+    'resources/js/pages/auth/verify-email.svelte',
+    'resources/js/pages/auth/verify-email.tsx',
+    'resources/js/modules/email-verification',
 ];
 
 const TWO_FACTOR_ONLY = [
@@ -91,16 +95,16 @@ const TWO_FACTOR_ONLY = [
     'handlers/two_factor_handler.go',
     'database/migrations/2026_12_16_000001_add_two_factor_columns_to_users_table.go',
     'tests/feature/two_factor_test.go',
-    'resources/js/pages/Auth/TwoFactorChallenge.svelte',
-    'resources/js/pages/Auth/TwoFactorChallenge.tsx',
-    'resources/js/components/profile/TwoFactorAuthenticationForm.svelte',
-    'resources/js/components/profile/TwoFactorAuthenticationForm.tsx',
+    'resources/js/pages/auth/two-factor-challenge.svelte',
+    'resources/js/pages/auth/two-factor-challenge.tsx',
+    'resources/js/modules/two-factor',
 ];
 
 const API_TOKENS_ONLY = [
     'handlers/api_tokens_handler.go',
     'tests/feature/api_tokens_test.go',
-    'resources/js/pages/ApiTokens',
+    'resources/js/pages/api-tokens',
+    'resources/js/modules/api-tokens',
 ];
 
 export function removals(flags) {

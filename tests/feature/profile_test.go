@@ -59,7 +59,7 @@ func TestTheProfilePageNeedsALogin(t *testing.T) {
 	signIn(t, client, &user, false)
 	client.Get("/user/profile").
 		AssertOK().
-		AssertInertia("Profile/Show").
+		AssertInertia("profile/show").
 		AssertProp("auth.user.email", user.Email).
 		AssertProp("sessions", nil).
 		AssertPropMissing("auth.user.password")

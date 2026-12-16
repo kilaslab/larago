@@ -15,5 +15,5 @@ func NewDashboardHandler() *DashboardHandler {
 func (h *DashboardHandler) Show(r *web.Request) *web.Response {
 	head.Merge(r, head.Head{Title: "Dashboard"})
 
-	return inertia.Render("Dashboard", inertia.Props{})
+	return inertia.Render("dashboard", inertia.Props{})
 }

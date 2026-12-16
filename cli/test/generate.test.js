@@ -20,7 +20,7 @@ function make(choices) {
 test('dashboard keeps the admin screens and drops maintainer files', () => {
     const app = make({ template: 'dashboard', databases: ['sqlite'], theme: 'ocean' });
     try {
-        assert.ok(app.has('resources/js/pages/Users/Index.svelte'));
+        assert.ok(app.has('resources/js/pages/users/index.svelte'));
         assert.ok(app.has('usecases/user_usecase.go'));
         assert.ok(!app.has('cli'));
         assert.ok(app.has('.github/workflows/ci.yml'));
@@ -39,10 +39,11 @@ test('dashboard keeps the admin screens and drops maintainer files', () => {
 test('barebone drops the admin screens and swaps the dashboard page', () => {
     const app = make({ template: 'barebone', databases: ['mysql', 'mongo'] });
     try {
-        assert.ok(!app.has('resources/js/pages/Users'));
+        assert.ok(!app.has('resources/js/pages/users'));
+        assert.ok(!app.has('resources/js/modules/users'));
         assert.ok(!app.has('usecases'));
         assert.ok(!app.has('models/user_access_level.go'));
-        assert.match(app.read('resources/js/pages/Dashboard.svelte'), /EmptyState/);
+        assert.match(app.read('resources/js/modules/dashboard/dashboard-overview.svelte'), /EmptyState/);
         assert.doesNotMatch(app.read('models/user.go'), /UserAccessLevel/);
         assert.ok(app.has('services/mongodb/mongodb.go'));
         assert.match(app.read('.env.example'), /^DATABASE_URL=mysql:\/\//m);
@@ -90,7 +91,7 @@ test('the command carries --frontend react', () => {
 test('react dashboard swaps the Svelte frontend for the React one', () => {
     const app = make({ template: 'dashboard', frontend: 'react', databases: ['sqlite'], theme: 'grape' });
     try {
-        for (const file of ['resources/js/app.tsx', 'resources/js/pages/Users/Index.tsx', 'resources/js/components/Pagination.tsx', 'resources/js/lib/form.ts']) {
+        for (const file of ['resources/js/app.tsx', 'resources/js/pages/users/index.tsx', 'resources/js/components/pagination.tsx', 'resources/js/lib/form.ts']) {
             assert.ok(app.has(file), file);
         }
         assert.ok(!app.has('resources/js/app.ts'));
@@ -106,8 +107,8 @@ test('react dashboard swaps the Svelte frontend for the React one', () => {
         assert.doesNotMatch(app.read('resources/css/app.css'), /shadcn-svelte/);
         assert.match(app.read('resources/css/app.css'), /themes\/grape\.css/);
         assert.match(app.read('resources/views/app.html'), /viteReactRefresh/);
-        assert.match(app.read('tests/feature/assets_test.go'), /Auth\/Login\.tsx/);
-        assert.match(app.read('resources/js/layouts/AppLayout.tsx'), /Sidebar Menus/);
+        assert.match(app.read('tests/feature/assets_test.go'), /auth\/login\.tsx/);
+        assert.match(app.read('resources/js/layouts/app-layout.tsx'), /Sidebar Menus/);
         assert.match(app.read('AGENTS.md'), /React 19/);
         assert.doesNotMatch(app.read('AGENTS.md'), /svelte/i);
         assert.match(app.read('README.md'), /\| Frontend \| React 19/);
@@ -119,11 +120,11 @@ test('react dashboard swaps the Svelte frontend for the React one', () => {
 test('react barebone gets the React empty dashboard', () => {
     const app = make({ template: 'barebone', frontend: 'react', databases: ['sqlite'] });
     try {
-        assert.match(app.read('resources/js/pages/Dashboard.tsx'), /EmptyState/);
-        assert.ok(!app.has('resources/js/pages/Dashboard.svelte'));
-        assert.ok(!app.has('resources/js/pages/Users'));
-        assert.ok(!app.has('resources/js/components/ConfirmDeleteDialog.tsx'));
-        assert.doesNotMatch(app.read('resources/js/layouts/AppLayout.tsx'), /Sidebar Menus|@lgs/);
+        assert.match(app.read('resources/js/modules/dashboard/dashboard-overview.tsx'), /EmptyState/);
+        assert.ok(!app.has('resources/js/modules/dashboard/dashboard-overview.svelte'));
+        assert.ok(!app.has('resources/js/pages/users'));
+        assert.ok(!app.has('resources/js/components/confirm-delete-dialog.tsx'));
+        assert.doesNotMatch(app.read('resources/js/layouts/app-layout.tsx'), /Sidebar Menus|@lgs/);
     } finally {
         app.done();
     }
@@ -229,9 +230,9 @@ test('UI templates get the profile page, without verification by default', () =>
     const app = make({ template: 'dashboard' });
     try {
         for (const file of [
-            'resources/js/pages/Profile/Show.svelte',
-            'resources/js/components/profile/BrowserSessions.svelte',
-            'resources/js/components/UserAvatar.svelte',
+            'resources/js/pages/profile/show.svelte',
+            'resources/js/modules/profile/browser-sessions.svelte',
+            'resources/js/components/user-avatar.svelte',
             'handlers/profile_handler.go',
             'handlers/browser_sessions_handler.go',
             'tests/feature/profile_test.go',
@@ -239,12 +240,12 @@ test('UI templates get the profile page, without verification by default', () =>
         ]) {
             assert.ok(app.has(file), file);
         }
-        assert.ok(!app.has('resources/js/pages/Auth/ChangePassword.svelte'));
-        assert.ok(!app.has('resources/js/pages/Auth/VerifyEmail.svelte'));
+        assert.ok(!app.has('resources/js/pages/auth/change-password.svelte'));
+        assert.ok(!app.has('resources/js/pages/auth/verify-email.svelte'));
         assert.ok(!app.has('handlers/email_verification_handler.go'));
         assert.ok(!app.has('tests/feature/email_verification_test.go'));
         assert.match(app.read('routes/web.go'), /"\/user\/profile"/);
-        assert.match(app.read('resources/js/layouts/AppLayout.svelte'), /\/user\/profile/);
+        assert.match(app.read('resources/js/layouts/app-layout.svelte'), /\/user\/profile/);
 
         // Only the users table's email_verified_at column and what reads it
         // may mention verification when the feature is off.
@@ -256,7 +257,7 @@ test('UI templates get the profile page, without verification by default', () =>
         }
         assert.doesNotMatch(app.read('routes/web.go'), /RequireVerifiedEmail|email\/verify/);
         assert.doesNotMatch(app.read('models/user.go'), /HasVerifiedEmail/);
-        assert.doesNotMatch(app.read('resources/js/components/profile/UpdateProfileInformation.svelte'), /verification-notification/);
+        assert.doesNotMatch(app.read('resources/js/modules/profile/update-profile-information-form.svelte'), /verification-notification/);
     } finally {
         app.done();
     }
@@ -265,15 +266,15 @@ test('UI templates get the profile page, without verification by default', () =>
 test('the verification feature adds its pages, routes and tests', () => {
     const app = make({ template: 'dashboard', features: ['verification'] });
     try {
-        assert.ok(app.has('resources/js/pages/Auth/VerifyEmail.svelte'));
-        assert.ok(!app.has('resources/js/pages/Auth/VerifyEmail.tsx'));
+        assert.ok(app.has('resources/js/pages/auth/verify-email.svelte'));
+        assert.ok(!app.has('resources/js/pages/auth/verify-email.tsx'));
         assert.ok(app.has('handlers/email_verification_handler.go'));
         assert.ok(app.has('tests/feature/email_verification_test.go'));
         assert.match(app.read('routes/web.go'), /auth\.RequireVerifiedEmail\{\}/);
         assert.match(app.read('routes/web.go'), /verification\.verify/);
         assert.match(app.read('models/user.go'), /func \(u User\) HasVerifiedEmail\(\) bool/);
         assert.match(app.read('handlers/auth_handler.go'), /auth\.SendVerificationLink/);
-        assert.match(app.read('resources/js/components/profile/UpdateProfileInformation.svelte'), /verification-notification/);
+        assert.match(app.read('resources/js/modules/profile/update-profile-information-form.svelte'), /verification-notification/);
         assert.match(app.read('README.md'), /\| Account features \| Email verification \|/);
     } finally {
         app.done();
@@ -283,20 +284,20 @@ test('the verification feature adds its pages, routes and tests', () => {
 test('react barebone gets the React profile and verification pages', () => {
     const app = make({ template: 'barebone', frontend: 'react', features: ['verification'] });
     try {
-        assert.ok(app.has('resources/js/pages/Profile/Show.tsx'));
-        assert.ok(app.has('resources/js/pages/Auth/VerifyEmail.tsx'));
-        assert.ok(!app.has('resources/js/pages/Auth/VerifyEmail.svelte'));
-        assert.ok(!app.has('resources/js/pages/Auth/ChangePassword.tsx'));
-        assert.match(app.read('resources/js/components/profile/UpdateProfileInformation.tsx'), /^import \{ Link \} from '@inertiajs\/react';$/m);
-        assert.match(app.read('resources/js/components/profile/UpdateProfileInformation.tsx'), /verification-notification/);
+        assert.ok(app.has('resources/js/pages/profile/show.tsx'));
+        assert.ok(app.has('resources/js/pages/auth/verify-email.tsx'));
+        assert.ok(!app.has('resources/js/pages/auth/verify-email.svelte'));
+        assert.ok(!app.has('resources/js/pages/auth/change-password.tsx'));
+        assert.match(app.read('resources/js/modules/profile/update-profile-information-form.tsx'), /^import \{ Link \} from '@inertiajs\/react';$/m);
+        assert.match(app.read('resources/js/modules/profile/update-profile-information-form.tsx'), /verification-notification/);
     } finally {
         app.done();
     }
 
     const off = make({ template: 'barebone', frontend: 'react' });
     try {
-        assert.ok(!off.has('resources/js/pages/Auth/VerifyEmail.tsx'));
-        const form = off.read('resources/js/components/profile/UpdateProfileInformation.tsx');
+        assert.ok(!off.has('resources/js/pages/auth/verify-email.tsx'));
+        const form = off.read('resources/js/modules/profile/update-profile-information-form.tsx');
         assert.doesNotMatch(form, /Link|verification|@lgs/);
     } finally {
         off.done();
@@ -311,17 +312,17 @@ test('the two-factor feature adds its pages, routes, columns and tests', () => {
             'handlers/two_factor_handler.go',
             'tests/feature/two_factor_test.go',
             'database/migrations/2026_12_16_000001_add_two_factor_columns_to_users_table.go',
-            'resources/js/pages/Auth/TwoFactorChallenge.svelte',
-            'resources/js/components/profile/TwoFactorAuthenticationForm.svelte',
+            'resources/js/pages/auth/two-factor-challenge.svelte',
+            'resources/js/modules/two-factor/two-factor-settings.svelte',
         ]) {
             assert.ok(app.has(file), file);
         }
-        assert.ok(!app.has('resources/js/pages/Auth/TwoFactorChallenge.tsx'));
+        assert.ok(!app.has('resources/js/pages/auth/two-factor-challenge.tsx'));
         assert.match(app.read('routes/web.go'), /two-factor-challenge/);
         assert.match(app.read('handlers/auth_handler.go'), /startTwoFactorLogin/);
         assert.match(app.read('handlers/api_auth_handler.go'), /verifySecondFactor/);
         assert.match(app.read('models/user.go'), /TwoFactorSecret/);
-        assert.match(app.read('resources/js/pages/Profile/Show.svelte'), /<TwoFactorAuthenticationForm twoFactor=\{props\.twoFactor\} \/>/);
+        assert.match(app.read('resources/js/pages/profile/show.svelte'), /twoFactor=\{props\.twoFactor\}/);
         assert.match(app.read('README.md'), /Two-factor authentication is on/);
     } finally {
         app.done();
@@ -348,9 +349,9 @@ test('the api-tokens feature adds the tokens page, and abilities work without it
         try {
             assert.ok(app.has('handlers/api_tokens_handler.go'));
             assert.ok(app.has('tests/feature/api_tokens_test.go'));
-            assert.ok(app.has(`resources/js/pages/ApiTokens/Index.${frontend === 'react' ? 'tsx' : 'svelte'}`));
+            assert.ok(app.has(`resources/js/pages/api-tokens/index.${frontend === 'react' ? 'tsx' : 'svelte'}`));
             assert.match(app.read('routes/web.go'), /api-tokens\.store/);
-            assert.match(app.read(`resources/js/layouts/AppLayout.${frontend === 'react' ? 'tsx' : 'svelte'}`), /KeyRound/);
+            assert.match(app.read(`resources/js/layouts/app-layout.${frontend === 'react' ? 'tsx' : 'svelte'}`), /KeyRound/);
         } finally {
             app.done();
         }
@@ -358,9 +359,10 @@ test('the api-tokens feature adds the tokens page, and abilities work without it
         const off = make({ template: 'dashboard', frontend });
         try {
             assert.ok(!off.has('handlers/api_tokens_handler.go'));
-            assert.ok(!off.has('resources/js/pages/ApiTokens'));
+            assert.ok(!off.has('resources/js/pages/api-tokens'));
+            assert.ok(!off.has('resources/js/modules/api-tokens'));
             assert.doesNotMatch(off.read('routes/web.go'), /apiToken|api-tokens/);
-            assert.doesNotMatch(off.read(`resources/js/layouts/AppLayout.${frontend === 'react' ? 'tsx' : 'svelte'}`), /KeyRound/);
+            assert.doesNotMatch(off.read(`resources/js/layouts/app-layout.${frontend === 'react' ? 'tsx' : 'svelte'}`), /KeyRound/);
             assert.doesNotMatch(off.read('resources/js/types/user.ts'), /ApiToken/);
             assert.match(off.read('routes/api.go'), /apitokens\.Require\("read"\)/);
             assert.ok(off.has('database/migrations/2026_12_16_000002_add_abilities_to_personal_access_tokens_table.go'));

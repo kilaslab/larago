@@ -54,7 +54,7 @@ func Options(public fs.FS) laravel.Options {
 
 			pages := inertia.Middleware{
 				Share:          share,
-				ErrorPage:      "Error",
+				ErrorPage:      "error",
 				EncryptHistory: true,
 			}
 			if embedded != nil {

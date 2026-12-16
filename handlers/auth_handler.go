@@ -78,7 +78,7 @@ func (f *ResetPasswordForm) Rules() validation.Rules {
 func (h *AuthHandler) ShowLogin(r *web.Request) *web.Response {
 	head.Merge(r, head.Head{Title: "Sign in"})
 
-	return inertia.Render("Auth/Login")
+	return inertia.Render("auth/login")
 }
 
 func (h *AuthHandler) Login(r *web.Request) *web.Response {
@@ -126,7 +126,7 @@ func (h *AuthHandler) Login(r *web.Request) *web.Response {
 func (h *AuthHandler) ShowRegister(r *web.Request) *web.Response {
 	head.Merge(r, head.Head{Title: "Create account"})
 
-	return inertia.Render("Auth/Register")
+	return inertia.Render("auth/register")
 }
 
 func (h *AuthHandler) Register(r *web.Request) *web.Response {
@@ -186,7 +186,7 @@ func (h *AuthHandler) Logout(r *web.Request) *web.Response {
 func (h *AuthHandler) ShowForgotPassword(r *web.Request) *web.Response {
 	head.Merge(r, head.Head{Title: "Forgot password"})
 
-	return inertia.Render("Auth/ForgotPassword")
+	return inertia.Render("auth/forgot-password")
 }
 
 func (h *AuthHandler) SendResetLink(r *web.Request) *web.Response {
@@ -219,7 +219,7 @@ func (h *AuthHandler) ShowResetPassword(r *web.Request) *web.Response {
 	}
 	head.Merge(r, head.Head{Title: title})
 
-	return inertia.Render("Auth/ResetPassword", inertia.Props{
+	return inertia.Render("auth/reset-password", inertia.Props{
 		"token": token,
 		"email": email,
 		"valid": user != nil,

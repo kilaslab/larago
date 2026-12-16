@@ -95,11 +95,11 @@ func TestSidebarMenusCRUD(t *testing.T) {
 
 	client.ActingAs(&actor).Get("/sidebar-menus").
 		AssertOK().
-		AssertInertia("SidebarMenus/Index")
+		AssertInertia("sidebar-menus/index")
 
 	client.ActingAs(&actor).Get("/sidebar-menus/create").
 		AssertOK().
-		AssertInertia("SidebarMenus/Create")
+		AssertInertia("sidebar-menus/create")
 
 	client.ActingAs(&actor).PostJSON("/sidebar-menus", map[string]any{
 		"label": "",
@@ -130,11 +130,11 @@ func TestSidebarMenusCRUD(t *testing.T) {
 	editURL := fmt.Sprintf("/sidebar-menus/%d/edit", created.ID)
 	client.ActingAs(&actor).Get(editURL).
 		AssertOK().
-		AssertInertia("SidebarMenus/Edit")
+		AssertInertia("sidebar-menus/edit")
 
 	client.ActingAs(&actor).Get("/sidebar-menus").
 		AssertOK().
-		AssertInertia("SidebarMenus/Index").
+		AssertInertia("sidebar-menus/index").
 		AssertProp("menus.0.href", "/reports").
 		AssertProp("sidebarMenus.0.href", "/reports")
 
@@ -224,6 +224,6 @@ func TestUserAccessLevelsPageRenders(t *testing.T) {
 
 	client.ActingAs(&actor).Get("/user-access-levels").
 		AssertOK().
-		AssertInertia("UserAccessLevels/Index").
+		AssertInertia("user-access-levels/index").
 		AssertProp("accessLevels.0.slug", "admin")
 }

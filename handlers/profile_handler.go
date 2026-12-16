@@ -62,7 +62,7 @@ func (h *ProfileHandler) Show(r *web.Request) *web.Response {
 	}
 	// @lgs-end
 
-	return inertia.Render("Profile/Show", props)
+	return inertia.Render("profile/show", props)
 }
 
 func (h *ProfileHandler) Update(r *web.Request) *web.Response {

@@ -93,7 +93,7 @@ func (h *SidebarMenuHandler) Index(r *web.Request) *web.Response {
 
 	head.Merge(r, head.Head{Title: "Sidebar menus"})
 
-	return inertia.Render("SidebarMenus/Index", inertia.Props{
+	return inertia.Render("sidebar-menus/index", inertia.Props{
 		"menus": menus,
 		"filters": map[string]string{
 			"search": search,
@@ -114,7 +114,7 @@ func (h *SidebarMenuHandler) Create(r *web.Request) *web.Response {
 
 	head.Merge(r, head.Head{Title: "Create sidebar menu"})
 
-	return inertia.Render("SidebarMenus/Create", inertia.Props{
+	return inertia.Render("sidebar-menus/create", inertia.Props{
 		"parentOptions": parentOptions,
 		"accessLevels":  accessLevels,
 	})
@@ -168,7 +168,7 @@ func (h *SidebarMenuHandler) Edit(r *web.Request) *web.Response {
 
 	head.Merge(r, head.Head{Title: "Edit sidebar menu"})
 
-	return inertia.Render("SidebarMenus/Edit", inertia.Props{
+	return inertia.Render("sidebar-menus/edit", inertia.Props{
 		"menu":          loadedMenu,
 		"parentOptions": parentOptions,
 		"accessLevels":  accessLevels,

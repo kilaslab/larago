@@ -70,12 +70,12 @@ func TestUsersIndexListsAndSearchesUsers(t *testing.T) {
 
 	client.ActingAs(&actor).Get("/users").
 		AssertOK().
-		AssertInertia("Users/Index").
+		AssertInertia("users/index").
 		AssertProp("filters.search", "")
 
 	client.ActingAs(&actor).Get("/users?search=Alice").
 		AssertOK().
-		AssertInertia("Users/Index").
+		AssertInertia("users/index").
 		AssertProp("filters.search", "Alice").
 		AssertProp("users.total", 1).
 		AssertProp("users.data.0.id", alice.ID)
@@ -85,7 +85,7 @@ func TestUsersCreatePageRenders(t *testing.T) {
 	client := tests.New(t)
 	actor := adminUser(client)
 
-	client.ActingAs(&actor).Get("/users/create").AssertOK().AssertInertia("Users/Create")
+	client.ActingAs(&actor).Get("/users/create").AssertOK().AssertInertia("users/create")
 }
 
 func TestUsersStoreCreatesUserAndValidatesInput(t *testing.T) {
@@ -133,12 +133,12 @@ func TestUsersShowAndEditPagesRender(t *testing.T) {
 
 	client.ActingAs(&user).Get(fmt.Sprintf("/users/%d", user.ID)).
 		AssertOK().
-		AssertInertia("Users/Show").
+		AssertInertia("users/show").
 		AssertProp("user.id", user.ID)
 
 	client.ActingAs(&user).Get(fmt.Sprintf("/users/%d/edit", user.ID)).
 		AssertOK().
-		AssertInertia("Users/Edit").
+		AssertInertia("users/edit").
 		AssertProp("user.id", user.ID)
 }
 

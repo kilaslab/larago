@@ -28,12 +28,14 @@ This is an API-only Laravel for Go application. Clients authenticate with bearer
 - `database/` — Migrations, seeders, and factories.
 <!-- @lgs-if ui -->
 <!-- @lgs-if svelte -->
-- `resources/js/pages/` — Inertia Svelte page components (`.svelte`).
+- `resources/js/pages/` — Thin Inertia Svelte pages (`.svelte`), one per `inertia.Render("users/index")`: props, layout, one module component.
+- `resources/js/modules/<feature>/` — The components and functions of each feature (`modules/auth/login-form.svelte`). Zod schemas go in `<subject>.schema.ts` next to them (`modules/auth/register.schema.ts`). File names are kebab-case.
 - `resources/js/components/ui/` — shadcn-svelte components, restyled to the Loopo tokens.
 - `resources/js/lib/form.svelte.ts` — `useZodForm(schema, data)`: Inertia's `useForm` with a zod schema in front. `form.submitTo(method, url)` validates in the browser, then sends the parsed data; Go validation errors land on `form.errors`.
 <!-- @lgs-end -->
 <!-- @lgs-if react -->
-- `resources/js/pages/` — Inertia React page components (`.tsx`, default export).
+- `resources/js/pages/` — Thin Inertia React pages (`.tsx`, default export), one per `inertia.Render("users/index")`: props, layout, one module component.
+- `resources/js/modules/<feature>/` — The components and functions of each feature (`modules/auth/login-form.tsx`). Zod schemas go in `<subject>.schema.ts` next to them (`modules/auth/register.schema.ts`). File names are kebab-case.
 - `resources/js/components/ui/` — shadcn/ui components, restyled to the Loopo tokens.
 - `resources/js/lib/form.ts` — `useZodForm(schema)` (react-hook-form + zod) and `submitTo(form, method, url)`, which sends the form with Inertia and puts the Go validation errors back on the fields.
 <!-- @lgs-end -->
@@ -45,7 +47,7 @@ This is an API-only Laravel for Go application. Clients authenticate with bearer
 - The admin screens (users, access levels, sidebar menus) sit behind `requireAdmin` in `routes/web.go`: only users whose access level is `models.AdminLevel` (50) or higher may open them. Hiding a sidebar link is not access control.
 <!-- @lgs-end -->
 <!-- @lgs-if ui -->
-- `handlers/profile_handler.go`, `password_handler.go`, `browser_sessions_handler.go`, `account_handler.go` — The account pages under `/user` (profile, photo, password, browser sessions, deleting the account). The page is `resources/js/pages/Profile/Show`, built from `resources/js/components/profile/`.
+- `handlers/profile_handler.go`, `password_handler.go`, `browser_sessions_handler.go`, `account_handler.go` — The account pages under `/user` (profile, photo, password, browser sessions, deleting the account). The page is `resources/js/pages/profile/show`, built from `resources/js/modules/profile/`.
 <!-- @lgs-end -->
 - `docs/database.md` — Switching databases, Redis and local servers.
 - `tests/feature/` — Feature and direct component tests using `tests.New(t)`.
@@ -97,6 +99,29 @@ This is an API-only Laravel for Go application. Clients authenticate with bearer
 - Keep handlers lean and resource-oriented, using standard CRUD actions (`Index`, `Show`, `Create`, `Store`, `Edit`, `Update`, `Destroy`). When an operation doesn't fit those verbs, create a focused sub-resource handler package rather than adding custom verb functions to an existing resource.
 - Write expressive, direct, idiomatic Go. Favor clear domain names, short cohesive functions, and shallow structure over layers of indirection (no speculative repositories or abstract wrappers). Use comments sparingly—only for a non-obvious *why*, never to narrate what the code does.
 - Keep tests straightforward and focused on app behavior. Write HTTP feature tests (`client.Get`, `client.Post`, etc.) with subsystem fakes (`queuetest.New`, `mailtest.New`, etc.), and test jobs, listeners, and scheduled logic directly in their own test files. Verify changes with real tests rather than throwaway scripts, and do not test framework behavior itself.
+
+## How to work
+
+These rules come from the [Karpathy guidelines](https://github.com/multica-ai/andrej-karpathy-skills) (MIT). They stop the usual mistakes of coding agents. For a trivial task, use judgment.
+
+1. **Think before you code.**
+   - State your assumptions. If you are not sure, ask.
+   - If the request has more than one meaning, show the options. Do not pick one silently.
+   - If a simpler approach exists, say so.
+   - If something is not clear, stop, name it and ask.
+2. **Keep it simple.**
+   - Write the minimum code that solves the problem.
+   - Add no feature, abstraction, option or error path that nobody asked for.
+   - If 200 lines can be 50, rewrite them.
+3. **Change only what you must.**
+   - Do not improve, reformat or refactor nearby code that works.
+   - Match the existing style.
+   - Remove the imports, variables and functions that your change made unused. Leave older dead code alone and mention it.
+   - Every changed line must trace back to the request.
+4. **Work to a goal you can check.**
+   - Turn the task into a check: "fix the bug" becomes "write a test that fails, then make it pass".
+   - For a task with steps, write a short plan with a check for each step.
+   - Do not stop until the checks pass.
 
 ## Skills
 

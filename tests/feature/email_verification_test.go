@@ -54,11 +54,11 @@ func TestUnverifiedUsersAreSentToTheVerificationNotice(t *testing.T) {
 	client.Get("/users").AssertRedirect("/email/verify") // @lgs dashboard
 	client.Get("/email/verify").
 		AssertOK().
-		AssertInertia("Auth/VerifyEmail").
+		AssertInertia("auth/verify-email").
 		AssertProp("email", user.Email)
 
 	// The account pages stay open, so a mistyped address can be fixed.
-	client.Get("/user/profile").AssertOK().AssertInertia("Profile/Show")
+	client.Get("/user/profile").AssertOK().AssertInertia("profile/show")
 
 	verified := client.NewBrowser()
 	other := client.Create(factories.User)

@@ -125,7 +125,7 @@ func TestLoginAsksForTheSecondFactor(t *testing.T) {
 		AssertGuest()
 
 	client.Get("/dashboard").AssertRedirect("/login")
-	client.Get("/two-factor-challenge").AssertOK().AssertInertia("Auth/TwoFactorChallenge")
+	client.Get("/two-factor-challenge").AssertOK().AssertInertia("auth/two-factor-challenge")
 
 	client.Post("/two-factor-challenge", url.Values{"code": {"123456"}}).AssertInvalid("code").AssertGuest()
 

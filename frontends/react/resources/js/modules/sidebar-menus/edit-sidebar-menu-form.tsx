@@ -1,0 +1,248 @@
+import { Link } from '@inertiajs/react';
+import { ArrowLeft } from 'lucide-react';
+import { Controller } from 'react-hook-form';
+
+import { Button, buttonVariants } from '@/components/ui/button';
+import { Checkbox } from '@/components/ui/checkbox';
+import { Input } from '@/components/ui/input';
+import { Label } from '@/components/ui/label';
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
+import { submitTo, useZodForm } from '@/lib/form';
+import { sidebarMenuSchema } from '@/modules/sidebar-menus/sidebar-menu.schema';
+import { SIDEBAR_ICON_OPTIONS } from '@/lib/sidebar-icons';
+import { cn } from '@/lib/utils';
+import type { SidebarMenu, UserAccessLevel } from '@/types/sidebar-menu';
+
+const NO_PARENT = 'none';
+
+export function EditSidebarMenuForm({
+    menu,
+    parentOptions,
+    accessLevels,
+}: {
+    menu: SidebarMenu;
+    parentOptions: SidebarMenu[];
+    accessLevels: UserAccessLevel[];
+}) {
+    const form = useZodForm(sidebarMenuSchema, {
+        defaultValues: {
+            parent_id: menu.parent_id,
+            label: menu.label,
+            href: menu.href,
+            icon: menu.icon || 'circle',
+            active_prefix: menu.active_prefix ?? '',
+            sort_order: menu.sort_order,
+            is_active: menu.is_active,
+            access_level_ids: (menu.user_access_levels ?? []).map((level) => level.id),
+        },
+    });
+    const { errors, isSubmitting } = form.formState;
+
+    return (
+        <div className="mx-auto max-w-2xl">
+            <div className="mb-6">
+                <Link
+                    href="/sidebar-menus"
+                    className="inline-flex items-center gap-1.5 text-sm text-muted-foreground hover:text-foreground"
+                >
+                    <ArrowLeft className="size-4" />
+                    Back to sidebar menus
+                </Link>
+            </div>
+
+            <div className="rounded-xl border border-border bg-card p-6 shadow-xs">
+                <div>
+                    <h2 className="text-lg font-semibold tracking-tight">Edit sidebar menu</h2>
+                    <p className="mt-1 text-sm text-muted-foreground">Update menu settings for {menu.label}.</p>
+                </div>
+
+                <form
+                    onSubmit={form.handleSubmit(submitTo(form, 'put', `/sidebar-menus/${menu.id}`))}
+                    className="mt-6 flex flex-col gap-5"
+                    noValidate
+                >
+                    <div className="grid gap-5 sm:grid-cols-2">
+                        <div className="flex flex-col gap-1.5">
+                            <Label htmlFor="label">Label</Label>
+                            <Input
+                                id="label"
+                                type="text"
+                                required
+                                {...form.register('label')}
+                                aria-invalid={Boolean(errors.label)}
+                                className="h-9"
+                            />
+                            {errors.label && <p className="text-xs text-destructive">{errors.label.message}</p>}
+                        </div>
+
+                        <div className="flex flex-col gap-1.5">
+                            <Label htmlFor="href">Href</Label>
+                            <Input
+                                id="href"
+                                type="text"
+                                required
+                                {...form.register('href')}
+                                aria-invalid={Boolean(errors.href)}
+                                className="h-9 font-mono"
+                            />
+                            {errors.href && <p className="text-xs text-destructive">{errors.href.message}</p>}
+                        </div>
+                    </div>
+
+                    <div className="grid gap-5 sm:grid-cols-2">
+                        <div className="flex flex-col gap-1.5">
+                            <Label htmlFor="parent_id">
+                                Parent menu <span className="font-normal text-muted-foreground">(optional)</span>
+                            </Label>
+                            <Controller
+                                control={form.control}
+                                name="parent_id"
+                                render={({ field }) => (
+                                    <Select
+                                        value={field.value === null ? NO_PARENT : String(field.value)}
+                                        onValueChange={(value) =>
+                                            field.onChange(value === NO_PARENT ? null : Number(value))
+                                        }
+                                    >
+                                        <SelectTrigger id="parent_id" className="h-9 w-full">
+                                            <SelectValue>
+                                                {parentOptions.find((option) => option.id === field.value)?.label ??
+                                                    'None (Top-level menu)'}
+                                            </SelectValue>
+                                        </SelectTrigger>
+                                        <SelectContent>
+                                            <SelectItem value={NO_PARENT}>None (Top-level menu)</SelectItem>
+                                            {parentOptions.map((option) => (
+                                                <SelectItem key={option.id} value={String(option.id)}>
+                                                    {option.label}
+                                                </SelectItem>
+                                            ))}
+                                        </SelectContent>
+                                    </Select>
+                                )}
+                            />
+                            {errors.parent_id && <p className="text-xs text-destructive">{errors.parent_id.message}</p>}
+                        </div>
+
+                        <div className="flex flex-col gap-1.5">
+                            <Label htmlFor="sort_order">Sort order</Label>
+                            <Input
+                                id="sort_order"
+                                type="number"
+                                min={0}
+                                {...form.register('sort_order', { valueAsNumber: true })}
+                                className="h-9"
+                            />
+                            {errors.sort_order && (
+                                <p className="text-xs text-destructive">{errors.sort_order.message}</p>
+                            )}
+                        </div>
+                    </div>
+
+                    <div className="flex flex-col gap-1.5">
+                        <Label htmlFor="active_prefix">
+                            Active URL prefix <span className="font-normal text-muted-foreground">(optional)</span>
+                        </Label>
+                        <Input
+                            id="active_prefix"
+                            type="text"
+                            {...form.register('active_prefix')}
+                            placeholder="Defaults to href when left blank"
+                            className="h-9 font-mono"
+                        />
+                        {errors.active_prefix && (
+                            <p className="text-xs text-destructive">{errors.active_prefix.message}</p>
+                        )}
+                    </div>
+
+                    <div className="flex flex-col gap-2">
+                        <span className="text-sm font-medium">Icon</span>
+                        <Controller
+                            control={form.control}
+                            name="icon"
+                            render={({ field }) => (
+                                <div className="grid grid-cols-3 gap-2 sm:grid-cols-4">
+                                    {SIDEBAR_ICON_OPTIONS.map((option) => {
+                                        const Icon = option.icon;
+
+                                        return (
+                                            <button
+                                                key={option.value}
+                                                type="button"
+                                                onClick={() => field.onChange(option.value)}
+                                                className={cn(
+                                                    'flex items-center gap-2 rounded-lg border px-2.5 py-2 text-xs font-medium transition-colors',
+                                                    field.value === option.value
+                                                        ? 'border-primary bg-primary/10 text-primary'
+                                                        : 'border-border bg-background text-muted-foreground hover:bg-muted/60 hover:text-foreground',
+                                                )}
+                                            >
+                                                <Icon className="size-4 shrink-0" />
+                                                <span className="truncate">{option.label}</span>
+                                            </button>
+                                        );
+                                    })}
+                                </div>
+                            )}
+                        />
+                        {errors.icon && <p className="text-xs text-destructive">{errors.icon.message}</p>}
+                    </div>
+
+                    <div className="flex flex-col gap-2">
+                        <span className="text-sm font-medium">
+                            User access levels{' '}
+                            <span className="font-normal text-muted-foreground">(leave unchecked to allow all)</span>
+                        </span>
+                        <Controller
+                            control={form.control}
+                            name="access_level_ids"
+                            render={({ field }) => (
+                                <div className="grid gap-2 sm:grid-cols-3">
+                                    {accessLevels.map((level) => (
+                                        <Label
+                                            key={level.id}
+                                            className="cursor-pointer gap-2.5 rounded-lg border border-border px-3 py-2 hover:bg-muted/40"
+                                        >
+                                            <Checkbox
+                                                checked={field.value.includes(level.id)}
+                                                onCheckedChange={(checked) => {
+                                                    const others = field.value.filter((id) => id !== level.id);
+                                                    field.onChange(checked === true ? [...others, level.id] : others);
+                                                }}
+                                            />
+                                            <span className="truncate font-medium">{level.name}</span>
+                                        </Label>
+                                    ))}
+                                </div>
+                            )}
+                        />
+                    </div>
+
+                    <Label className="cursor-pointer gap-2.5 leading-normal">
+                        <Controller
+                            control={form.control}
+                            name="is_active"
+                            render={({ field }) => (
+                                <Checkbox
+                                    checked={field.value}
+                                    onCheckedChange={(checked) => field.onChange(checked === true)}
+                                />
+                            )}
+                        />
+                        <span className="font-medium">Active</span>
+                        <span className="font-normal text-muted-foreground">(visible in sidebar)</span>
+                    </Label>
+
+                    <div className="flex items-center justify-end gap-2.5 border-t border-border pt-5">
+                        <Link href="/sidebar-menus" className={buttonVariants({ variant: 'outline' })}>
+                            Cancel
+                        </Link>
+                        <Button type="submit" disabled={isSubmitting}>
+                            {isSubmitting ? 'Saving…' : 'Save changes'}
+                        </Button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    );
+}

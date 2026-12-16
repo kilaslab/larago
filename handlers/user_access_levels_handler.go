@@ -65,7 +65,7 @@ func (h *UserAccessLevelHandler) Index(r *web.Request) *web.Response {
 
 	head.Merge(r, head.Head{Title: "User access levels"})
 
-	return inertia.Render("UserAccessLevels/Index", inertia.Props{
+	return inertia.Render("user-access-levels/index", inertia.Props{
 		"accessLevels": accessLevels,
 	})
 }
@@ -73,7 +73,7 @@ func (h *UserAccessLevelHandler) Index(r *web.Request) *web.Response {
 func (h *UserAccessLevelHandler) Create(r *web.Request) *web.Response {
 	head.Merge(r, head.Head{Title: "Create access level"})
 
-	return inertia.Render("UserAccessLevels/Create", inertia.Props{})
+	return inertia.Render("user-access-levels/create", inertia.Props{})
 }
 
 func (h *UserAccessLevelHandler) Store(r *web.Request) *web.Response {
@@ -114,7 +114,7 @@ func (h *UserAccessLevelHandler) Edit(r *web.Request) *web.Response {
 
 	head.Merge(r, head.Head{Title: "Edit " + accessLevel.Name})
 
-	return inertia.Render("UserAccessLevels/Edit", inertia.Props{
+	return inertia.Render("user-access-levels/edit", inertia.Props{
 		"accessLevel": accessLevel,
 	})
 }

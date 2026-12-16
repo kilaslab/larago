@@ -131,7 +131,7 @@ func Index(r *web.Request) *web.Response {
 		return web.Fail(err)
 	}
 
-	return inertia.Render("Posts/Index", inertia.Props{"posts": posts})
+	return inertia.Render("posts/index", inertia.Props{"posts": posts})
 }
 
 func Show(r *web.Request) *web.Response {
@@ -140,7 +140,7 @@ func Show(r *web.Request) *web.Response {
 		return web.Fail(err)
 	}
 
-	return inertia.Render("Posts/Show", inertia.Props{"post": post})
+	return inertia.Render("posts/show", inertia.Props{"post": post})
 }
 ```
 

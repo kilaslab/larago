@@ -28,7 +28,7 @@ func (h *EmailVerificationHandler) Show(r *web.Request) *web.Response {
 	}
 	head.Merge(r, head.Head{Title: "Verify your email"})
 
-	return inertia.Render("Auth/VerifyEmail", inertia.Props{"email": user.Email})
+	return inertia.Render("auth/verify-email", inertia.Props{"email": user.Email})
 }
 
 // Store sends a new verification link.

@@ -167,7 +167,7 @@ func (h *TwoFactorHandler) ShowChallenge(r *web.Request) *web.Response {
 
 	head.Merge(r, head.Head{Title: "Two-factor authentication"})
 
-	return inertia.Render("Auth/TwoFactorChallenge")
+	return inertia.Render("auth/two-factor-challenge")
 }
 
 func (h *TwoFactorHandler) Challenge(r *web.Request) *web.Response {
