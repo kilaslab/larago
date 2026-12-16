@@ -54,6 +54,9 @@ check /user-access-levels/1/edit 'Edit Access Level'
 check /sidebar-menus 'Sidebar Menus'
 check /sidebar-menus/create 'New Sidebar Menu'
 check /sidebar-menus/1/edit 'Edit Sidebar Menu'
+if [ -f handlers/api_tokens_handler.go ]; then
+    check /user/api-tokens 'Create API token'
+fi
 
 # A new account starts unverified, so it lands on the notice page.
 if [ -f handlers/email_verification_handler.go ]; then

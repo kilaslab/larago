@@ -87,7 +87,7 @@ func (h *APIAuthHandler) Register(r *web.Request) *web.Response {
 		return web.Fail(err)
 	}
 
-	token, err := apitokens.Issue(r, &user, deviceName(form.DeviceName))
+	token, err := apitokens.Issue(r, &user, deviceName(form.DeviceName), models.AllAbilities)
 	if err != nil {
 		return web.Fail(err)
 	}
@@ -135,7 +135,7 @@ func (h *APIAuthHandler) Login(r *web.Request) *web.Response {
 	// @lgs-end
 	_ = rate.Clear(r, key)
 
-	token, err := apitokens.Issue(r, user, deviceName(form.DeviceName))
+	token, err := apitokens.Issue(r, user, deviceName(form.DeviceName), models.AllAbilities)
 	if err != nil {
 		return web.Fail(err)
 	}

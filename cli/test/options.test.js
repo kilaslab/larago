@@ -97,6 +97,7 @@ test('derives marker flags', () => {
         redis: true,
         verification: false,
         'two-factor': false,
+        'api-tokens': false,
     });
 });
 

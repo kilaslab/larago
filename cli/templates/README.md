@@ -95,6 +95,9 @@ Signed-in users manage their account at `/user/profile` (the user menu links to 
 <!-- @lgs-if two-factor -->
 Two-factor authentication is on: users turn it on from the profile page with an authenticator app, and from then on every sign-in, including `POST /api/login`, also asks for a 6-digit code or one of their recovery codes.
 <!-- @lgs-end -->
+<!-- @lgs-if api-tokens -->
+API tokens are on: users make tokens with chosen permissions at `/user/api-tokens` (in the user menu). Guard API routes with `apitokens.Require("create")` and the like.
+<!-- @lgs-end -->
 <!-- @lgs-if verification -->
 Email verification is on: new users, and users who change their email address, get a signed link by mail and are sent to `/email/verify` until they open it. With `MAIL_MAILER=log` (the default in `.env.example`) the link is written to the log.
 <!-- @lgs-end -->

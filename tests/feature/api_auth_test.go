@@ -2,11 +2,15 @@ package feature_test
 
 import (
 	"encoding/json"
+	"net/http"
 	"testing"
 
 	"go.laravel.com/db"
+	"go.laravel.com/model"
 
 	"app/database/factories"
+	"app/handlers/apitokens"
+	"app/models"
 	"app/tests"
 )
 
@@ -75,4 +79,30 @@ func TestAPIRegistrationIsRateLimited(t *testing.T) {
 	}
 	client.PostJSON("/api/register", map[string]string{"name": "", "email": "nope", "password": "short"}).
 		AssertTooManyRequests()
+}
+
+func TestATokenCanOnlyDoWhatItsPermissionsAllow(t *testing.T) {
+	client := tests.New(t)
+	user := client.Create(factories.User)
+
+	readOnly, err := apitokens.Issue(client.Context(), &user, "reader", "read")
+	if err != nil {
+		t.Fatal(err)
+	}
+	nothing, err := apitokens.Issue(client.Context(), &user, "empty")
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	client.WithToken(readOnly).GetJSON("/api/user").AssertOK()
+	client.WithToken(nothing).GetJSON("/api/user").AssertStatus(http.StatusForbidden)
+
+	var used models.PersonalAccessToken
+	used, err = model.Query[models.PersonalAccessToken]().WhereEq("name", "reader").First(client.Context())
+	if err != nil {
+		t.Fatal(err)
+	}
+	if used.LastUsedAt == nil {
+		t.Fatal("expected last_used_at to be recorded")
+	}
 }

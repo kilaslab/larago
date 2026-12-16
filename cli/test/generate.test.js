@@ -342,6 +342,34 @@ test('the two-factor feature adds its pages, routes, columns and tests', () => {
     }
 });
 
+test('the api-tokens feature adds the tokens page, and abilities work without it', () => {
+    for (const frontend of ['svelte', 'react']) {
+        const app = make({ template: 'dashboard', frontend, features: ['api-tokens'] });
+        try {
+            assert.ok(app.has('handlers/api_tokens_handler.go'));
+            assert.ok(app.has('tests/feature/api_tokens_test.go'));
+            assert.ok(app.has(`resources/js/pages/ApiTokens/Index.${frontend === 'react' ? 'tsx' : 'svelte'}`));
+            assert.match(app.read('routes/web.go'), /api-tokens\.store/);
+            assert.match(app.read(`resources/js/layouts/AppLayout.${frontend === 'react' ? 'tsx' : 'svelte'}`), /KeyRound/);
+        } finally {
+            app.done();
+        }
+
+        const off = make({ template: 'dashboard', frontend });
+        try {
+            assert.ok(!off.has('handlers/api_tokens_handler.go'));
+            assert.ok(!off.has('resources/js/pages/ApiTokens'));
+            assert.doesNotMatch(off.read('routes/web.go'), /apiToken|api-tokens/);
+            assert.doesNotMatch(off.read(`resources/js/layouts/AppLayout.${frontend === 'react' ? 'tsx' : 'svelte'}`), /KeyRound/);
+            assert.doesNotMatch(off.read('resources/js/types/user.ts'), /ApiToken/);
+            assert.match(off.read('routes/api.go'), /apitokens\.Require\("read"\)/);
+            assert.ok(off.has('database/migrations/2026_12_16_000002_add_abilities_to_personal_access_tokens_table.go'));
+        } finally {
+            off.done();
+        }
+    }
+});
+
 test('the api template has no account pages', () => {
     const app = make({ template: 'api', features: ['verification'] });
     try {

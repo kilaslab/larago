@@ -16,7 +16,7 @@ This is an API-only Laravel for Go application. Clients authenticate with bearer
 - `bootstrap/app.go` — Application options (`bootstrap.Options(public)`), routes, middleware, SQL database drivers (picked by the `DATABASE_URL` scheme), migrations, seeders, commands, schedule, listeners, jobs, and services.
 - `bootstrap/assets.go` — Serves the embedded `public/` files when they are not on disk.
 - `routes/` — Route definitions (`web.go`, `api.go`, `channels.go`).
-- `handlers/` — Request handler packages organized by resource. `handlers/apitokens` issues and checks API bearer tokens.
+- `handlers/` — Request handler packages organized by resource. `handlers/apitokens` issues and checks API bearer tokens; guard API routes that change data with `apitokens.Require("create")` and the like.
 - `models/` — Database models (and `CurrentUser`).
 - `services/` — Application services built in `services.New` and accessed via `services.From(ctx)`.
 <!-- @lgs-if mongo -->
@@ -80,6 +80,9 @@ This is an API-only Laravel for Go application. Clients authenticate with bearer
 - The browser sessions list needs `SESSION_DRIVER=database`; with other drivers the `sessions` prop is null and only "log out other browser sessions" shows.
 <!-- @lgs-if verification -->
 - Email verification is on: `auth.RequireVerifiedEmail` guards the app routes, `handlers/email_verification_handler.go` serves `/email/verify`, and registering or changing the email sends a link with `auth.SendVerificationLink`. Account routes stay outside it.
+<!-- @lgs-end -->
+<!-- @lgs-if api-tokens -->
+- The API tokens page is on: `handlers/api_tokens_handler.go`. Look tokens up by ID and the signed-in user's ID together (see `ownToken`), never by ID alone. New abilities go in `apitokens.Abilities`.
 <!-- @lgs-end -->
 <!-- @lgs-if two-factor -->
 - Two-factor authentication is on: `support/twofactor` has the TOTP and recovery-code helpers, and `handlers/two_factor_handler.go` the profile actions and the `/two-factor-challenge` step. `AuthHandler.Login` and `APIAuthHandler.Login` must call it for users with `HasTwoFactor()`; any new way to sign in must too. Never put the secret or recovery codes in JSON or logs.

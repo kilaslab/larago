@@ -1,6 +1,6 @@
 ---
 title: Account pages
-description: The profile page, browser sessions, account deletion, and optional email verification and two-factor authentication.
+description: The profile page, browser sessions, account deletion, and optional email verification, two-factor authentication and API tokens.
 ---
 
 The `dashboard` and `barebone` templates come with a profile page at `/user/profile`, linked from the user menu. The `api` template has none.
@@ -53,6 +53,7 @@ Resetting the password also revokes every API token of the user, as "Log out oth
 | Verification email, verification link | 6 a minute each |
 | Turning two-factor on, confirming it, turning it off, new recovery codes | 6 a minute per user, shared with the password routes |
 | `POST /two-factor-challenge` | 10 a minute per IP, and 5 codes a minute per user, shared with `POST /api/login` |
+| `POST /user/api-tokens` | 20 a minute per user |
 
 ## Email verification
 
@@ -120,3 +121,27 @@ How it is kept safe:
 The code lives in `support/twofactor` (TOTP, recovery codes, QR code) and `handlers/two_factor_handler.go`. Without the flag, the installer leaves out both, the migration that adds the `two_factor_*` columns, the challenge page, the profile card and the tests.
 
 Turning two-factor on doesn't sign out other browsers. Users who think someone else has their session should also use "Log out other browser sessions".
+
+## API tokens
+
+Pass `--features api-tokens` to add a page at `/user/api-tokens`, linked from the user menu, where users make tokens for scripts and other apps:
+
+```bash
+npx create-larago my-saas --template dashboard --features api-tokens --yes
+```
+
+- A user names the token and ticks its permissions (`create`, `read`, `update`, `delete`; `read` is ticked by default). The token is shown once, in a dialog with a copy button. Only its SHA-256 hash is stored, and the plain text reaches the page through the session flash once.
+- The list shows each token with when it was last used. Users change a token's permissions or delete it; a deleted token gets `401` from then on.
+- Tokens from `POST /api/login` show up too, marked "Full access".
+- Every query is scoped to the signed-in user, so another user's token ID answers `404`.
+- With email verification on, the page needs a verified email.
+
+| Method | Path | Name |
+| --- | --- | --- |
+| `GET` | `/user/api-tokens` | `api-tokens.index` |
+| `POST` | `/user/api-tokens` | `api-tokens.store` |
+| `PUT` | `/user/api-tokens/{token}` | `api-tokens.update` |
+| `DELETE` | `/user/api-tokens/{token}` | `api-tokens.destroy` |
+
+How permissions are checked on API routes is in [API auth](../api-auth/#permissions). Without the flag, the installer leaves out the page, its handler and its tests; permissions on tokens still work.
+

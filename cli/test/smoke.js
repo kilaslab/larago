@@ -32,8 +32,8 @@ export const CASES = {
     'react-bun-barebone-sqlite': { template: 'barebone', frontend: 'react', databases: ['sqlite'], theme: 'mono', packageManager: 'bun' },
     'dashboard-sqlite-postgres-verification': { template: 'dashboard', databases: ['sqlite', 'postgres'], theme: 'loopo', features: ['verification'] },
     'react-barebone-sqlite-verification': { template: 'barebone', frontend: 'react', databases: ['sqlite'], theme: 'ocean', features: ['verification'] },
-    'dashboard-sqlite-two-factor': { template: 'dashboard', databases: ['sqlite'], theme: 'grape', features: ['two-factor'] },
-    'react-dashboard-sqlite-all-features': { template: 'dashboard', frontend: 'react', databases: ['sqlite'], theme: 'loopo', features: ['verification', 'two-factor'] },
+    'dashboard-sqlite-two-factor': { template: 'dashboard', databases: ['sqlite'], theme: 'grape', features: ['two-factor', 'api-tokens'] },
+    'react-dashboard-sqlite-all-features': { template: 'dashboard', frontend: 'react', databases: ['sqlite'], theme: 'loopo', features: ['verification', 'two-factor', 'api-tokens'] },
 };
 
 // Root users, because tests create a database per test process.

@@ -4,6 +4,7 @@ import {
     ChevronDown,
     ChevronRight,
     ChevronsUpDown,
+    KeyRound, // @lgs api-tokens
     Layers,
     LogOut,
     Menu,
@@ -348,6 +349,17 @@ export default function AppLayout({ children }: { children: ReactNode }) {
                                         <UserRound className="size-4 text-fu-muted" />
                                         Profile
                                     </DropdownMenuItem>
+                                    {/* @lgs-if api-tokens */}
+                                    <DropdownMenuItem
+                                        onSelect={() => {
+                                            setSidebarOpen(false);
+                                            router.visit('/user/api-tokens');
+                                        }}
+                                    >
+                                        <KeyRound className="size-4 text-fu-muted" />
+                                        API tokens
+                                    </DropdownMenuItem>
+                                    {/* @lgs-end */}
                                     <DropdownMenuSeparator />
                                     <DropdownMenuItem variant="destructive" onSelect={() => router.post('/logout')}>
                                         <LogOut className="size-4" />
