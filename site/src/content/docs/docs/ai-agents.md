@@ -26,7 +26,7 @@ The [home page](../../#configure) builds the same prompt in the browser.
 | `AGENTS.md` | Project layout, commands and conventions. `CLAUDE.md` points to it. |
 | `.agents/skills/writing-laravel-go-apps` | How to find the framework docs for the installed `go.laravel.com` version. |
 | `.agents/skills/database-and-models`, `validation-and-input`, `auth-and-authorization`, `queues-and-workflows`, `testing-laravel-go-apps` | Backend topics. |
-| `.agents/skills/inertia-frontend`, `svelte-core-bestpractices`, `svelte-code-writer`, `shadcn-svelte` | Frontend topics for Svelte projects. |
+| `.agents/skills/inertia-frontend`, `svelte-core-bestpractices`, `svelte-code-writer`, `shadcn-svelte` | Frontend topics for Svelte projects: pages, forms with zod + Inertia `useForm`, shadcn-svelte. |
 | `.agents/skills/inertia-frontend`, `shadcn` | Frontend topics for React projects: pages, forms with react-hook-form + zod, shadcn/ui. |
 
 The text of `AGENTS.md` matches your template and frontend, so an API project's agent never reads about Svelte, and a React project's agent never reads about runes.

@@ -1,7 +1,7 @@
 # Laravel for Go Application
 
 <!-- @lgs-if svelte -->
-This is a full-stack Laravel for Go application with an Inertia + Svelte 5 + TypeScript + shadcn-svelte + Tailwind CSS v4 frontend. `go build` makes one binary that holds the backend and the built frontend.
+This is a full-stack Laravel for Go application with an Inertia + Svelte 5 + TypeScript + shadcn-svelte + Tailwind CSS v4 frontend. Forms use zod schemas with Inertia's `useForm`. `go build` makes one binary that holds the backend and the built frontend.
 <!-- @lgs-end -->
 <!-- @lgs-if react -->
 This is a full-stack Laravel for Go application with an Inertia + React 19 + TypeScript + shadcn/ui + Tailwind CSS v4 frontend. Forms use react-hook-form with zod schemas. `go build` makes one binary that holds the backend and the built frontend.
@@ -30,6 +30,7 @@ This is an API-only Laravel for Go application. Clients authenticate with bearer
 <!-- @lgs-if svelte -->
 - `resources/js/pages/` — Inertia Svelte page components (`.svelte`).
 - `resources/js/components/ui/` — shadcn-svelte components, restyled to the Loopo tokens.
+- `resources/js/lib/form.svelte.ts` — `useZodForm(schema, data)`: Inertia's `useForm` with a zod schema in front. `form.submitTo(method, url)` validates in the browser, then sends the parsed data; Go validation errors land on `form.errors`.
 <!-- @lgs-end -->
 <!-- @lgs-if react -->
 - `resources/js/pages/` — Inertia React page components (`.tsx`, default export).

@@ -42,6 +42,9 @@ export function submitTo<Input extends FieldValues, Output extends FieldValues>(
         new Promise<void>((resolve) => {
             router.visit(url, {
                 preserveScroll: true,
+                // router.visit drops component state by default, which would wipe the
+                // errors set below; keep it when the response carries errors.
+                preserveState: 'errors',
                 ...visit,
                 method,
                 data: (transform ? transform(data) : data) as VisitOptions['data'],

@@ -1,6 +1,7 @@
 <script lang="ts">
-    import { Link, useForm } from '@inertiajs/svelte';
+    import { Link } from '@inertiajs/svelte';
     import { ArrowLeft } from '@lucide/svelte';
+    import { z } from 'zod';
 
     import { Button, buttonVariants } from '@/components/ui/button';
     import { Checkbox } from '@/components/ui/checkbox';
@@ -8,6 +9,7 @@
     import { Label } from '@/components/ui/label';
     import * as Select from '@/components/ui/select';
     import AppLayout from '@/layouts/AppLayout.svelte';
+    import { useZodForm } from '@/lib/form.svelte';
     import { SIDEBAR_ICON_OPTIONS } from '@/lib/sidebar-icons';
     import { cn } from '@/lib/utils';
     import type { SidebarMenu, UserAccessLevel } from '@/types/sidebar-menu';
@@ -16,7 +18,30 @@
 
     let { parentOptions, accessLevels }: { parentOptions: SidebarMenu[]; accessLevels: UserAccessLevel[] } = $props();
 
-    const form = useForm({
+    const schema = z.object({
+        parent_id: z.number().int().nullable(),
+        label: z
+            .string()
+            .trim()
+            .min(1, 'The label field is required.')
+            .max(255, 'The label may not be greater than 255 characters.'),
+        href: z
+            .string()
+            .trim()
+            .min(1, 'The href field is required.')
+            .max(255, 'The href may not be greater than 255 characters.'),
+        icon: z
+            .string()
+            .trim()
+            .min(1, 'The icon field is required.')
+            .max(100, 'The icon may not be greater than 100 characters.'),
+        active_prefix: z.string().max(255, 'The active prefix may not be greater than 255 characters.'),
+        sort_order: z.number().int().min(0, 'The sort order must be at least 0.'),
+        is_active: z.boolean(),
+        access_level_ids: z.array(z.number().int()),
+    });
+
+    const form = useZodForm(schema, {
         parent_id: null as number | null,
         label: '',
         href: '',
@@ -35,11 +60,6 @@
     function setAccessLevel(id: number, checked: boolean) {
         const others = form.access_level_ids.filter((item) => item !== id);
         form.access_level_ids = checked ? [...others, id] : others;
-    }
-
-    function handleSubmit(e: SubmitEvent) {
-        e.preventDefault();
-        form.post('/sidebar-menus');
     }
 </script>
 
@@ -63,7 +83,7 @@
                 </p>
             </div>
 
-            <form onsubmit={handleSubmit} class="mt-6 flex flex-col gap-5">
+            <form onsubmit={form.submitTo('post', '/sidebar-menus')} novalidate class="mt-6 flex flex-col gap-5">
                 <div class="grid gap-5 sm:grid-cols-2">
                     <div class="flex flex-col gap-1.5">
                         <Label for="label">Label</Label>

@@ -5,7 +5,7 @@ description: Builds Inertia v3, Svelte 5, TypeScript, shadcn-svelte and Tailwind
 
 # Inertia Frontend (Svelte 5 + TypeScript + Vite)
 
-Read `<docs>/inertia.md` and `<docs>/head.md` for the server side of Inertia: rendering, deferred props, flash data, error pages, SSR, titles and testing. Find `<docs>` with `.agents/skills/writing-laravel-go-apps/scripts/docs-path.sh`. For the client API (`@inertiajs/svelte`, `<Form>`, `useForm`, `router`, `page`), read https://inertiajs.com/docs/v3 and the types in `node_modules/@inertiajs/svelte/dist/*.d.ts`. Server examples on inertiajs.com are Laravel PHP, so always use the installed `<docs>` for the Go API.
+Read `<docs>/inertia.md` and `<docs>/head.md` for the server side of Inertia: rendering, deferred props, flash data, error pages, SSR, titles and testing. Find `<docs>` with `.agents/skills/writing-laravel-go-apps/scripts/docs-path.sh`. For the client API (`@inertiajs/svelte`, `useForm`, `router`, `page`), read https://inertiajs.com/docs/v3 and the types in `node_modules/@inertiajs/svelte/dist/*.d.ts`. Server examples on inertiajs.com are Laravel PHP, so always use the installed `<docs>` for the Go API.
 
 ## Layout
 
@@ -15,7 +15,7 @@ Read `<docs>/inertia.md` and `<docs>/head.md` for the server side of Inertia: re
 - `resources/js/layouts/` — `AppLayout.svelte` (sidebar, user menu, dark mode) and `AuthLayout.svelte`.
 - `resources/js/components/ui/` — shadcn-svelte components. Add more with `npx shadcn-svelte@latest add <name>`, then run `npm run check:fix`.
 - `resources/js/components/` — shared app components, such as `Pagination.svelte` and `ConfirmDeleteDialog.svelte`. `UserAvatar.svelte` shows a user's photo (`auth.user.profile_photo_url`) or their initials; `components/profile/` holds the cards of the profile page.
-- `resources/js/lib/utils.ts` — `cn()` (clsx + tailwind-merge). `resources/js/types/` — shared types.
+- `resources/js/lib/form.svelte.ts` — `useZodForm(schema, data)` for forms (below). `resources/js/lib/utils.ts` — `cn()` (clsx + tailwind-merge). `resources/js/types/` — shared types.
 - `resources/views/app.html` — root HTML view. `resources/css/app.css` — Tailwind CSS v4 entry and theme tokens.
 - `bootstrap/app.go` — `inertia.Middleware`, shared props (`share`) and the error page.
 
@@ -28,13 +28,48 @@ Read `<docs>/inertia.md` and `<docs>/head.md` for the server side of Inertia: re
 - For a one-time message after a form, call `inertia.Flash(r, "toast", "...")` before the redirect. The layouts show it with `useFlashToast()` from `@/lib/flash-toast.svelte`.
 - Return `web.Redirect(...)` or `web.RedirectRoute(...)` after `POST`, `PUT`, `PATCH` and `DELETE`. Validation errors redirect back with errors on the form.
 
+## Forms: zod + Inertia useForm
+
+Every form uses a zod schema that mirrors the Go `validation.For` rules and their messages, so the browser catches mistakes first and the Go handler stays the source of truth.
+
+```svelte
+<script lang="ts">
+    import { z } from 'zod';
+
+    import { useZodForm } from '@/lib/form.svelte';
+
+    let { post }: { post: Post } = $props();
+
+    const schema = z.object({
+        title: z.string().trim().min(1, 'The title field is required.').max(255),
+        body: z.string().max(5000),
+    });
+
+    // A plain object for a new record; a function when the values come from props.
+    const form = useZodForm(schema, () => ({ title: post.title, body: post.body }));
+</script>
+
+<form onsubmit={form.submitTo('put', `/posts/${post.id}`)} novalidate>
+    <Input bind:value={form.title} aria-invalid={Boolean(form.errors.title)} />
+    {#if form.errors.title}<p class="text-xs text-destructive">{form.errors.title}</p>{/if}
+    <Button type="submit" disabled={form.processing}>Save</Button>
+</form>
+```
+
+- `useZodForm` returns Inertia's `useForm` object (fields, `errors`, `processing`, `reset`, ...) plus `submitTo` and `validate`. Bind inputs to the fields with `bind:value={form.title}`.
+- `form.submitTo(method, url, options)` returns the `onsubmit` handler. It runs the schema, puts the first message for each field on `form.errors`, and sends the parsed data (after `.trim()`, `.toLowerCase()` and the like) only when it passes. After the first submit the schema runs again on every change.
+- Server errors land on `form.errors` as usual, including keys that are not fields, such as `form.errors.credentials` on the login page.
+- Use the `transform` option to drop or reshape fields, e.g. leave out an empty optional password: `form.submitTo('put', url, { transform: ({ password, ...data }) => (password ? { ...data, password } : data) })`.
+- For Bits UI controls (Select, Checkbox) set the field in `onValueChange` / `onCheckedChange`. Numbers bound to `<Input type="number">` arrive as numbers (or `null` when empty), so use `z.number()` with a message for the empty case.
+- Do not add TanStack Query, Superforms or Formsnap: they need SvelteKit, and Inertia props and `router.reload({ only: [...] })` cover data loading.
+
 ## Svelte 5, Inertia v3 and Tailwind v4 rules
 
 - Use runes only: `$props`, `$state`, `$derived`, `$effect`, snippets and `onclick=` attributes. Do not use stores, `export let` or `on:click`.
 - Type each page's `$props()` to match the Go `inertia.Props{...}`.
 - `page` from `@inertiajs/svelte` is a reactive object (`page.props`, `page.url`, `page.flash`). Do not write `$page`.
 - Use Inertia's `<Link>` for internal links, not `<a>`.
-- Use `<Form>` from `@inertiajs/svelte` for forms, with `{#snippet children({ errors, processing })}`. Use `useForm` only when you need programmatic control. When a Bits UI control does not post a native named input, use `useForm` or add a hidden input.
+- Build new forms with `useZodForm` from `@/lib/form.svelte` (see Forms below), not `<Form>` or a bare `useForm`. The account pages (profile cards, two-factor, API tokens, email verification) still use `<Form>`; move one over when you change it.
 - Handle the first `undefined` value of a deferred prop with a loading state.
 - Put Tailwind CSS v4 tokens in `resources/css/app.css` with `@theme`. Do not add a `tailwind.config.js`.
 - Dark mode uses `mode-watcher` (`setMode`, `mode.current`). The script in `app.html` sets the `dark` class before the first paint.
