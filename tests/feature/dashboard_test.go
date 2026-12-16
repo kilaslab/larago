@@ -11,5 +11,5 @@ func TestTheDashboardPageRenders(t *testing.T) {
 	client := tests.New(t)
 	user := client.Create(factories.User)
 
-	client.ActingAs(&user).Get("/dashboard").AssertOK().AssertInertia("Dashboard")
+	client.ActingAs(&user).Get("/dashboard").AssertOK().AssertInertia("dashboard")
 }

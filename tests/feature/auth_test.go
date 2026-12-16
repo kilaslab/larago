@@ -11,10 +11,11 @@ import (
 	"go.laravel.com/hash"
 	"go.laravel.com/mailtest"
 	"go.laravel.com/model"
+	"go.laravel.com/webtest" // @lgs terms
 
 	"app/database/factories"
-	"app/handlers/apitokens"
 	"app/models"
+	"app/support/apitokens"
 	"app/tests"
 )
 
@@ -34,7 +35,7 @@ func TestUsersCanLogInAndLogOut(t *testing.T) {
 	client := tests.New(t)
 	user := client.Create(factories.User)
 
-	client.Get("/login").AssertOK().AssertInertia("Auth/Login").AssertTitle("Sign in · Laravel")
+	client.Get("/login").AssertOK().AssertInertia("auth/login").AssertTitle("Sign in · Laravel")
 
 	client.Post("/login", url.Values{
 		"email":    {user.Email},
@@ -51,7 +52,7 @@ func TestUsersCanLogInAndLogOut(t *testing.T) {
 
 	client.Get("/dashboard").
 		AssertOK().
-		AssertInertia("Dashboard").
+		AssertInertia("dashboard").
 		AssertProp("auth.user.id", user.ID)
 
 	client.Get("/").AssertRedirect("/dashboard")
@@ -92,7 +93,7 @@ func TestUsersCanRegister(t *testing.T) {
 	}))
 	// @lgs-end
 
-	client.Get("/register").AssertOK().AssertInertia("Auth/Register")
+	client.Get("/register").AssertOK().AssertInertia("auth/register")
 
 	client.Post("/register", url.Values{
 		"name":                  {""},
@@ -101,11 +102,29 @@ func TestUsersCanRegister(t *testing.T) {
 		"password_confirmation": {"mismatch"},
 	}).AssertInvalid("name", "email", "password").AssertGuest()
 
+	// @lgs-if terms
+	client.Post("/register", url.Values{
+		"name":                  {"New Member"},
+		"email":                 {"member@example.com"},
+		"password":              {"secret123"},
+		"password_confirmation": {"secret123"},
+	}).AssertInvalid("terms").AssertGuest()
+
+	// The form links to both documents, which come from resources/markdown.
+	client.Get("/terms-of-service").AssertOK().AssertInertia("legal/show").AssertInertiaMatches(func(props *webtest.JSON) {
+		props.Where("document", func(html string) bool { return strings.Contains(html, "<h1>Terms of Service</h1>") }).Etc()
+	})
+	client.Get("/privacy-policy").AssertOK().AssertInertia("legal/show").AssertInertiaMatches(func(props *webtest.JSON) {
+		props.Where("document", func(html string) bool { return strings.Contains(html, "<h1>Privacy Policy</h1>") }).Etc()
+	})
+	// @lgs-end
+
 	client.Post("/register", url.Values{
 		"name":                  {"New Member"},
 		"email":                 {"Member@Example.com"},
 		"password":              {"secret123"},
 		"password_confirmation": {"secret123"},
+		"terms":                 {"1"}, // @lgs terms
 	}).AssertRedirect("/dashboard").AssertAuthenticated()
 
 	client.AssertDatabaseHas("users", db.Values{
@@ -129,6 +148,7 @@ func TestUsersCanRegister(t *testing.T) {
 		"email":                 {"member@example.com"},
 		"password":              {"secret123"},
 		"password_confirmation": {"secret123"},
+		"terms":                 {"1"}, // @lgs terms
 	}).AssertInvalid("email")
 }
 
@@ -143,7 +163,7 @@ func TestUsersCanResetTheirPassword(t *testing.T) {
 		t.Fatal(err)
 	}
 
-	client.Get("/forgot-password").AssertOK().AssertInertia("Auth/ForgotPassword")
+	client.Get("/forgot-password").AssertOK().AssertInertia("auth/forgot-password")
 
 	client.Post("/forgot-password", url.Values{
 		"email": {user.Email},
@@ -162,7 +182,7 @@ func TestUsersCanResetTheirPassword(t *testing.T) {
 
 	client.Get("/reset-password/"+token+"?email="+url.QueryEscape(user.Email)).
 		AssertOK().
-		AssertInertia("Auth/ResetPassword").
+		AssertInertia("auth/reset-password").
 		AssertProp("valid", true).
 		AssertProp("email", user.Email)
 

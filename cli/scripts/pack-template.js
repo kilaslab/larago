@@ -13,7 +13,7 @@ const out = join(cli, 'template');
 rmSync(out, { recursive: true, force: true });
 const files = execFileSync('git', ['ls-files', '-z'], { cwd: repo, encoding: 'utf8' })
     .split('\0')
-    .filter((file) => file && !file.startsWith('cli/') && !file.startsWith('site/') && !file.startsWith('.github/workflows/cli') && !file.startsWith('.github/workflows/site'));
+    .filter((file) => file && !file.startsWith('cli/') && !file.startsWith('site/') && !file.startsWith('.github/workflows/cli') && !file.startsWith('.github/workflows/site') && file !== '.github/workflows/screenshots.yml');
 
 for (const file of files) {
     const target = join(out, file.replace(/(^|\/)\.gitignore$/, '$1_gitignore'));

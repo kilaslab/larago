@@ -90,7 +90,10 @@ export function applyMarkers(text, flags, name = 'file') {
 
     if (stack.length) throw new Error(`${name}: @lgs-if without @lgs-end`);
 
-    return collapseBlankLines(out).join('\n');
+    const kept = collapseBlankLines(out);
+    // A dropped first line, like an import, must not leave the file starting blank.
+    while (lines[0].trim() !== '' && kept.length > 1 && kept[0].trim() === '') kept.shift();
+    return kept.join('\n');
 }
 
 // Dropped blocks can leave two blank lines in a row; keep at most one.

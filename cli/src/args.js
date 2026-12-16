@@ -1,6 +1,6 @@
 import { parseArgs } from 'node:util';
 
-import { DATABASES, FEATURES, FRONTENDS, PACKAGE_MANAGERS, TEMPLATES, THEMES } from './options.js';
+import { DATABASES, FEATURES, FRONTENDS, PACKAGE_MANAGERS, TEMPLATES, TESTING, THEMES } from './options.js';
 
 const USAGE = `Run it with no options for the interactive setup. Options skip those questions,
 and --yes or --json skips them all (for CI and AI agents).
@@ -14,6 +14,7 @@ Options:
   -f, --frontend <name>   ${Object.keys(FRONTENDS).join(' | ')} (default: svelte; ignored for api)
   -d, --db <list>         comma list of ${Object.keys(DATABASES).join(', ')} (default: sqlite)
       --features <list>   comma list of ${Object.keys(FEATURES).join(', ')}, or none (default: none; ignored for api)
+      --testing <list>    comma list of ${Object.keys(TESTING).join(', ')}, or none (default: both; ignored for api)
       --theme <name>      ${Object.keys(THEMES).join(' | ')} (default: loopo)
       --pm <name>         ${Object.keys(PACKAGE_MANAGERS).join(' | ')} (default: the one running this command)
   -y, --yes               accept defaults for anything not given, no questions
@@ -46,6 +47,7 @@ export function parseCli(argv) {
             frontend: { type: 'string', short: 'f' },
             db: { type: 'string', short: 'd' },
             features: { type: 'string' },
+            testing: { type: 'string' },
             theme: { type: 'string' },
             pm: { type: 'string' },
             'package-manager': { type: 'string' },
@@ -69,6 +71,7 @@ export function parseCli(argv) {
         frontend: values.frontend?.trim().toLowerCase(),
         databases: values.db === undefined ? undefined : splitList(values.db),
         features: values.features === undefined ? undefined : splitFeatures(values.features),
+        testing: values.testing === undefined ? undefined : splitFeatures(values.testing),
         theme: values.theme,
         packageManager: (values.pm ?? values['package-manager'])?.trim().toLowerCase(),
         yes: values.yes,
@@ -83,7 +86,7 @@ export function parseCli(argv) {
     };
 }
 
-// splitFeatures reads --features; "none" (or an empty list) picks none.
+// splitFeatures reads --features and --testing; "none" (or an empty list) picks none.
 function splitFeatures(value) {
     const items = value
         .split(/[\s,]+/)

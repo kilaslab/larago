@@ -2,7 +2,7 @@
 import '@fontsource-variable/geist';
 import '@fontsource-variable/geist-mono';
 import '../styles/landing.css';
-import { DATABASES, FEATURES, FRONTENDS, PACKAGE_MANAGERS, TEMPLATES, THEMES } from '../../../cli/src/options.js';
+import { DATABASES, FEATURES, FRONTENDS, PACKAGE_MANAGERS, TEMPLATES, TESTING, THEMES } from '../../../cli/src/options.js';
 
 const base = import.meta.env.BASE_URL.replace(/\/?$/, '/');
 const repo = 'https://github.com/kilaslab/larago';
@@ -23,9 +23,9 @@ const tree = `my-saas/
 ├─ .agents/skills/        version-matched how-tos
 ├─ main.go                one binary: API + built UI
 ├─ routes/                web.go, api.go
-├─ handlers/              thin HTTP layer
-├─ usecases/              business logic
-├─ repositories/sql/      queries behind interfaces
+├─ handlers/              one package per resource
+├─ actions/               shared domain operations
+├─ models/                models, queries and scopes
 ├─ database/              migrations, seeders, factories
 ├─ resources/js/
 │  ├─ pages/              Inertia pages (Svelte 5 or React 19)
@@ -75,6 +75,12 @@ const features = [
             content="Start a SaaS on Laravel for Go, Inertia and Svelte 5 or React 19 with one command. Dashboard, barebone or API only, with the databases you pick."
         />
         <link rel="icon" href={`${base}favicon.svg`} type="image/svg+xml" />
+        <meta property="og:title" content="larago" />
+        <meta property="og:description" content="A SaaS starter on Laravel for Go that compiles to one Go binary." />
+        <meta property="og:image" content={new URL(`${base}og.png`, Astro.site).href} />
+        <meta property="og:image:width" content="1200" />
+        <meta property="og:image:height" content="630" />
+        <meta name="twitter:card" content="summary_large_image" />
         <script is:inline>
             document.documentElement.classList.toggle(
                 'dark',
@@ -97,6 +103,7 @@ const features = [
 
         <main>
             <section class="hero">
+                <img class="mascot" src={`${base}brand/larago-burrow.svg`} alt="" width="176" height="176" />
                 <p class="eyebrow">Open source SaaS starter</p>
                 <h1>Laravel for Go with Svelte or React,<br />set up your way in one command.</h1>
                 <p class="lede">
@@ -239,6 +246,17 @@ const features = [
                             ))
                         }
                     </fieldset>
+                    <fieldset data-testing-field>
+                        <legend>Testing</legend>
+                        {
+                            Object.entries(TESTING).map(([value, label]) => (
+                                <label class="chip" title={label.split(': ')[1]}>
+                                    <input type="checkbox" name="testing" value={value} checked />
+                                    <span>{label.split(': ')[0]}</span>
+                                </label>
+                            ))
+                        }
+                    </fieldset>
                     <fieldset data-pm-field>
                         <legend>Package manager</legend>
                         {
@@ -306,6 +324,7 @@ const features = [
             const frontendField = document.querySelector<HTMLFieldSetElement>('[data-frontend-field]')!;
             const pmField = document.querySelector<HTMLFieldSetElement>('[data-pm-field]')!;
             const featuresField = document.querySelector<HTMLFieldSetElement>('[data-features-field]')!;
+            const testingField = document.querySelector<HTMLFieldSetElement>('[data-testing-field]')!;
 
             function render() {
                 const data = new FormData(form);
@@ -317,12 +336,14 @@ const features = [
                     databases: data.getAll('db').map(String),
                     theme: String(data.get('theme')),
                     features: template === 'api' ? [] : data.getAll('feature').map(String),
+                    testing: template === 'api' ? undefined : data.getAll('testing').map(String),
                     packageManager: String(data.get('pm')),
                 });
                 themeField.disabled = template === 'api';
                 frontendField.disabled = template === 'api';
                 pmField.disabled = template === 'api';
                 featuresField.disabled = template === 'api';
+                testingField.disabled = template === 'api';
                 out('command').textContent = commandFor(opts, name);
                 out('prompt').textContent = agentPrompt(opts, name);
                 note.hidden = !opts.notes.length;

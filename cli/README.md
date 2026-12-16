@@ -10,7 +10,7 @@ bun create larago my-saas
 
 With `bun create`, use the long options (`--template`, `--frontend`, `--db`, `--yes`): Bun takes `-t`, `-d` and `-y` for itself. `bunx create-larago` accepts both.
 
-Run it with no options and a wizard asks six questions, with the defaults selected:
+Run it with no options and a wizard asks seven questions, with the defaults selected:
 
 | Question | Choices |
 | --- | --- |
@@ -19,6 +19,7 @@ Run it with no options and a wizard asks six questions, with the defaults select
 | Databases | any mix of `sqlite`, `postgres`, `mysql`, `mongo`, `redis`. One SQL database is required. |
 | Colour preset | `loopo`, `ocean`, `forest`, `grape`, `mono` |
 | Account features | `verification` (email verification), `two-factor` (two-factor authentication), `api-tokens` (API tokens page), or none (the default). Every UI project has the profile page; `--features` adds to it. Not asked for `api`. |
+| Testing | `vitest` (unit and component tests), `playwright` (end-to-end tests in Chromium), both (the default) or `none`. Not asked for `api`. |
 | Package manager | `npm`, `pnpm`, `bun`. The default is the one that ran the installer; `--pm` overrides it. |
 
 Then it asks whether to install dependencies and make a git repository, and shows a summary where you create the project, change an answer or cancel.

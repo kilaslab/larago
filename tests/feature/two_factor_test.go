@@ -54,15 +54,12 @@ func TestUsersCanTurnOnTwoFactorAuthentication(t *testing.T) {
 
 	client.Get("/user/profile").AssertProp("twoFactor.enabled", false).AssertProp("twoFactor.pending", false)
 
-	client.From("/user/profile").Post("/user/two-factor-authentication", url.Values{"password": {"wrong"}}).
-		AssertInvalid("password")
+	client.From("/user/profile").Post("/user/two-factor-authentication", nil).AssertInvalid("password")
 
-	client.From("/user/profile").Post("/user/two-factor-authentication", url.Values{"password": {"password"}}).
+	client.PostJSON("/user/confirm-password", map[string]string{"password": "password"}).AssertNoContent()
+	client.From("/user/profile").Post("/user/two-factor-authentication", nil).
 		AssertRedirect("/user/profile").
-		AssertSessionWhere("inertia.flash_data.recoveryCodes", func(raw string) bool {
-			var codes []string
-			return json.Unmarshal([]byte(raw), &codes) == nil && len(codes) == twofactor.RecoveryCodeCount
-		})
+		AssertSessionMissing("inertia.flash_data.recoveryCodes")
 
 	pending, err := model.Find[models.User](client.Context(), user.ID)
 	if err != nil {
@@ -73,20 +70,49 @@ func TestUsersCanTurnOnTwoFactorAuthentication(t *testing.T) {
 	}
 	client.Get("/user/profile").AssertProp("twoFactor.pending", true).AssertProp("twoFactor.setup.secret", pending.TwoFactorSecret.Value)
 
-	// Codes are stored only as hashes.
-	for _, row := range []string{"two_factor_secret", "two_factor_recovery_codes"} {
-		client.AssertDatabaseMissing("users", db.Values{row: nil})
-	}
+	// The secret is stored encrypted.
+	client.AssertDatabaseMissing("users", db.Values{"two_factor_secret": pending.TwoFactorSecret.Value})
 
 	client.From("/user/profile").Post("/user/confirmed-two-factor-authentication", url.Values{"code": {"000000"}}).
 		AssertInvalid("code")
 
+	var codes []string
 	client.From("/user/profile").Post("/user/confirmed-two-factor-authentication", url.Values{
 		"code": {codeFor(t, client, pending.TwoFactorSecret.Value, 0)},
-	}).AssertRedirect("/user/profile")
+	}).AssertRedirect("/user/profile").
+		AssertSessionWhere("inertia.flash_data.recoveryCodes", func(raw string) bool {
+			return json.Unmarshal([]byte(raw), &codes) == nil && len(codes) == twofactor.RecoveryCodeCount
+		})
 
 	client.Get("/user/profile").AssertProp("twoFactor.enabled", true)
+
+	// Recovery codes are stored only as hashes.
+	confirmed, err := model.Find[models.User](client.Context(), user.ID)
+	if err != nil {
+		t.Fatal(err)
+	}
+	stored := confirmed.TwoFactorRecoveryCodes.Value
+	if len(stored) != len(codes) {
+		t.Fatalf("stored %d recovery codes, want %d", len(stored), len(codes))
+	}
+	for i, code := range codes {
+		if stored[i] == code {
+			t.Fatal("recovery codes must be stored as hashes")
+		}
+	}
 }
+
+// @lgs-if verification
+func TestTurningOnTwoFactorNeedsAVerifiedEmail(t *testing.T) {
+	client := tests.New(t)
+	user := client.Create(factories.User.State(factories.Unverified))
+	client.ActingAs(&user).WithSession(map[string]any{"auth.password_confirmed_at": client.Now().Unix()}).
+		From("/user/profile").Post("/user/two-factor-authentication", nil).
+		AssertRedirect("/email/verify")
+	client.AssertDatabaseHas("users", db.Values{"id": user.ID, "two_factor_secret": nil})
+}
+
+// @lgs-end
 
 func TestLoginAsksForTheSecondFactor(t *testing.T) {
 	client := tests.New(t)
@@ -100,7 +126,7 @@ func TestLoginAsksForTheSecondFactor(t *testing.T) {
 		AssertGuest()
 
 	client.Get("/dashboard").AssertRedirect("/login")
-	client.Get("/two-factor-challenge").AssertOK().AssertInertia("Auth/TwoFactorChallenge")
+	client.Get("/two-factor-challenge").AssertOK().AssertInertia("auth/two-factor-challenge")
 
 	client.Post("/two-factor-challenge", url.Values{"code": {"123456"}}).AssertInvalid("code").AssertGuest()
 
@@ -158,7 +184,9 @@ func TestUsersCanTurnOffTwoFactorAndRenewRecoveryCodes(t *testing.T) {
 	client.Post("/login", url.Values{"email": {user.Email}, "password": {"password"}})
 	client.Post("/two-factor-challenge", url.Values{"code": {codeFor(t, client, secret, 0)}}).AssertAuthenticated()
 
-	client.From("/user/profile").Post("/user/two-factor-recovery-codes", url.Values{"password": {"password"}}).
+	client.From("/user/profile").Post("/user/two-factor-recovery-codes", nil).AssertInvalid("password")
+	client.PostJSON("/user/confirm-password", map[string]string{"password": "password"}).AssertNoContent()
+	client.From("/user/profile").Post("/user/two-factor-recovery-codes", nil).
 		AssertRedirect("/user/profile").
 		AssertSessionPresent("inertia.flash_data.recoveryCodes")
 
@@ -170,10 +198,14 @@ func TestUsersCanTurnOffTwoFactorAndRenewRecoveryCodes(t *testing.T) {
 		t.Fatal("old recovery codes should stop working")
 	}
 
-	client.From("/user/profile").DeleteJSON("/user/two-factor-authentication", map[string]string{"password": "wrong"}).
-		AssertInvalid("password")
-	client.From("/user/profile").DeleteJSON("/user/two-factor-authentication", map[string]string{"password": "password"}).
-		AssertRedirect("/user/profile")
+	// The confirmation ends after three hours, even for an active user.
+	client.Travel(100 * time.Minute).Get("/user/profile").AssertOK()
+	client.Travel(81 * time.Minute)
+	client.From("/user/profile").Delete("/user/two-factor-authentication").AssertInvalid("password")
+	client.AssertDatabaseMissing("users", db.Values{"id": user.ID, "two_factor_secret": nil})
+
+	client.PostJSON("/user/confirm-password", map[string]string{"password": "password"}).AssertNoContent()
+	client.From("/user/profile").Delete("/user/two-factor-authentication").AssertRedirect("/user/profile")
 
 	client.AssertDatabaseHas("users", db.Values{"id": user.ID, "two_factor_secret": nil, "two_factor_confirmed_at": nil})
 

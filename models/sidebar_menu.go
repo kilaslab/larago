@@ -1,6 +1,10 @@
 package models
 
-import "time"
+import (
+	"time"
+
+	"go.laravel.com/model"
+)
 
 type SidebarMenu struct {
 	ID           int64     `json:"id"`
@@ -17,4 +21,9 @@ type SidebarMenu struct {
 	Parent           *SidebarMenu      `json:"parent,omitzero" model:"belongs_to,foreign_key=parent_id"`
 	Children         []SidebarMenu     `json:"children,omitzero" model:"has_many,foreign_key=parent_id"`
 	UserAccessLevels []UserAccessLevel `json:"user_access_levels,omitzero" model:"belongs_to_many"`
+}
+
+// InMenuOrder sorts menus as the sidebar shows them.
+func InMenuOrder(q *model.Builder[SidebarMenu]) *model.Builder[SidebarMenu] {
+	return q.OrderBy("sort_order").OrderBy("id")
 }

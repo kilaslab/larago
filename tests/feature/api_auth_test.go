@@ -9,8 +9,8 @@ import (
 	"go.laravel.com/model"
 
 	"app/database/factories"
-	"app/handlers/apitokens"
 	"app/models"
+	"app/support/apitokens"
 	"app/tests"
 )
 
@@ -31,12 +31,17 @@ func TestAPIClientsCanRegisterAndUseTheirToken(t *testing.T) {
 
 	client.PostJSON("/api/register", map[string]string{"name": "", "email": "nope", "password": "short"}).
 		AssertInvalid("name", "email", "password")
+	// @lgs-if terms
+	client.PostJSON("/api/register", map[string]string{"name": "Api Member", "email": "api@example.com", "password": "secret123"}).
+		AssertInvalid("terms")
+	// @lgs-end
 
 	res := client.PostJSON("/api/register", map[string]string{
 		"name":        "Api Member",
 		"email":       "Api@Example.com",
 		"password":    "secret123",
 		"device_name": "cli",
+		"terms":       "1", // @lgs terms
 	}).AssertCreated().AssertJSONPath("user.email", "api@example.com")
 
 	token := tokenFrom(t, res.Body)

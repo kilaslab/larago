@@ -39,7 +39,9 @@ test('sign in and verify follow the template', () => {
     const api = normalize({ template: 'api', databases: ['sqlite'] });
     assert.match(signIn(ui), /localhost:8000 .*test@example\.com \/ password/);
     assert.match(signIn(api), /\/api\/login/);
-    assert.deepEqual(verifyCommands(ui), ['go vet ./...', 'go test ./...', 'bun run check', 'bun run build']);
+    assert.deepEqual(verifyCommands(ui), ['go vet ./...', 'go test ./...', 'bun run check', 'bun run build', 'bun run test']);
+    const noTests = normalize({ template: 'dashboard', databases: ['sqlite'], testing: ['playwright'] });
+    assert.deepEqual(verifyCommands(noTests), ['go vet ./...', 'go test ./...', 'npm run check', 'npm run build']);
     assert.deepEqual(verifyCommands(api), ['go vet ./...', 'go test ./...']);
 });
 

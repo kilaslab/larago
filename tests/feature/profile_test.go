@@ -12,6 +12,7 @@ import (
 	"path/filepath"
 	"regexp"
 	"testing"
+	"time"
 
 	"go.laravel.com/auth" // @lgs verification
 	"go.laravel.com/config"
@@ -24,8 +25,8 @@ import (
 	"go.laravel.com/webtest"
 
 	"app/database/factories"
-	"app/handlers/apitokens"
 	"app/models"
+	"app/support/apitokens"
 	"app/tests"
 )
 
@@ -59,7 +60,7 @@ func TestTheProfilePageNeedsALogin(t *testing.T) {
 	signIn(t, client, &user, false)
 	client.Get("/user/profile").
 		AssertOK().
-		AssertInertia("Profile/Show").
+		AssertInertia("profile/show").
 		AssertProp("auth.user.email", user.Email).
 		AssertProp("sessions", nil).
 		AssertPropMissing("auth.user.password")
@@ -228,6 +229,9 @@ func TestUsersCanUpdateTheirPassword(t *testing.T) {
 	phone := client.NewBrowser()
 	signIn(t, phone, &user, true)
 	before := reload(t, client, user).AuthRememberToken()
+	if _, err := apitokens.Issue(client.Context(), &user, "cli"); err != nil {
+		t.Fatal(err)
+	}
 
 	client.From("/user/profile").Put("/user/password", url.Values{
 		"current_password":      {"wrong-password"},
@@ -256,6 +260,8 @@ func TestUsersCanUpdateTheirPassword(t *testing.T) {
 	// The phone's session and its "remember me" cookie both stop working.
 	phone.Get("/dashboard").AssertRedirect("/login")
 	phone.Get("/dashboard").AssertRedirect("/login")
+	// API tokens are sign-ins too.
+	client.AssertDatabaseMissing("personal_access_tokens", db.Values{"user_id": user.ID})
 }
 
 func TestUsersCanLogOutTheirOtherBrowserSessions(t *testing.T) {
@@ -343,6 +349,7 @@ func TestAccountRoutesNeedACSRFToken(t *testing.T) {
 	forged.Post("/user", url.Values{"_method": {"DELETE"}, "password": {"password"}}).AssertForbidden()
 	forged.Delete("/user/profile-photo").AssertForbidden()
 	forged.DeleteJSON("/user", map[string]string{"password": "password"}).AssertForbidden()
+	forged.PostJSON("/user/confirm-password", map[string]string{"password": "password"}).AssertForbidden()
 
 	client.AssertModelExists(&user)
 	if reload(t, client, user).Name == "Mallory" {
@@ -355,13 +362,41 @@ func TestPasswordConfirmedActionsAreRateLimited(t *testing.T) {
 	user := client.Create(factories.User)
 	signIn(t, client, &user, false)
 
-	for range 6 {
+	for range 3 {
 		client.From("/user/profile").
 			Post("/user", url.Values{"_method": {"DELETE"}, "password": {"wrong-password"}}).
+			AssertInvalid("password")
+		client.PostJSON("/user/confirm-password", map[string]string{"password": "wrong-password"}).
 			AssertInvalid("password")
 	}
 	client.From("/user/profile").
 		Post("/user", url.Values{"_method": {"DELETE"}, "password": {"password"}}).
 		AssertTooManyRequests()
 	client.AssertModelExists(&user)
+}
+
+// A new test: TestPasswordConfirmedActionsAreRateLimited checks only the
+// shared bucket, not how long a confirmation lasts.
+func TestAPasswordConfirmationLastsThreeHours(t *testing.T) {
+	client := tests.New(t)
+	user := client.Create(factories.User)
+	signIn(t, client, &user, false)
+	confirmed := func(want bool) {
+		t.Helper()
+		client.GetJSON("/user/confirmed-password-status").AssertOK().AssertJSONPath("confirmed", want)
+	}
+
+	confirmed(false)
+	client.PostJSON("/user/confirm-password", map[string]string{"password": "wrong-password"}).AssertInvalid("password")
+	confirmed(false)
+	client.PostJSON("/user/confirm-password", map[string]string{"password": "password"}).AssertNoContent()
+	confirmed(true)
+
+	// Steps shorter than the session lifetime keep the user signed in.
+	client.Travel(100 * time.Minute)
+	confirmed(true)
+	client.Travel(78 * time.Minute)
+	confirmed(true)
+	client.Travel(3 * time.Minute)
+	confirmed(false)
 }

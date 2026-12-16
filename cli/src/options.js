@@ -38,9 +38,18 @@ export const FEATURES = {
     verification: 'Email verification: new and changed email addresses must be confirmed',
     'two-factor': 'Two-factor authentication: sign-ins also ask for a code from an authenticator app',
     'api-tokens': 'API tokens page: users make tokens with permissions for your API',
+    terms: 'Terms and privacy: sign-up asks users to accept your Terms of Service and Privacy Policy',
 };
 
-export const DEFAULTS = { template: 'dashboard', frontend: 'svelte', databases: ['sqlite'], theme: 'loopo', packageManager: 'npm', features: [] };
+// Test tools for the dashboard and barebone templates. Each key is also a
+// template marker flag (// @lgs vitest). A tool left out drops its config,
+// example tests, npm scripts, packages and CI steps.
+export const TESTING = {
+    vitest: 'Vitest: unit and component tests with Testing Library in jsdom',
+    playwright: 'Playwright: end-to-end tests in Chromium against the Go app',
+};
+
+export const DEFAULTS = { template: 'dashboard', frontend: 'svelte', databases: ['sqlite'], theme: 'loopo', packageManager: 'npm', features: [], testing: ['vitest', 'playwright'] };
 
 // normalize checks choices and fills in what the rest of the installer needs.
 export function normalize(choices) {
@@ -69,6 +78,13 @@ export function normalize(choices) {
             throw new Error(`Unknown feature "${feature}". Pick from ${Object.keys(FEATURES).join(', ')}, or none.`);
         }
     }
+    const tools = [...new Set(choices.testing ?? DEFAULTS.testing)];
+    if (tools.includes('none') && tools.length > 1) throw new Error('Pick testing tools or none, not both.');
+    for (const tool of tools) {
+        if (tool !== 'none' && !(tool in TESTING)) {
+            throw new Error(`Unknown testing tool "${tool}". Pick from ${Object.keys(TESTING).join(', ')}, or none.`);
+        }
+    }
 
     const notes = [];
     if (template === 'api' && choices.frontend && choices.frontend !== DEFAULTS.frontend) {
@@ -79,6 +95,11 @@ export function normalize(choices) {
         notes.push(`Ignored --features ${features.join(',')}: the api template has no account pages.`);
         features = [];
     }
+    let testing = Object.keys(TESTING).filter((tool) => tools.includes(tool));
+    if (template === 'api') {
+        if (choices.testing && testing.length) notes.push(`Ignored --testing ${testing.join(',')}: the api template has no frontend.`);
+        testing = [];
+    }
     // Users, sessions, cache and queues live in SQL, so one SQL database is required.
     if (!picked.some((db) => SQL_DATABASES.includes(db))) {
         picked.unshift('sqlite');
@@ -86,10 +107,10 @@ export function normalize(choices) {
     }
     const databases = Object.keys(DATABASES).filter((db) => picked.includes(db));
 
-    return { template, frontend: template === 'api' ? null : frontend, theme, packageManager, databases, features, primary: databases.find((db) => SQL_DATABASES.includes(db)), notes };
+    return { template, frontend: template === 'api' ? null : frontend, theme, packageManager, databases, features, testing, primary: databases.find((db) => SQL_DATABASES.includes(db)), notes };
 }
 
-export function flagsFor({ template, frontend, databases, features = [] }) {
+export function flagsFor({ template, frontend, databases, features = [], testing = [] }) {
     const ui = template !== 'api';
     const flags = {
         dashboard: template === 'dashboard',
@@ -101,5 +122,6 @@ export function flagsFor({ template, frontend, databases, features = [] }) {
     };
     for (const db of Object.keys(DATABASES)) flags[db] = databases.includes(db);
     for (const feature of Object.keys(FEATURES)) flags[feature] = ui && features.includes(feature);
+    for (const tool of Object.keys(TESTING)) flags[tool] = ui && testing.includes(tool);
     return flags;
 }

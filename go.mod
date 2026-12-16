@@ -5,6 +5,7 @@ go 1.27
 ignore ./node_modules
 
 require (
+	github.com/yuin/goldmark v1.8.8
 	go.laravel.com v0.3.0
 	go.mongodb.org/mongo-driver/v2 v2.11.0
 	rsc.io/qr v0.2.0

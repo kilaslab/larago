@@ -16,6 +16,7 @@ Inertia, React 19 and Tailwind v4 on the frontend, with the [Loopo](https://gith
 | Frontend | {{frontend}} |
 | Colour preset | {{theme}} |
 | Account features | {{features}} |
+| Testing | {{testing}} |
 <!-- @lgs-end -->
 
 ## Requirements
@@ -67,6 +68,12 @@ curl localhost:8000/api/user -H 'Authorization: Bearer <token>'
 | Vet and format Go | `go vet ./... && gofmt -w .` |
 <!-- @lgs-if ui -->
 | Typecheck, lint and format-check the frontend | `npm run check` (fix with `npm run check:fix`) |
+<!-- @lgs-if vitest -->
+| Run the frontend unit and component tests (Vitest) | `npm test` |
+<!-- @lgs-end -->
+<!-- @lgs-if playwright -->
+| Run the end-to-end tests (Playwright) | `npx playwright install chromium` once, then `npm run test:e2e` |
+<!-- @lgs-end -->
 | Build for production | `npm run build && CGO_ENABLED=0 go build -o app .` |
 <!-- @lgs-end -->
 <!-- @lgs-if api -->
@@ -100,6 +107,9 @@ API tokens are on: users make tokens with chosen permissions at `/user/api-token
 <!-- @lgs-end -->
 <!-- @lgs-if verification -->
 Email verification is on: new users, and users who change their email address, get a signed link by mail and are sent to `/email/verify` until they open it. With `MAIL_MAILER=log` (the default in `.env.example`) the link is written to the log.
+<!-- @lgs-end -->
+<!-- @lgs-if terms -->
+Terms and privacy are on: sign-up asks users to accept the Terms of Service (`/terms-of-service`) and the Privacy Policy (`/privacy-policy`). Write your own text in `resources/markdown/terms.md` and `resources/markdown/policy.md` before you launch.
 <!-- @lgs-end -->
 
 <!-- @lgs-end -->

@@ -44,28 +44,28 @@ status="$(curl -sS -o /dev/null -w '%{http_code}' -b "$jar" -c "$jar" -X POST "$
 
 check /dashboard 'Analytics'
 check /user/profile 'Browser sessions'
-check /users 'User Management'
-check /users/create 'New User Account'
+check /users 'User management'
+check /users/create 'New user account'
 check /users/1 'Test User'
-check /users/1/edit 'Edit User'
-check /user-access-levels 'User Access Levels'
-check /user-access-levels/create 'New Access Level'
-check /user-access-levels/1/edit 'Edit Access Level'
-check /sidebar-menus 'Sidebar Menus'
-check /sidebar-menus/create 'New Sidebar Menu'
-check /sidebar-menus/1/edit 'Edit Sidebar Menu'
-if [ -f handlers/api_tokens_handler.go ]; then
+check /users/1/edit 'Edit user'
+check /user-access-levels 'User access levels'
+check /user-access-levels/create 'New access level'
+check /user-access-levels/1/edit 'Edit access level'
+check /sidebar-menus 'Sidebar menus'
+check /sidebar-menus/create 'New sidebar menu'
+check /sidebar-menus/1/edit 'Edit sidebar menu'
+if [ -d handlers/apitokens ]; then
     check /user/api-tokens 'Create API token'
 fi
 
 # A new account starts unverified, so it lands on the notice page.
-if [ -f handlers/email_verification_handler.go ]; then
+if [ -d handlers/emailverification ]; then
     : >"$jar"
     check /register 'Create an account'
     token="$(awk '$6 == "XSRF-TOKEN" { print $7 }' "$jar" | python3 -c 'import sys, urllib.parse; print(urllib.parse.unquote(sys.stdin.read().strip()))')"
     status="$(curl -sS -o /dev/null -w '%{http_code}' -b "$jar" -c "$jar" -X POST "$base/register" \
         -H 'Content-Type: application/json' -H 'X-Inertia: true' -H "X-XSRF-TOKEN: $token" \
-        -d '{"name":"New User","email":"new@example.com","password":"password123","password_confirmation":"password123"}')"
+        -d '{"name":"New User","email":"new@example.com","password":"password123","password_confirmation":"password123","terms":true}')"
     [ "$status" = 302 ] || { echo "FAIL register: HTTP $status"; exit 1; }
     location="$(curl -sS -o /dev/null -w '%{redirect_url}' -b "$jar" -c "$jar" "$base/dashboard")"
     case "$location" in */email/verify) echo "ok   /dashboard redirects to /email/verify" ;; *) echo "FAIL /dashboard: redirected to \"$location\""; failed=1 ;; esac
@@ -73,7 +73,12 @@ if [ -f handlers/email_verification_handler.go ]; then
     check /user/profile 'Your email address is not verified'
 fi
 
-if [ -f handlers/two_factor_handler.go ]; then
+if [ -d handlers/terms ]; then
+    check /terms-of-service 'Terms of Service'
+    check /privacy-policy 'Privacy Policy'
+fi
+
+if [ -d handlers/twofactor ]; then
     check /user/profile 'Two-factor authentication'
 fi
 

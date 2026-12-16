@@ -10,18 +10,20 @@ Read `<docs>/inertia.md` and `<docs>/head.md` for the server side of Inertia: re
 ## Layout
 
 - `resources/js/app.ts` — Inertia client entry point. The `@inertiajs/vite` plugin finds the pages.
-- `resources/js/pages/` — one page per `inertia.Render("Posts/Index", ...)`, at `resources/js/pages/Posts/Index.svelte`.
-- `resources/js/pages/Error.svelte` — Inertia error page.
-- `resources/js/layouts/` — `AppLayout.svelte` (sidebar, user menu, dark mode) and `AuthLayout.svelte`.
+- `resources/js/pages/` — one thin page per `inertia.Render("posts/index", ...)`, at `resources/js/pages/posts/index.svelte`. A page takes the props, wraps the layout and renders a module component. Nothing else goes in a page.
+- `resources/js/modules/<feature>/` — the components and functions of one feature, such as `modules/auth/login-form.svelte` or `modules/users/user-list.svelte`. Zod schemas go in their own `<subject>.schema.ts` file in the module (`modules/auth/register.schema.ts` exports `registerSchema`), never inline in a component. A module never imports another module: the installer can remove a feature folder, so shared pieces go in `components/` (for example `profile-section` and `confirm-password-dialog`). Import files directly; modules have no `index.ts`. A feature that the installer can leave out (two-factor, api-tokens, email-verification) has its own folder.
+- `resources/js/pages/error.svelte` — Inertia error page.
+- `resources/js/layouts/` — `app-layout.svelte` (sidebar, user menu, dark mode) and `auth-layout.svelte`.
 - `resources/js/components/ui/` — shadcn-svelte components. Add more with `npx shadcn-svelte@latest add <name>`, then run `npm run check:fix`.
-- `resources/js/components/` — shared app components, such as `Pagination.svelte` and `ConfirmDeleteDialog.svelte`. `UserAvatar.svelte` shows a user's photo (`auth.user.profile_photo_url`) or their initials; `components/profile/` holds the cards of the profile page.
+- `resources/js/components/` — shared app components, such as `pagination.svelte` and `confirm-delete-dialog.svelte`. `user-avatar.svelte` shows a user's photo (`auth.user.profile_photo_url`) or their initials. `modules/profile/` holds the cards of the profile page.
+- File and folder names are kebab-case (`login-form.svelte`, `user-access-levels/`), like SvelteKit and shadcn. Component names in code stay PascalCase.
 - `resources/js/lib/form.svelte.ts` — `useZodForm(schema, data)` for forms (below). `resources/js/lib/utils.ts` — `cn()` (clsx + tailwind-merge). `resources/js/types/` — shared types.
 - `resources/views/app.html` — root HTML view. `resources/css/app.css` — Tailwind CSS v4 entry and theme tokens.
 - `bootstrap/app.go` — `inertia.Middleware`, shared props (`share`) and the error page.
 
 ## Backend-to-frontend rules
 
-- Render pages from `web` routes with `inertia.Render("Resource/Page", inertia.Props{...})`.
+- Render pages from `web` routes with `inertia.Render("resource/page", inertia.Props{...})`. Page names are kebab-case paths under `resources/js/pages/`.
 - Set the page title on the server with `head.Merge(r, head.Head{Title: "Users"})` before `inertia.Render`. The Svelte adapter has no `<Head>` component, and the Inertia head manager removes titles that `<svelte:head>` adds.
 - Send only the props that the page needs. Keep `json:"-"` on secret model fields.
 - Put shared props in the `share` function in `bootstrap/app.go`. The sidebar menus there are cached; call `ForgetActiveMenus` after any change to menus or access levels.
@@ -32,21 +34,26 @@ Read `<docs>/inertia.md` and `<docs>/head.md` for the server side of Inertia: re
 
 Every form uses a zod schema that mirrors the Go `validation.For` rules and their messages, so the browser catches mistakes first and the Go handler stays the source of truth.
 
-```svelte
-<script lang="ts">
-    import { z } from 'zod';
+```ts
+// resources/js/modules/posts/post.schema.ts
+import { z } from 'zod';
 
+export const postSchema = z.object({
+    title: z.string().trim().min(1, 'Enter a title.').max(255, 'Use 255 characters or fewer.'),
+    body: z.string().max(5000, 'Use 5000 characters or fewer.'),
+});
+```
+
+```svelte
+<!-- resources/js/modules/posts/edit-post-form.svelte -->
+<script lang="ts">
     import { useZodForm } from '@/lib/form.svelte';
+    import { postSchema } from '@/modules/posts/post.schema';
 
     let { post }: { post: Post } = $props();
 
-    const schema = z.object({
-        title: z.string().trim().min(1, 'The title field is required.').max(255),
-        body: z.string().max(5000),
-    });
-
     // A plain object for a new record; a function when the values come from props.
-    const form = useZodForm(schema, () => ({ title: post.title, body: post.body }));
+    const form = useZodForm(postSchema, () => ({ title: post.title, body: post.body }));
 </script>
 
 <form onsubmit={form.submitTo('put', `/posts/${post.id}`)} novalidate>
@@ -76,11 +83,28 @@ Every form uses a zod schema that mirrors the Go `validation.For` rules and thei
 - If SSR is on, keep the first server and client renders the same.
 - If a change does not show or you get a Vite manifest error, run `npm run build` or start `npm run dev`.
 
+<!-- @lgs-if vitest | playwright -->
+## Tests
+
+<!-- @lgs-if vitest -->
+- Vitest runs the unit and component tests in jsdom (`vitest.config.ts`). Put each test next to its code.
+- Name a component test `<name>.test.ts`, such as `modules/auth/login-form.test.ts`. Render the component with `render` from `@testing-library/svelte`, act with `fireEvent`, then find text with `screen`.
+- Name a test of code that uses runes `<name>.svelte.test.ts`, such as `lib/form.svelte.test.ts`. Run code with `$effect` inside `$effect.root`, and call `flushSync()` before you check the result.
+- Test the module components, not the thin pages in `pages/`.
+<!-- @lgs-end -->
+<!-- @lgs-if playwright -->
+- Playwright runs the end-to-end tests in `tests/e2e/*.spec.ts` against the real Go app. `playwright.config.ts` builds the frontend and starts the app on a fresh SQLite database.
+- Find elements by role and label (`getByRole`, `getByLabel`), as a user sees them.
+<!-- @lgs-end -->
+
+<!-- @lgs-end -->
 ## Verification commands
 
 ```sh
 npm run types:check   # svelte-check, fails on warnings
 npm run check         # svelte-check, ESLint and Prettier check
 npm run check:fix     # ESLint fix and Prettier write
+npm test              # Vitest unit and component tests # @lgs vitest
+npm run test:e2e      # Playwright end-to-end tests # @lgs playwright
 npm run build         # production build into public/build
 ```

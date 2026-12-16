@@ -1,4 +1,5 @@
 // Package managers the starter supports, and the commands each one uses.
+// exec runs a package from the registry; local runs one the project installed.
 // No Node imports here: the website's configurator runs this file in the browser.
 
 export const PACKAGE_MANAGERS = {
@@ -13,6 +14,7 @@ const COMMANDS = {
         ci: 'npm ci',
         run: 'npm run',
         exec: 'npx',
+        local: 'npx',
         create: 'npm create larago@latest',
         lockfile: 'package-lock.json',
     },
@@ -21,6 +23,7 @@ const COMMANDS = {
         ci: 'pnpm install --frozen-lockfile',
         run: 'pnpm run',
         exec: 'pnpm dlx',
+        local: 'pnpm exec',
         create: 'pnpm create larago',
         lockfile: 'pnpm-lock.yaml',
     },
@@ -29,6 +32,7 @@ const COMMANDS = {
         ci: 'bun install --frozen-lockfile',
         run: 'bun run',
         exec: 'bunx',
+        local: 'bunx',
         create: 'bun create larago',
         lockfile: 'bun.lock',
     },
@@ -56,7 +60,9 @@ export function rewriteCommands(text, pm) {
     return text
         .replace(/\bnpm create larago@latest\b/g, c.create)
         .replace(/\bnpm run\b/g, c.run)
+        .replace(/\bnpm test\b/g, `${c.run} test`)
         .replace(/\bnpm ci\b/g, c.ci)
         .replace(/\bnpm install\b/g, c.install)
+        .replace(/\bnpx playwright\b/g, `${c.local} playwright`)
         .replace(/\bnpx\b/g, c.exec);
 }

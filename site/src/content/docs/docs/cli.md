@@ -18,7 +18,7 @@ Run it with no options and it asks, one question at a time, with the defaults se
 2. Template: dashboard, barebone or API only
 3. Frontend: Svelte or React (not asked for API only)
 4. Databases: tick any mix
-5. Colour preset, account features and package manager (not asked for API only)
+5. Colour preset, account features, testing and package manager (not asked for API only)
 6. Install dependencies and set up the database now?
 7. Make a git repository with a first commit?
 
@@ -34,7 +34,8 @@ Any option you pass is not asked again. `--yes` takes the defaults for everythin
 | `-f`, `--frontend` | `svelte`, `react` | `svelte` |
 | `-d`, `--db` | comma list of `sqlite`, `postgres`, `mysql`, `mongo`, `redis` | `sqlite` |
 | `--theme` | `loopo`, `ocean`, `forest`, `grape`, `mono` | `loopo` |
-| `--features` | comma list of account features: `verification`, `two-factor`, `api-tokens`, or `none` | `none` |
+| `--features` | comma list of account features: `verification`, `two-factor`, `api-tokens`, `terms`, or `none` | `none` |
+| `--testing` | comma list of test tools: `vitest`, `playwright`, or `none` | `vitest,playwright` |
 | `--pm` | `npm`, `pnpm`, `bun` | the one that ran the installer |
 | `-y`, `--yes` | accept defaults for anything not given | off |
 | `--no-install` | skip `go mod tidy`, the package install, `key:generate` and `migrate` | off |
@@ -50,7 +51,16 @@ Any option you pass is not asked again. `--yes` takes the defaults for everythin
 - One SQL database is required, because users, sessions, cache tables and migrations live in SQL. If you pick only `mongo` or `redis`, the installer adds SQLite and tells you.
 - With several SQL databases, the first one in the order SQLite, PostgreSQL, MySQL becomes `DATABASE_URL`. The others are in `.env.example` as comments, and their drivers are compiled in, so a switch is a change in `.env` only.
 - `--frontend`, `--theme`, `--features` and `--pm` do nothing for `api`, which has no frontend. Go code is checked by `go vet` and `gofmt` in every template.
+- Every UI project gets the [profile page](../account/). `--features verification` adds email verification `--features two-factor` adds two-factor authentication `--features api-tokens` adds an API tokens page and `--features terms` adds Terms of Service and Privacy Policy pages; a feature left out generates none of its code.
 - Every UI project gets the [profile page](../account/). `--features verification` adds email verification `--features two-factor` adds two-factor authentication and `--features api-tokens` adds an API tokens page; a feature left out generates none of its code.
+
+## Tests
+
+UI projects get two test tools by default. `--testing` picks them. A tool left out generates none of its config, test files, npm scripts, packages or CI steps.
+
+- `vitest`: unit and component tests with Testing Library in jsdom. The tests sit next to the code: the login form test and the `useZodForm` test are examples. Run them with `npm test`. CI runs them too.
+- `playwright`: end-to-end tests in Chromium, in `tests/e2e/`. The example test registers a user, opens the dashboard and signs out. `npm run test:e2e` builds the frontend, migrates a fresh SQLite database (`storage/e2e.sqlite`) and starts the Go app for the tests. Install the browser once with `npx playwright install chromium`. CI runs the tests in a separate job.
+- The end-to-end tests always use SQLite. If you pick only PostgreSQL or MySQL, the SQLite driver is still compiled in for them.
 
 ## Package managers
 

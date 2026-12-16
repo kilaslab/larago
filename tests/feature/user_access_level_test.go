@@ -76,7 +76,7 @@ func TestUserAccessLevelsCRUDAndSuperAdminDeleteProtection(t *testing.T) {
 
 	client.ActingAs(&actor).Get("/user-access-levels/create").
 		AssertOK().
-		AssertInertia("UserAccessLevels/Create")
+		AssertInertia("user-access-levels/create")
 
 	client.ActingAs(&actor).Post("/user-access-levels", url.Values{
 		"name":  {""},
@@ -110,7 +110,7 @@ func TestUserAccessLevelsCRUDAndSuperAdminDeleteProtection(t *testing.T) {
 
 	client.ActingAs(&actor).Get(fmt.Sprintf("/user-access-levels/%d/edit", moderator.ID)).
 		AssertOK().
-		AssertInertia("UserAccessLevels/Edit").
+		AssertInertia("user-access-levels/edit").
 		AssertProp("accessLevel.id", moderator.ID)
 
 	client.ActingAs(&actor).Put(fmt.Sprintf("/user-access-levels/%d", moderator.ID), url.Values{

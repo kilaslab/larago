@@ -96,7 +96,13 @@ main {
 }
 .hero {
     text-align: center;
-    padding: 72px 0 40px;
+    padding: 56px 0 40px;
+}
+.mascot {
+    display: block;
+    width: 176px;
+    height: auto;
+    margin: 0 auto 8px;
 }
 .eyebrow {
     display: inline-block;

@@ -18,7 +18,7 @@ func TestEmbeddedPublicFilesServeTheBuild(t *testing.T) {
 		"build/manifest.json": {Data: []byte(`{
 			"resources/js/app.ts": {"file": "assets/app-1.js", "imports": ["_shared-2.js"], "css": ["assets/app-3.css"], "isEntry": true},
 			"_shared-2.js": {"file": "assets/shared-2.js"},
-			"resources/js/pages/Auth/Login.svelte": {"file": "assets/Login-4.js", "imports": ["_shared-2.js"], "isDynamicEntry": true}
+			"resources/js/pages/auth/login.svelte": {"file": "assets/Login-4.js", "imports": ["_shared-2.js"], "isDynamicEntry": true}
 		}`)},
 		"build/assets/app-1.js": {Data: []byte("console.log('app')")},
 		"favicon.ico":           {Data: []byte("icon")},

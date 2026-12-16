@@ -1,120 +1,143 @@
-// Package apitokens issues bearer tokens and authenticates API requests that
-// carry one in the Authorization header.
+// Package apitokens lets users make, change and revoke their own API tokens.
+// Every query is scoped to the signed-in user, so a token ID from someone
+// else's account is a 404.
 package apitokens
 
 import (
-	"context"
-	"crypto/sha256"
-	"encoding/hex"
 	"net/http"
-	"strconv"
+	"slices"
 	"strings"
-	"time"
 
-	"go.laravel.com/auth"
-	"go.laravel.com/date"
 	"go.laravel.com/db"
+	"go.laravel.com/inertia"
 	"go.laravel.com/model"
-	"go.laravel.com/str"
+	"go.laravel.com/validation"
+	"go.laravel.com/validation/rule"
 	"go.laravel.com/web"
 
 	"app/models"
+	"app/support/apitokens"
 )
 
-// Abilities are the permissions a user can give a token they make on the API
-// tokens page. Add your own, such as "invoices:read", and guard routes with
-// Require.
-var Abilities = []string{"create", "read", "update", "delete"}
-
-// DefaultAbilities are ticked when the page opens.
-var DefaultAbilities = []string{"read"}
-
-// lastUsedEvery limits how often a token's last_used_at is written, so a busy
-// client doesn't cost a write per request.
-const lastUsedEvery = time.Minute
-
-// Issue creates a token named name for user with the given abilities and
-// returns the plain-text token in the form "<id>|<secret>". Only its hash is
-// stored. A token issued without abilities can't use routes that ask for one;
-// pass models.AllAbilities for a token that can do everything the user can.
-func Issue(ctx context.Context, user *models.User, name string, abilities ...string) (string, error) {
-	if abilities == nil {
-		abilities = []string{}
-	}
-	secret := str.Random(40)
-	list := db.NewJSON(abilities)
-	token := models.PersonalAccessToken{UserID: user.ID, Name: name, Token: hashOf(secret), Abilities: &list}
-	if err := model.Create(ctx, &token); err != nil {
-		return "", err
-	}
-
-	return strconv.FormatInt(token.ID, 10) + "|" + secret, nil
+type APITokenForm struct {
+	Name      string   `json:"name"`
+	Abilities []string `json:"abilities"`
 }
 
-// User is the request guard for API routes: route.Middleware(auth.Via(apitokens.User)).
-// It also records when the token was last used.
-func User(r *web.Request) (*models.User, error) {
-	token, err := Current(r)
-	if token == nil || err != nil {
-		return nil, err
-	}
-
-	user, err := model.Query[models.User]().WhereEq("id", token.UserID).First(r)
-	found, err := auth.Found(&user, err)
-	if found == nil || err != nil {
-		return found, err
-	}
-
-	if now := date.Now(r); token.LastUsedAt == nil || now.Sub(*token.LastUsedAt) >= lastUsedEvery {
-		if _, err := db.Table("personal_access_tokens").WhereEq("id", token.ID).Update(r, db.Values{"last_used_at": now}); err != nil {
-			return nil, err
-		}
-	}
-
-	return found, nil
+func (f *APITokenForm) Rules() validation.Rules {
+	return validation.For(f,
+		rule.Field(&f.Name, rule.Required, rule.Max(255)),
+		rule.Field(&f.Abilities, rule.Required.Message("Pick at least one permission."), rule.Each(rule.In(apitokens.Abilities...))),
+	)
 }
 
-// Current returns the token the request was sent with, or nil.
-func Current(r *web.Request) (*models.PersonalAccessToken, error) {
-	plain := r.BearerToken()
-	if plain == "" {
-		return nil, nil
-	}
-	_, secret, ok := strings.Cut(plain, "|")
-	if !ok {
-		secret = plain
-	}
-
-	token, err := model.Query[models.PersonalAccessToken]().WhereEq("token", hashOf(secret)).First(r)
-
-	return auth.Found(&token, err)
+type APITokenAbilitiesForm struct {
+	Abilities []string `json:"abilities"`
 }
 
-// Require lets a request through only when its token has every one of the
-// abilities, and answers 403 otherwise. Use it after the apitokens.User guard:
-//
-//	route.Post("/invoices", h.Store).Middleware(apitokens.Require("create"))
-func Require(abilities ...string) web.Middleware {
-	return web.MiddlewareFunc(func(r *web.Request, next web.Next) *web.Response {
-		token, err := Current(r)
-		if err != nil {
-			return web.Fail(err)
-		}
-		if token == nil {
-			return web.Abort(http.StatusUnauthorized)
-		}
-		for _, ability := range abilities {
-			if !token.Can(ability) {
-				return web.Abort(http.StatusForbidden)
-			}
-		}
+func (f *APITokenAbilitiesForm) Rules() validation.Rules {
+	return validation.For(f,
+		rule.Field(&f.Abilities, rule.Required.Message("Pick at least one permission."), rule.Each(rule.In(apitokens.Abilities...))),
+	)
+}
 
-		return next(r)
+// Index lists the user's tokens, newest first. Tokens never leave the server;
+// the plain text of a new one comes once, as the "token" flash.
+func Index(r *web.Request) *web.Response {
+	tokens, err := model.Query[models.PersonalAccessToken]().
+		WhereEq("user_id", models.CurrentUser(r).ID).
+		OrderByDesc("id").
+		Get(r)
+	if err != nil {
+		return web.Fail(err)
+	}
+
+	return inertia.Render("api-tokens/index", inertia.Props{
+		"tokens":           tokens,
+		"abilities":        apitokens.Abilities,
+		"defaultAbilities": apitokens.DefaultAbilities,
 	})
 }
 
-func hashOf(secret string) string {
-	sum := sha256.Sum256([]byte(secret))
+// Store makes a token and flashes its plain text, which is shown once.
+func Store(r *web.Request) *web.Response {
+	form, err := r.Validate[APITokenForm]()
+	if err != nil {
+		return web.Fail(err)
+	}
 
-	return hex.EncodeToString(sum[:])
+	plain, err := apitokens.Issue(r, models.CurrentUser(r), strings.TrimSpace(form.Name), knownAbilities(form.Abilities)...)
+	if err != nil {
+		return web.Fail(err)
+	}
+
+	inertia.Flash(r, "token", plain)
+
+	return web.Back()
+}
+
+// Update replaces a token's abilities.
+func Update(r *web.Request) *web.Response {
+	token, failed := ownToken(r)
+	if failed != nil {
+		return failed
+	}
+	form, err := r.Validate[APITokenAbilitiesForm]()
+	if err != nil {
+		return web.Fail(err)
+	}
+
+	if err := model.Update(r, token, db.Values{"abilities": db.NewJSON(knownAbilities(form.Abilities))}); err != nil {
+		return web.Fail(err)
+	}
+	inertia.Flash(r, "toast", "Token permissions saved.")
+
+	return web.Back()
+}
+
+// Destroy revokes a token. Clients using it get 401 from then on.
+func Destroy(r *web.Request) *web.Response {
+	token, failed := ownToken(r)
+	if failed != nil {
+		return failed
+	}
+	if err := model.Delete(r, token); err != nil {
+		return web.Fail(err)
+	}
+	inertia.Flash(r, "toast", "Token deleted.")
+
+	return web.Back()
+}
+
+// ownToken loads the {token} route parameter, only from the user's own tokens.
+func ownToken(r *web.Request) (*models.PersonalAccessToken, *web.Response) {
+	id, err := r.PathInt("token")
+	if err != nil {
+		return nil, web.Abort(http.StatusNotFound)
+	}
+	token, err := model.Query[models.PersonalAccessToken]().
+		WhereEq("id", id).
+		WhereEq("user_id", models.CurrentUser(r).ID).
+		First(r)
+	if err != nil {
+		if db.IsNotFound(err) {
+			return nil, web.Abort(http.StatusNotFound)
+		}
+
+		return nil, web.Fail(err)
+	}
+
+	return &token, nil
+}
+
+// knownAbilities keeps each ability once, in the order of apitokens.Abilities.
+func knownAbilities(asked []string) []string {
+	kept := []string{}
+	for _, ability := range apitokens.Abilities {
+		if slices.Contains(asked, ability) {
+			kept = append(kept, ability)
+		}
+	}
+
+	return kept
 }

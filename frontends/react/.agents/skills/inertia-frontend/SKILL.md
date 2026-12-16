@@ -10,12 +10,14 @@ Read `<docs>/inertia.md` and `<docs>/head.md` for the server side of Inertia: re
 ## Layout
 
 - `resources/js/app.tsx` — Inertia client entry point. The `@inertiajs/vite` plugin finds the pages.
-- `resources/js/pages/` — one page per `inertia.Render("Posts/Index", ...)`, at `resources/js/pages/Posts/Index.tsx`, default export.
-- `resources/js/pages/Error.tsx` — Inertia error page.
-- `resources/js/layouts/` — `AppLayout.tsx` (sidebar, user menu, dark mode) and `AuthLayout.tsx`. Pages wrap their content in one of them.
+- `resources/js/pages/` — one thin page per `inertia.Render("posts/index", ...)`, at `resources/js/pages/posts/index.tsx`, default export. A page takes the props, wraps the layout and renders a module component. Nothing else goes in a page.
+- `resources/js/modules/<feature>/` — the components and functions of one feature, such as `modules/auth/login-form.tsx` or `modules/users/user-list.tsx`. Zod schemas go in their own `<subject>.schema.ts` file in the module (`modules/auth/register.schema.ts` exports `registerSchema`), never inline in a component. A module never imports another module: the installer can remove a feature folder, so shared pieces go in `components/` (for example `profile-section` and `confirm-password-dialog`). Import files directly; modules have no `index.ts`. A feature that the installer can leave out (two-factor, api-tokens, email-verification) has its own folder.
+- `resources/js/pages/error.tsx` — Inertia error page.
+- `resources/js/layouts/` — `app-layout.tsx` (sidebar, user menu, dark mode) and `auth-layout.tsx`. Pages wrap their content in one of them.
 - `resources/js/components/ui/` — shadcn/ui components restyled to the Loopo tokens. See the `shadcn` skill.
 - `resources/js/components/loopo/` — Loopo dashboard components (KPI cards, charts, badges). Import from `@/components/loopo`.
-- `resources/js/components/` — shared app components, such as `Pagination.tsx` and `ConfirmDeleteDialog.tsx`. `UserAvatar.tsx` shows a user's photo (`auth.user.profile_photo_url`) or their initials; `components/profile/` holds the cards of the profile page.
+- `resources/js/components/` — shared app components, such as `pagination.tsx` and `confirm-delete-dialog.tsx`. `user-avatar.tsx` shows a user's photo (`auth.user.profile_photo_url`) or their initials. `modules/profile/` holds the cards of the profile page.
+- File and folder names are kebab-case (`login-form.tsx`, `user-access-levels/`), like SvelteKit and shadcn. Component names in code stay PascalCase.
 - `resources/js/lib/form.ts` — `useZodForm` and `submitTo` for forms (below). `resources/js/lib/utils.ts` — `cn()`.
 - `resources/js/hooks/` — `useAppearance` (light/dark), `useFlashToast`. `resources/js/types/` — shared types.
 - `resources/views/app.html` — root HTML view (`{{viteReactRefresh}}` and `{{vite ...}}`). `resources/css/app.css` — Tailwind CSS v4 entry and theme tokens.
@@ -23,7 +25,7 @@ Read `<docs>/inertia.md` and `<docs>/head.md` for the server side of Inertia: re
 
 ## Backend-to-frontend rules
 
-- Render pages from `web` routes with `inertia.Render("Resource/Page", inertia.Props{...})`.
+- Render pages from `web` routes with `inertia.Render("resource/page", inertia.Props{...})`. Page names are kebab-case paths under `resources/js/pages/`.
 - Set the page title on the server with `head.Merge(r, head.Head{Title: "Users"})` before `inertia.Render`.
 - Send only the props that the page needs. Keep `json:"-"` on secret model fields.
 - Put shared props in the `share` function in `bootstrap/app.go`. The sidebar menus there are cached; call `ForgetActiveMenus` after any change to menus or access levels.
@@ -34,18 +36,23 @@ Read `<docs>/inertia.md` and `<docs>/head.md` for the server side of Inertia: re
 
 Every form uses a zod schema that mirrors the Go `validation.For` rules, so the browser catches mistakes first and the Go handler stays the source of truth.
 
-```tsx
+```ts
+// resources/js/modules/posts/post.schema.ts
 import { z } from 'zod';
 
-import { submitTo, useZodForm } from '@/lib/form';
-
-const schema = z.object({
-    title: z.string().trim().min(1, 'The title field is required.').max(255),
-    body: z.string().max(5000),
+export const postSchema = z.object({
+    title: z.string().trim().min(1, 'Enter a title.').max(255, 'Use 255 characters or fewer.'),
+    body: z.string().max(5000, 'Use 5000 characters or fewer.'),
 });
+```
 
-export default function Create() {
-    const form = useZodForm(schema, { defaultValues: { title: '', body: '' } });
+```tsx
+// resources/js/modules/posts/create-post-form.tsx
+import { submitTo, useZodForm } from '@/lib/form';
+import { postSchema } from '@/modules/posts/post.schema';
+
+export function CreatePostForm() {
+    const form = useZodForm(postSchema, { defaultValues: { title: '', body: '' } });
     const { errors, isSubmitting } = form.formState;
 
     return (
@@ -74,11 +81,29 @@ export default function Create() {
 - Dark mode uses `useAppearance` / `setAppearance` from `@/hooks/use-appearance`. The script in `app.html` sets the `dark` class before the first paint.
 - If a change does not show or you get a Vite manifest error, run `npm run build` or start `npm run dev`.
 
+<!-- @lgs-if vitest | playwright -->
+## Tests
+
+<!-- @lgs-if vitest -->
+- Vitest runs the unit and component tests in jsdom (`vitest.config.ts`). Put each test next to its code.
+- Name a component test `<name>.test.tsx`, such as `modules/auth/login-form.test.tsx`. Render the component with `render` from `@testing-library/react`, act with `fireEvent`, then find text with `screen`.
+- Name a test of a hook or function `<name>.test.ts`, such as `lib/form.test.ts`. Run a hook with `renderHook`, and wrap updates in `act`.
+- Call `afterEach(cleanup)` in each test file: the tests import from `vitest` and do not use globals, so Testing Library does not clean up by itself.
+- Do not put a test in `pages/`: the Vite plugin loads every `.tsx` file there as a page. Test the module components instead.
+<!-- @lgs-end -->
+<!-- @lgs-if playwright -->
+- Playwright runs the end-to-end tests in `tests/e2e/*.spec.ts` against the real Go app. `playwright.config.ts` builds the frontend and starts the app on a fresh SQLite database.
+- Find elements by role and label (`getByRole`, `getByLabel`), as a user sees them.
+<!-- @lgs-end -->
+
+<!-- @lgs-end -->
 ## Verification commands
 
 ```sh
 npm run types:check   # tsc --noEmit
 npm run check         # tsc, ESLint and Prettier check
 npm run check:fix     # ESLint fix and Prettier write
+npm test              # Vitest unit and component tests # @lgs vitest
+npm run test:e2e      # Playwright end-to-end tests # @lgs playwright
 npm run build         # production build into public/build
 ```

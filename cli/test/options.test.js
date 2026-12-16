@@ -21,6 +21,7 @@ test('fills defaults', () => {
         packageManager: 'npm',
         databases: ['sqlite'],
         features: [],
+        testing: ['vitest', 'playwright'],
         primary: 'sqlite',
         notes: [],
     });
@@ -43,6 +44,8 @@ test('reads and checks account features', () => {
     assert.deepEqual(normalize({ features: ['two-factor', 'verification'] }).features, ['verification', 'two-factor']);
     assert.equal(flagsFor(normalize({ features: ['two-factor'] }))['two-factor'], true);
     assert.equal(flagsFor(normalize({ features: ['two-factor'] })).verification, false);
+    assert.deepEqual(normalize(parseCli(['--features', 'terms,verification'])).features, ['verification', 'terms']);
+    assert.equal(flagsFor(normalize({ template: 'barebone', features: ['terms'] })).terms, true);
 
     const api = normalize({ template: 'api', features: ['verification'] });
     assert.deepEqual(api.features, []);
@@ -98,7 +101,34 @@ test('derives marker flags', () => {
         verification: false,
         'two-factor': false,
         'api-tokens': false,
+        terms: false,
+        vitest: false,
+        playwright: false,
     });
+});
+
+test('reads and checks the testing tools', () => {
+    assert.deepEqual(parseCli(['--testing', 'Playwright, vitest']).testing, ['playwright', 'vitest']);
+    assert.deepEqual(parseCli(['--testing', 'none']).testing, []);
+    assert.equal(parseCli([]).testing, undefined);
+    assert.deepEqual(normalize({ testing: ['playwright', 'vitest'] }).testing, ['vitest', 'playwright']);
+    assert.deepEqual(normalize({ testing: [] }).testing, []);
+    assert.throws(() => normalize({ testing: ['jest'] }), /Unknown testing tool "jest"\. Pick from vitest, playwright, or none\./);
+    assert.throws(() => normalize(parseCli(['--testing', 'none,vitest'])), /testing tools or none, not both/);
+
+    const both = flagsFor(normalize({}));
+    assert.equal(both.vitest, true);
+    assert.equal(both.playwright, true);
+    const one = flagsFor(normalize({ frontend: 'react', testing: ['vitest'] }));
+    assert.equal(one.vitest, true);
+    assert.equal(one.playwright, false);
+
+    // The api template has no frontend: the default says nothing, a flag gets a note.
+    assert.deepEqual(normalize({ template: 'api' }).notes, []);
+    const api = normalize({ template: 'api', testing: ['vitest'] });
+    assert.deepEqual(api.testing, []);
+    assert.match(api.notes[0], /Ignored --testing vitest: the api template has no frontend/);
+    assert.equal(flagsFor(api).vitest, false);
 });
 
 test('reads the package manager flag', () => {
@@ -116,14 +146,14 @@ test('detects the package manager that ran the create command', () => {
 });
 
 test('rewrites npm commands for the picked package manager', () => {
-    const text = 'npm install\nnpm ci\nnpm run dev\nnpx shadcn-svelte@latest add\nnpm create larago@latest app';
+    const text = 'npm install\nnpm ci\nnpm run dev\nnpm test\nnpx shadcn-svelte@latest add\nnpx playwright install chromium\nnpm create larago@latest app';
     assert.equal(rewriteCommands(text, 'npm'), text);
     assert.equal(
         rewriteCommands(text, 'pnpm'),
-        'pnpm install\npnpm install --frozen-lockfile\npnpm run dev\npnpm dlx shadcn-svelte@latest add\npnpm create larago app',
+        'pnpm install\npnpm install --frozen-lockfile\npnpm run dev\npnpm run test\npnpm dlx shadcn-svelte@latest add\npnpm exec playwright install chromium\npnpm create larago app',
     );
     assert.equal(
         rewriteCommands(text, 'bun'),
-        'bun install\nbun install --frozen-lockfile\nbun run dev\nbunx shadcn-svelte@latest add\nbun create larago app',
+        'bun install\nbun install --frozen-lockfile\nbun run dev\nbun run test\nbunx shadcn-svelte@latest add\nbunx playwright install chromium\nbun create larago app',
     );
 });
