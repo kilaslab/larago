@@ -23,7 +23,7 @@ export default defineConfig({
                 },
                 {
                     label: 'Guides',
-                    items: ['docs/templates', 'docs/databases', 'docs/theming', 'docs/api-auth', 'docs/deployment'],
+                    items: ['docs/templates', 'docs/account', 'docs/databases', 'docs/theming', 'docs/api-auth', 'docs/deployment'],
                 },
                 {
                     label: 'Project',

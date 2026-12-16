@@ -1,7 +1,8 @@
 #!/usr/bin/env bash
 # Server-side renders every page of a generated dashboard project and checks
 # that each one comes back with its heading, so a page that throws while
-# rendering fails here. Usage: cli/test/render-pages.sh <project-dir>
+# rendering fails here. Projects made with --features verification also get
+# the email verification notice checked. Usage: cli/test/render-pages.sh <project-dir>
 set -euo pipefail
 
 app="$(cd "$1" && pwd)"
@@ -42,7 +43,7 @@ status="$(curl -sS -o /dev/null -w '%{http_code}' -b "$jar" -c "$jar" -X POST "$
 [ "$status" = 302 ] || { echo "FAIL login: HTTP $status"; exit 1; }
 
 check /dashboard 'Analytics'
-check /change-password 'Change Password'
+check /user/profile 'Browser sessions'
 check /users 'User Management'
 check /users/create 'New User Account'
 check /users/1 'Test User'
@@ -53,6 +54,21 @@ check /user-access-levels/1/edit 'Edit Access Level'
 check /sidebar-menus 'Sidebar Menus'
 check /sidebar-menus/create 'New Sidebar Menu'
 check /sidebar-menus/1/edit 'Edit Sidebar Menu'
+
+# A new account starts unverified, so it lands on the notice page.
+if [ -f handlers/email_verification_handler.go ]; then
+    : >"$jar"
+    check /register 'Create an account'
+    token="$(awk '$6 == "XSRF-TOKEN" { print $7 }' "$jar" | python3 -c 'import sys, urllib.parse; print(urllib.parse.unquote(sys.stdin.read().strip()))')"
+    status="$(curl -sS -o /dev/null -w '%{http_code}' -b "$jar" -c "$jar" -X POST "$base/register" \
+        -H 'Content-Type: application/json' -H 'X-Inertia: true' -H "X-XSRF-TOKEN: $token" \
+        -d '{"name":"New User","email":"new@example.com","password":"password123","password_confirmation":"password123"}')"
+    [ "$status" = 302 ] || { echo "FAIL register: HTTP $status"; exit 1; }
+    location="$(curl -sS -o /dev/null -w '%{redirect_url}' -b "$jar" -c "$jar" "$base/dashboard")"
+    case "$location" in */email/verify) echo "ok   /dashboard redirects to /email/verify" ;; *) echo "FAIL /dashboard: redirected to \"$location\""; failed=1 ;; esac
+    check /email/verify 'Verify your email'
+    check /user/profile 'Your email address is not verified'
+fi
 
 if [ "$failed" != 0 ]; then
     echo '--- ssr log'; cat "$app/storage/ssr.log"

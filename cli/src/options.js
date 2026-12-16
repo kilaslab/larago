@@ -30,7 +30,15 @@ export const THEMES = {
     mono: 'Mono (black and white)',
 };
 
-export const DEFAULTS = { template: 'dashboard', frontend: 'svelte', databases: ['sqlite'], theme: 'loopo', packageManager: 'npm' };
+// Optional account features for the dashboard and barebone templates. Each
+// key is also a template marker flag (// @lgs-if verification), so a new
+// feature is one entry here plus its marked code. The profile page is always
+// part of the UI templates.
+export const FEATURES = {
+    verification: 'Email verification: new and changed email addresses must be confirmed',
+};
+
+export const DEFAULTS = { template: 'dashboard', frontend: 'svelte', databases: ['sqlite'], theme: 'loopo', packageManager: 'npm', features: [] };
 
 // normalize checks choices and fills in what the rest of the installer needs.
 export function normalize(choices) {
@@ -52,9 +60,22 @@ export function normalize(choices) {
     for (const db of picked) {
         if (!(db in DATABASES)) throw new Error(`Unknown database "${db}". Pick from ${Object.keys(DATABASES).join(', ')}.`);
     }
+    const asked = [...new Set(choices.features ?? DEFAULTS.features)];
+    if (asked.includes('none') && asked.length > 1) throw new Error('Pick features or none, not both.');
+    for (const feature of asked) {
+        if (feature !== 'none' && !(feature in FEATURES)) {
+            throw new Error(`Unknown feature "${feature}". Pick from ${Object.keys(FEATURES).join(', ')}, or none.`);
+        }
+    }
+
     const notes = [];
     if (template === 'api' && choices.frontend && choices.frontend !== DEFAULTS.frontend) {
         notes.push(`Ignored --frontend ${choices.frontend}: the api template has no frontend.`);
+    }
+    let features = Object.keys(FEATURES).filter((feature) => asked.includes(feature));
+    if (template === 'api' && features.length) {
+        notes.push(`Ignored --features ${features.join(',')}: the api template has no account pages.`);
+        features = [];
     }
     // Users, sessions, cache and queues live in SQL, so one SQL database is required.
     if (!picked.some((db) => SQL_DATABASES.includes(db))) {
@@ -63,10 +84,10 @@ export function normalize(choices) {
     }
     const databases = Object.keys(DATABASES).filter((db) => picked.includes(db));
 
-    return { template, frontend: template === 'api' ? null : frontend, theme, packageManager, databases, primary: databases.find((db) => SQL_DATABASES.includes(db)), notes };
+    return { template, frontend: template === 'api' ? null : frontend, theme, packageManager, databases, features, primary: databases.find((db) => SQL_DATABASES.includes(db)), notes };
 }
 
-export function flagsFor({ template, frontend, databases }) {
+export function flagsFor({ template, frontend, databases, features = [] }) {
     const ui = template !== 'api';
     const flags = {
         dashboard: template === 'dashboard',
@@ -77,5 +98,6 @@ export function flagsFor({ template, frontend, databases }) {
         react: ui && frontend === 'react',
     };
     for (const db of Object.keys(DATABASES)) flags[db] = databases.includes(db);
+    for (const feature of Object.keys(FEATURES)) flags[feature] = ui && features.includes(feature);
     return flags;
 }

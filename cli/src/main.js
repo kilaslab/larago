@@ -7,7 +7,7 @@ import * as p from '@clack/prompts';
 import { cleanup, generate } from './generate.js';
 import { parseCli, usage } from './args.js';
 import { dropNpmLockfile, installFrontend } from './install.js';
-import { DATABASES, DEFAULTS, FRONTENDS, normalize, PACKAGE_MANAGERS, TEMPLATES, THEMES } from './options.js';
+import { DATABASES, DEFAULTS, FEATURES, FRONTENDS, normalize, PACKAGE_MANAGERS, TEMPLATES, THEMES } from './options.js';
 import { commandsFor, detectPackageManager } from './pm.js';
 import { agentPrompt, commandFor } from './prompt.js';
 import { nextSteps, signIn, verifyCommands } from './steps.js';
@@ -91,6 +91,18 @@ async function ask(cli, prev = {}) {
                   }),
               )
             : DEFAULTS.theme);
+    const features =
+        cli.features ??
+        (ui
+            ? cancelled(
+                  await p.multiselect({
+                      message: 'Account features (space to toggle, enter to confirm; none is fine)',
+                      initialValues: initial('features') ?? DEFAULTS.features,
+                      required: false,
+                      options: Object.entries(FEATURES).map(([value, label]) => ({ value, label: label.split(': ')[0], hint: label.split(': ')[1] })),
+                  }),
+              )
+            : DEFAULTS.features);
     const packageManager =
         cli.packageManager ??
         (ui
@@ -114,7 +126,7 @@ async function ask(cli, prev = {}) {
     const git =
         cli.git ??
         cancelled(await p.confirm({ message: 'Initialise a git repository?', initialValue: prev.git ?? true }));
-    return { directory, template, frontend, databases, theme, packageManager, install, git };
+    return { directory, template, frontend, databases, theme, features, packageManager, install, git };
 }
 
 // wizard asks, shows the answers and lets the person create, go back or stop.
@@ -158,7 +170,9 @@ function blank(cli) {
 
 function summaryLines(opts, answers) {
     const lines = [`Folder       ${answers.directory} (${resolve(answers.directory)})`, `Template     ${opts.template}`];
-    if (opts.template !== 'api') lines.push(`Frontend     ${opts.frontend}`, `Theme        ${opts.theme}`);
+    if (opts.template !== 'api') {
+        lines.push(`Frontend     ${opts.frontend}`, `Theme        ${opts.theme}`, `Features     ${opts.features.join(', ') || 'none'}`);
+    }
     lines.push(`Databases    ${opts.databases.join(', ')}`);
     if (opts.template !== 'api') lines.push(`Packages     ${opts.packageManager}`);
     lines.push(`Install      ${answers.install ? 'yes' : 'no'}`, `Git          ${answers.git ? 'yes' : 'no'}`);
@@ -180,7 +194,7 @@ export async function main(argv) {
     // pnpm create and bun create pass themselves on in npm_config_user_agent.
     cli.detectedPackageManager = detectPackageManager(process.env.npm_config_user_agent);
     if (cli.printPrompt) {
-        const given = cli.template || cli.frontend || cli.databases || cli.theme || cli.packageManager;
+        const given = cli.template || cli.frontend || cli.databases || cli.features || cli.theme || cli.packageManager;
         console.log(agentPrompt(given ? normalize({ ...cli, packageManager: cli.packageManager ?? cli.detectedPackageManager }) : null, cli.directory));
         return 0;
     }
@@ -206,7 +220,8 @@ export async function main(argv) {
     }
     const target = resolve(choices.directory);
     const name = basename(target);
-    const summary = `${opts.template}, ${opts.databases.join(' + ')}${opts.template === 'api' ? '' : `, ${opts.frontend}, ${opts.theme}, ${opts.packageManager}`}`;
+    const features = opts.features.length ? `, ${opts.features.join(' + ')}` : '';
+    const summary = `${opts.template}, ${opts.databases.join(' + ')}${opts.template === 'api' ? '' : `, ${opts.frontend}, ${opts.theme}, ${opts.packageManager}${features}`}`;
 
     if (cli.dryRun) return dryRun({ cli, opts, target, name, summary, directory: choices.directory, interactive });
 
@@ -304,7 +319,7 @@ function dryRun({ cli, opts, target, name, summary, directory, interactive }) {
 // so an agent can carry on without parsing prose.
 function report({ opts, target, name, files, steps, dryRun, done, top }) {
     const { notes, primary, ...options } = opts;
-    if (opts.template === 'api') for (const key of ['frontend', 'theme', 'packageManager']) delete options[key];
+    if (opts.template === 'api') for (const key of ['frontend', 'theme', 'packageManager', 'features']) delete options[key];
     return {
         dryRun,
         name,

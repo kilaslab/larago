@@ -4,7 +4,7 @@ import { dirname, join, relative, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 import { applyMarkers, hasMarkers } from './markers.js';
-import { flagsFor, DATABASES, FRONTENDS, TEMPLATES, THEMES } from './options.js';
+import { flagsFor, DATABASES, FEATURES, FRONTENDS, TEMPLATES, THEMES } from './options.js';
 import { FRONTEND_SKILLS, REACT_SOURCE, SVELTE_SKILLS, isRemoved, removals } from './plan.js';
 import { ciFor, compose, configureEnv, dockerfileFor, dropSkills, installGuideFor, setPackageName, setTheme } from './files.js';
 import { rewriteCommands } from './pm.js';
@@ -156,6 +156,7 @@ export function renderReadme(text, opts, name, flags) {
         frontend: opts.frontend ? FRONTENDS[opts.frontend] : '',
         databases: opts.databases.map((db) => DATABASES[db]).join(', '),
         theme: THEMES[opts.theme],
+        features: (opts.features ?? []).map((feature) => FEATURES[feature].split(':')[0]).join(', ') || 'None',
     };
     return applyMarkers(text, flags, 'README.md').replace(/\{\{(\w+)\}\}/g, (_, key) => values[key] ?? '');
 }

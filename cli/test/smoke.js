@@ -30,6 +30,8 @@ export const CASES = {
     'react-barebone-mysql-mongo': { template: 'barebone', frontend: 'react', databases: ['mysql', 'mongo'], theme: 'forest' },
     'react-pnpm-dashboard-mysql': { template: 'dashboard', frontend: 'react', databases: ['mysql'], theme: 'grape', packageManager: 'pnpm' },
     'react-bun-barebone-sqlite': { template: 'barebone', frontend: 'react', databases: ['sqlite'], theme: 'mono', packageManager: 'bun' },
+    'dashboard-sqlite-postgres-verification': { template: 'dashboard', databases: ['sqlite', 'postgres'], theme: 'loopo', features: ['verification'] },
+    'react-barebone-sqlite-verification': { template: 'barebone', frontend: 'react', databases: ['sqlite'], theme: 'ocean', features: ['verification'] },
 };
 
 // Root users, because tests create a database per test process.

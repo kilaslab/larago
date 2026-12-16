@@ -65,3 +65,14 @@ func TestAPIRoutesRejectMissingAndUnknownTokens(t *testing.T) {
 	client.GetJSON("/api/user").AssertUnauthorized()
 	client.WithToken("1|not-a-real-token").GetJSON("/api/user").AssertUnauthorized()
 }
+
+func TestAPIRegistrationIsRateLimited(t *testing.T) {
+	client := tests.New(t)
+
+	for range 10 {
+		client.PostJSON("/api/register", map[string]string{"name": "", "email": "nope", "password": "short"}).
+			AssertInvalid("name")
+	}
+	client.PostJSON("/api/register", map[string]string{"name": "", "email": "nope", "password": "short"}).
+		AssertTooManyRequests()
+}

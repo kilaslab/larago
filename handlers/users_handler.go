@@ -6,6 +6,7 @@ import (
 	"go.laravel.com/head"
 	"go.laravel.com/inertia"
 	"go.laravel.com/model"
+	"go.laravel.com/storage"
 	"go.laravel.com/validation"
 	"go.laravel.com/validation/rule"
 	"go.laravel.com/web"
@@ -159,6 +160,11 @@ func (h *UserHandler) Destroy(r *web.Request) *web.Response {
 
 	if err := h.userUsecase.Delete(r, user); err != nil {
 		return web.Fail(err)
+	}
+	if user.ProfilePhotoPath != nil {
+		if err := storage.Use(models.ProfilePhotoDisk).Delete(r, *user.ProfilePhotoPath); err != nil {
+			r.Report(err)
+		}
 	}
 
 	inertia.Flash(r, "toast", "User deleted successfully.")

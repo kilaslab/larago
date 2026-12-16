@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { existsSync, mkdtempSync, readFileSync, rmSync } from 'node:fs';
+import { existsSync, mkdtempSync, readdirSync, readFileSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 
@@ -14,7 +14,7 @@ function make(choices) {
     generate({ target, opts: normalize(choices), name: 'acme' });
     const read = (file) => readFileSync(join(target, file), 'utf8');
     const has = (file) => existsSync(join(target, file));
-    return { read, has, done: () => rmSync(root, { recursive: true, force: true }) };
+    return { root: target, read, has, done: () => rmSync(root, { recursive: true, force: true }) };
 }
 
 test('dashboard keeps the admin screens and drops maintainer files', () => {
@@ -78,7 +78,7 @@ test('the agent prompt carries the exact command', () => {
     assert.equal(commandFor(opts, 'acme'), 'npx create-larago@latest acme --template barebone --db postgres --theme mono --yes');
     assert.match(agentPrompt(opts, 'acme'), /--template barebone --db postgres --theme mono --yes/);
     assert.match(agentPrompt(opts, 'acme'), /npm run check and npm run build/);
-    assert.match(agentPrompt(null), /Ask me these five questions/);
+    assert.match(agentPrompt(null), /Ask me these six questions/);
 });
 
 test('the command carries --frontend react', () => {
@@ -214,4 +214,115 @@ test('the api template has no ESLint or Prettier', () => {
     } finally {
         app.done();
     }
+});
+
+// Every file of a generated project, for checks that span the whole tree.
+function allFiles(root, dir = '') {
+    return readdirSync(join(root, dir), { withFileTypes: true }).flatMap((entry) => {
+        const path = dir ? `${dir}/${entry.name}` : entry.name;
+        if (entry.isDirectory()) return entry.name === '.agents' ? [] : allFiles(root, path);
+        return [path];
+    });
+}
+
+test('UI templates get the profile page, without verification by default', () => {
+    const app = make({ template: 'dashboard' });
+    try {
+        for (const file of [
+            'resources/js/pages/Profile/Show.svelte',
+            'resources/js/components/profile/BrowserSessions.svelte',
+            'resources/js/components/UserAvatar.svelte',
+            'handlers/profile_handler.go',
+            'handlers/browser_sessions_handler.go',
+            'tests/feature/profile_test.go',
+            'tests/integration/browser_sessions_test.go',
+        ]) {
+            assert.ok(app.has(file), file);
+        }
+        assert.ok(!app.has('resources/js/pages/Auth/ChangePassword.svelte'));
+        assert.ok(!app.has('resources/js/pages/Auth/VerifyEmail.svelte'));
+        assert.ok(!app.has('handlers/email_verification_handler.go'));
+        assert.ok(!app.has('tests/feature/email_verification_test.go'));
+        assert.match(app.read('routes/web.go'), /"\/user\/profile"/);
+        assert.match(app.read('resources/js/layouts/AppLayout.svelte'), /\/user\/profile/);
+
+        // Only the users table's email_verified_at column and what reads it
+        // may mention verification when the feature is off.
+        const allowed = /email_verified_at|EmailVerifiedAt|Unverified|Verified|verified|verifying the app|Verify changes with real tests/;
+        for (const file of allFiles(app.root)) {
+            for (const line of app.read(file).split('\n')) {
+                if (/verif/i.test(line)) assert.match(line, allowed, `${file}: ${line.trim()}`);
+            }
+        }
+        assert.doesNotMatch(app.read('routes/web.go'), /RequireVerifiedEmail|email\/verify/);
+        assert.doesNotMatch(app.read('models/user.go'), /HasVerifiedEmail/);
+        assert.doesNotMatch(app.read('resources/js/components/profile/UpdateProfileInformation.svelte'), /verification-notification/);
+    } finally {
+        app.done();
+    }
+});
+
+test('the verification feature adds its pages, routes and tests', () => {
+    const app = make({ template: 'dashboard', features: ['verification'] });
+    try {
+        assert.ok(app.has('resources/js/pages/Auth/VerifyEmail.svelte'));
+        assert.ok(!app.has('resources/js/pages/Auth/VerifyEmail.tsx'));
+        assert.ok(app.has('handlers/email_verification_handler.go'));
+        assert.ok(app.has('tests/feature/email_verification_test.go'));
+        assert.match(app.read('routes/web.go'), /auth\.RequireVerifiedEmail\{\}/);
+        assert.match(app.read('routes/web.go'), /verification\.verify/);
+        assert.match(app.read('models/user.go'), /func \(u User\) HasVerifiedEmail\(\) bool/);
+        assert.match(app.read('handlers/auth_handler.go'), /auth\.SendVerificationLink/);
+        assert.match(app.read('resources/js/components/profile/UpdateProfileInformation.svelte'), /verification-notification/);
+        assert.match(app.read('README.md'), /\| Account features \| Email verification \|/);
+    } finally {
+        app.done();
+    }
+});
+
+test('react barebone gets the React profile and verification pages', () => {
+    const app = make({ template: 'barebone', frontend: 'react', features: ['verification'] });
+    try {
+        assert.ok(app.has('resources/js/pages/Profile/Show.tsx'));
+        assert.ok(app.has('resources/js/pages/Auth/VerifyEmail.tsx'));
+        assert.ok(!app.has('resources/js/pages/Auth/VerifyEmail.svelte'));
+        assert.ok(!app.has('resources/js/pages/Auth/ChangePassword.tsx'));
+        assert.match(app.read('resources/js/components/profile/UpdateProfileInformation.tsx'), /^import \{ Link \} from '@inertiajs\/react';$/m);
+        assert.match(app.read('resources/js/components/profile/UpdateProfileInformation.tsx'), /verification-notification/);
+    } finally {
+        app.done();
+    }
+
+    const off = make({ template: 'barebone', frontend: 'react' });
+    try {
+        assert.ok(!off.has('resources/js/pages/Auth/VerifyEmail.tsx'));
+        const form = off.read('resources/js/components/profile/UpdateProfileInformation.tsx');
+        assert.doesNotMatch(form, /Link|verification|@lgs/);
+    } finally {
+        off.done();
+    }
+});
+
+test('the api template has no account pages', () => {
+    const app = make({ template: 'api', features: ['verification'] });
+    try {
+        for (const file of ['handlers/profile_handler.go', 'handlers/email_verification_handler.go', 'tests/feature/profile_test.go', 'tests/integration/browser_sessions_test.go']) {
+            assert.ok(!app.has(file), file);
+        }
+        assert.ok(!app.has('database/migrations/2026_12_16_000000_add_profile_photo_path_to_users_table.go'));
+        assert.doesNotMatch(app.read('database/migrations/migrations.go'), /ProfilePhoto/);
+        assert.doesNotMatch(app.read('models/user.go'), /ProfilePhoto|storage|HasVerifiedEmail/);
+    } finally {
+        app.done();
+    }
+});
+
+test('the command and prompt carry the features', () => {
+    const opts = normalize({ template: 'dashboard', frontend: 'react', features: ['verification'] });
+    assert.equal(commandFor(opts, 'acme'), 'npx create-larago@latest acme --template dashboard --db sqlite --frontend react --theme loopo --features verification --yes');
+    assert.match(agentPrompt(opts, 'acme'), /--features verification --yes/);
+    assert.doesNotMatch(commandFor(normalize({}), 'acme'), /features/);
+    assert.doesNotMatch(commandFor(normalize({ template: 'api', features: ['verification'] }), 'acme'), /features/);
+    assert.match(agentPrompt(null), /5\. Account features for the UI, any mix or none: verification \(/);
+    assert.match(agentPrompt(null), /--features <list>/);
 });

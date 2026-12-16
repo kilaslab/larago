@@ -5,67 +5,109 @@ import (
 
 	"go.laravel.com/auth"
 	"go.laravel.com/config"
+	"go.laravel.com/middleware"
 	"go.laravel.com/routing"
 	"go.laravel.com/web"
 
 	"app/handlers"
+	"app/models"   // @lgs dashboard
 	"app/usecases" // @lgs dashboard
 )
 
 func Web(route *routing.Router, cfg *config.Config) {
 	authHandler := handlers.NewAuthHandler()
 	dashboardHandler := handlers.NewDashboardHandler()
+	profileHandler := handlers.NewProfileHandler()
+	profilePhotoHandler := handlers.NewProfilePhotoHandler()
+	passwordHandler := handlers.NewPasswordHandler()
+	browserSessionHandler := handlers.NewBrowserSessionHandler()
+	accountHandler := handlers.NewAccountHandler()
+	emailVerificationHandler := handlers.NewEmailVerificationHandler()                                 // @lgs verification
 	userHandler := handlers.NewUserHandler(usecases.DefaultUserUsecase())                              // @lgs dashboard
 	sidebarMenuHandler := handlers.NewSidebarMenuHandler(usecases.DefaultSidebarMenuUsecase())         // @lgs dashboard
 	userAccessLevelHandler := handlers.NewUserAccessLevelHandler(usecases.DefaultSidebarMenuUsecase()) // @lgs dashboard
 
+	// Guests are counted by IP address and signed-in users by ID, each
+	// bucket on its own, so one form can't use up another's attempts.
+	throttle := func(perMinute int, bucket string) web.Middleware {
+		return middleware.ThrottlePerMinute(perMinute).WithBucket(bucket)
+	}
+
 	route.Middleware(auth.RedirectIfAuthenticated{}).Group(func(route *routing.Router) {
 		route.Get("/login", authHandler.ShowLogin).Name("login")
-		route.Post("/login", authHandler.Login)
+		route.Post("/login", authHandler.Login).Middleware(throttle(20, "login"))
 		route.Get("/register", authHandler.ShowRegister).Name("register")
-		route.Post("/register", authHandler.Register)
+		route.Post("/register", authHandler.Register).Middleware(throttle(10, "register"))
 		route.Get("/forgot-password", authHandler.ShowForgotPassword).Name("password.request")
-		route.Post("/forgot-password", authHandler.SendResetLink).Name("password.email")
+		route.Post("/forgot-password", authHandler.SendResetLink).Name("password.email").Middleware(throttle(6, "password-email"))
 		route.Get("/reset-password/{token}", authHandler.ShowResetPassword).Name("password.reset")
-		route.Post("/reset-password", authHandler.ResetPassword).Name("password.update")
+		route.Post("/reset-password", authHandler.ResetPassword).Name("password.update").Middleware(throttle(6, "password-reset"))
 	})
 
+	// Account pages need only a login.
+	// @lgs-if verification
+	// They stay open to users who haven't verified their email yet, so they
+	// can fix a mistyped address or delete the account.
+	// @lgs-end
 	route.Middleware(auth.Authenticate{}).Group(func(route *routing.Router) {
+		route.Post("/logout", authHandler.Logout).Name("logout")
+		route.Redirect("/change-password", "/user/profile")
+		route.Get("/user/profile", profileHandler.Show).Name("profile.show")
+		route.Put("/user/profile-information", profileHandler.Update).Name("user-profile-information.update")
+		route.Post("/user/profile-photo", profilePhotoHandler.Update).Name("profile-photo.update").Middleware(throttle(10, "profile-photo"))
+		route.Delete("/user/profile-photo", profilePhotoHandler.Destroy).Name("profile-photo.destroy")
+
+		// Each of these checks the current password, so they share one
+		// small bucket against guessing it from a stolen session.
+		route.Put("/user/password", passwordHandler.Update).Name("user-password.update").Middleware(throttle(6, "password-confirm"))
+		route.Delete("/user/other-browser-sessions", browserSessionHandler.Destroy).Name("other-browser-sessions.destroy").Middleware(throttle(6, "password-confirm"))
+		route.Delete("/user", accountHandler.Destroy).Name("current-user.destroy").Middleware(throttle(6, "password-confirm"))
+
+		// @lgs-if verification
+		route.Get("/email/verify", emailVerificationHandler.Show).Name("verification.notice")
+		route.Post("/email/verification-notification", emailVerificationHandler.Store).Name("verification.send").Middleware(throttle(6, "verification-resend"))
+		route.Get("/email/verify/{id}/{hash}", emailVerificationHandler.Verify).Name("verification.verify").Middleware(throttle(6, "verification-verify"))
+		// @lgs-end
+	})
+
+	app := []web.Middleware{auth.Authenticate{}}
+	app = append(app, auth.RequireVerifiedEmail{}) // @lgs verification
+
+	route.Middleware(app...).Group(func(route *routing.Router) {
 		route.Get("/", func(*web.Request) *web.Response {
 			return web.RedirectRoute("dashboard")
 		})
-		route.Post("/logout", authHandler.Logout).Name("logout")
-		route.Get("/change-password", authHandler.ShowChangePassword).Name("password.change")
-		route.Put("/change-password", authHandler.ChangePassword)
 		route.Get("/dashboard", dashboardHandler.Show).Name("dashboard")
 
 		// @lgs-if dashboard
-		route.Resource("users", routing.Resource{
-			Index:   userHandler.Index,
-			Create:  userHandler.Create,
-			Store:   userHandler.Store,
-			Show:    userHandler.Show,
-			Edit:    userHandler.Edit,
-			Update:  userHandler.Update,
-			Destroy: userHandler.Destroy,
-		})
+		route.Middleware(requireAdmin).Group(func(route *routing.Router) {
+			route.Resource("users", routing.Resource{
+				Index:   userHandler.Index,
+				Create:  userHandler.Create,
+				Store:   userHandler.Store,
+				Show:    userHandler.Show,
+				Edit:    userHandler.Edit,
+				Update:  userHandler.Update,
+				Destroy: userHandler.Destroy,
+			})
 
-		route.Resource("user-access-levels", routing.Resource{
-			Index:   userAccessLevelHandler.Index,
-			Create:  userAccessLevelHandler.Create,
-			Store:   userAccessLevelHandler.Store,
-			Edit:    userAccessLevelHandler.Edit,
-			Update:  userAccessLevelHandler.Update,
-			Destroy: userAccessLevelHandler.Destroy,
-		})
-		route.Post("/sidebar-menus/reorder", sidebarMenuHandler.Reorder).Name("sidebar-menus.reorder")
-		route.Resource("sidebar-menus", routing.Resource{
-			Index:   sidebarMenuHandler.Index,
-			Create:  sidebarMenuHandler.Create,
-			Store:   sidebarMenuHandler.Store,
-			Edit:    sidebarMenuHandler.Edit,
-			Update:  sidebarMenuHandler.Update,
-			Destroy: sidebarMenuHandler.Destroy,
+			route.Resource("user-access-levels", routing.Resource{
+				Index:   userAccessLevelHandler.Index,
+				Create:  userAccessLevelHandler.Create,
+				Store:   userAccessLevelHandler.Store,
+				Edit:    userAccessLevelHandler.Edit,
+				Update:  userAccessLevelHandler.Update,
+				Destroy: userAccessLevelHandler.Destroy,
+			})
+			route.Post("/sidebar-menus/reorder", sidebarMenuHandler.Reorder).Name("sidebar-menus.reorder")
+			route.Resource("sidebar-menus", routing.Resource{
+				Index:   sidebarMenuHandler.Index,
+				Create:  sidebarMenuHandler.Create,
+				Store:   sidebarMenuHandler.Store,
+				Edit:    sidebarMenuHandler.Edit,
+				Update:  sidebarMenuHandler.Update,
+				Destroy: sidebarMenuHandler.Destroy,
+			})
 		})
 		// @lgs-end
 	})
@@ -74,3 +116,21 @@ func Web(route *routing.Router, cfg *config.Config) {
 		return web.Abort(http.StatusNotFound)
 	})
 }
+
+// @lgs-if dashboard
+
+// requireAdmin keeps the admin screens to users whose access level is
+// models.AdminLevel or higher. The sidebar only hides their links.
+var requireAdmin = web.MiddlewareFunc(func(r *web.Request, next web.Next) *web.Response {
+	admin, err := models.CurrentUser(r).IsAdmin(r)
+	if err != nil {
+		return web.Fail(err)
+	}
+	if !admin {
+		return web.Abort(http.StatusForbidden)
+	}
+
+	return next(r)
+})
+
+// @lgs-end

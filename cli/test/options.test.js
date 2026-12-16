@@ -20,9 +20,29 @@ test('fills defaults', () => {
         theme: 'loopo',
         packageManager: 'npm',
         databases: ['sqlite'],
+        features: [],
         primary: 'sqlite',
         notes: [],
     });
+});
+
+test('reads and checks account features', () => {
+    assert.deepEqual(parseCli(['--features', 'Verification']).features, ['verification']);
+    assert.deepEqual(parseCli(['--features', 'none']).features, []);
+    assert.equal(parseCli([]).features, undefined);
+    assert.deepEqual(normalize({ features: ['verification', 'verification'] }).features, ['verification']);
+    assert.deepEqual(normalize({ features: [] }).features, []);
+    assert.throws(() => normalize({ features: ['teams'] }), /Unknown feature "teams"/);
+    assert.throws(() => normalize(parseCli(['--features', 'none,verification'])), /features or none, not both/);
+
+    assert.equal(flagsFor(normalize({ features: ['verification'] })).verification, true);
+    assert.equal(flagsFor(normalize({ template: 'barebone', frontend: 'react', features: ['verification'] })).verification, true);
+    assert.equal(flagsFor(normalize({})).verification, false);
+
+    const api = normalize({ template: 'api', features: ['verification'] });
+    assert.deepEqual(api.features, []);
+    assert.match(api.notes[0], /Ignored --features verification: the api template has no account pages/);
+    assert.equal(flagsFor(api).verification, false);
 });
 
 test('picks the frontend, and the api template has none', () => {
@@ -70,6 +90,7 @@ test('derives marker flags', () => {
         mysql: false,
         mongo: false,
         redis: true,
+        verification: false,
     });
 });
 

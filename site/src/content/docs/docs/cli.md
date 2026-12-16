@@ -18,7 +18,7 @@ Run it with no options and it asks, one question at a time, with the defaults se
 2. Template: dashboard, barebone or API only
 3. Frontend: Svelte or React (not asked for API only)
 4. Databases: tick any mix
-5. Colour preset and package manager (not asked for API only)
+5. Colour preset, account features and package manager (not asked for API only)
 6. Install dependencies and set up the database now?
 7. Make a git repository with a first commit?
 
@@ -34,6 +34,7 @@ Any option you pass is not asked again. `--yes` takes the defaults for everythin
 | `-f`, `--frontend` | `svelte`, `react` | `svelte` |
 | `-d`, `--db` | comma list of `sqlite`, `postgres`, `mysql`, `mongo`, `redis` | `sqlite` |
 | `--theme` | `loopo`, `ocean`, `forest`, `grape`, `mono` | `loopo` |
+| `--features` | comma list of account features: `verification`, or `none` | `none` |
 | `--pm` | `npm`, `pnpm`, `bun` | the one that ran the installer |
 | `-y`, `--yes` | accept defaults for anything not given | off |
 | `--no-install` | skip `go mod tidy`, the package install, `key:generate` and `migrate` | off |
@@ -48,7 +49,8 @@ Any option you pass is not asked again. `--yes` takes the defaults for everythin
 
 - One SQL database is required, because users, sessions, cache tables and migrations live in SQL. If you pick only `mongo` or `redis`, the installer adds SQLite and tells you.
 - With several SQL databases, the first one in the order SQLite, PostgreSQL, MySQL becomes `DATABASE_URL`. The others are in `.env.example` as comments, and their drivers are compiled in, so a switch is a change in `.env` only.
-- `--frontend`, `--theme` and `--pm` do nothing for `api`, which has no frontend. Go code is checked by `go vet` and `gofmt` in every template.
+- `--frontend`, `--theme`, `--features` and `--pm` do nothing for `api`, which has no frontend. Go code is checked by `go vet` and `gofmt` in every template.
+- Every UI project gets the [profile page](../account/). `--features verification` adds email verification on top; without it, no verification code is generated.
 
 ## Package managers
 
@@ -75,8 +77,8 @@ npx create-larago acme --template dashboard --db postgres,redis --yes
 # Login and an empty shell on MySQL, with a MongoDB client, green brand colour
 npx create-larago acme -t barebone -d mysql,mongo --theme forest -y
 
-# The same dashboard in React, with react-hook-form + zod forms
-npx create-larago acme --template dashboard --frontend react --db postgres --yes
+# The same dashboard in React, with react-hook-form + zod forms and email verification
+npx create-larago acme --template dashboard --frontend react --db postgres --features verification --yes
 
 # Same dashboard with pnpm, from npx
 npx create-larago acme -t dashboard -d sqlite --pm pnpm -y
@@ -100,7 +102,7 @@ npx create-larago acme -t barebone -d postgres,redis --dry-run --json
   "dryRun": true,
   "name": "acme",
   "files": 250,
-  "options": { "template": "barebone", "databases": ["postgres", "redis"], "primary": "postgres" },
+  "options": { "template": "barebone", "databases": ["postgres", "redis"], "features": [], "primary": "postgres" },
   "nextSteps": ["cd acme", "docker compose up -d", "go mod tidy", "..."],
   "signIn": "Open http://localhost:8000 and sign in as test@example.com / password",
   "verify": ["go vet ./...", "go test ./...", "npm run check", "npm run build"],
