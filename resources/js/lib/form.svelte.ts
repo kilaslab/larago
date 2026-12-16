@@ -43,9 +43,19 @@ export function useZodForm<Schema extends z.ZodType<Data, Data>>(
     const form = useForm(() => initial as never) as unknown as InertiaForm<Input>;
     const fields = Object.keys(initial);
     let submitted = $state(false);
+    // What each field held at the last check, and the schema message last put on each field.
+    let seen: Record<string, string> = {};
+    let schemaMessages: Record<string, string> = {};
 
-    /** Puts the schema's first message for each field on the form; returns the parsed data or null. */
-    function check(values: Data): Output | null {
+    function snapshot(values: Data) {
+        return Object.fromEntries(fields.map((field) => [field, JSON.stringify(values[field])]));
+    }
+
+    /**
+     * Puts the schema's first message for each field on the form; returns the parsed data or null.
+     * With `changed`, a server error stays on a field until that field changes.
+     */
+    function check(values: Data, changed?: string[]): Output | null {
         const result = schema.safeParse(values);
         const messages: Record<string, string> = {};
         if (!result.success) {
@@ -56,20 +66,28 @@ export function useZodForm<Schema extends z.ZodType<Data, Data>>(
         }
         // Clear the fields the schema owns and leave server-only keys (like `credentials`) alone.
         for (const field of fields) {
-            if (messages[field] === undefined && field in form.errors) {
+            if (messages[field] !== undefined || !(field in form.errors)) continue;
+            const fromSchema = form.errors[field as never] === schemaMessages[field];
+            if (!changed || changed.includes(field) || fromSchema) {
                 form.clearErrors(field as never);
             }
         }
         for (const [key, message] of Object.entries(messages)) {
             form.setError(key as never, message);
         }
+        schemaMessages = messages;
         return result.success ? (result.data as Output) : null;
     }
 
     $effect(() => {
         if (!submitted) return;
         const values = form.data() as Data;
-        untrack(() => check(values));
+        untrack(() => {
+            const next = snapshot(values);
+            const changed = fields.filter((field) => next[field] !== seen[field]);
+            seen = next;
+            check(values, changed);
+        });
     });
 
     /** Runs the schema now and returns the parsed data, or null when a field is invalid. */
@@ -84,6 +102,7 @@ export function useZodForm<Schema extends z.ZodType<Data, Data>>(
         return (event?: Event) => {
             event?.preventDefault();
             submitted = true;
+            seen = snapshot(form.data() as Data);
             const parsed = validate();
             if (parsed === null || form.processing) return;
 

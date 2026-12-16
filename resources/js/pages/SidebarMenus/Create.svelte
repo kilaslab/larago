@@ -20,23 +20,11 @@
 
     const schema = z.object({
         parent_id: z.number().int().nullable(),
-        label: z
-            .string()
-            .trim()
-            .min(1, 'The label field is required.')
-            .max(255, 'The label may not be greater than 255 characters.'),
-        href: z
-            .string()
-            .trim()
-            .min(1, 'The href field is required.')
-            .max(255, 'The href may not be greater than 255 characters.'),
-        icon: z
-            .string()
-            .trim()
-            .min(1, 'The icon field is required.')
-            .max(100, 'The icon may not be greater than 100 characters.'),
+        label: z.string().trim().min(1, 'Enter a label.').max(255, 'The label may not be greater than 255 characters.'),
+        href: z.string().trim().min(1, 'Enter an href.').max(255, 'The href may not be greater than 255 characters.'),
+        icon: z.string().trim().min(1, 'Choose an icon.').max(100, 'The icon may not be greater than 100 characters.'),
         active_prefix: z.string().max(255, 'The active prefix may not be greater than 255 characters.'),
-        sort_order: z.number().int().min(0, 'The sort order must be at least 0.'),
+        sort_order: z.number({ error: 'Enter a sort order.' }).int().min(0, 'Sort order must be 0 or more.'),
         is_active: z.boolean(),
         access_level_ids: z.array(z.number().int()),
     });
@@ -71,13 +59,13 @@
                 class="inline-flex items-center gap-1.5 text-sm text-muted-foreground hover:text-foreground"
             >
                 <ArrowLeft class="size-4" />
-                Back to Sidebar Menus
+                Back to sidebar menus
             </Link>
         </div>
 
         <div class="rounded-xl border border-border bg-card p-6 shadow-xs">
             <div>
-                <h2 class="text-lg font-semibold tracking-tight">New Sidebar Menu</h2>
+                <h2 class="text-lg font-semibold tracking-tight">New sidebar menu</h2>
                 <p class="mt-1 text-sm text-muted-foreground">
                     Add a navigation item and choose which user access levels can view it.
                 </p>
@@ -118,7 +106,7 @@
                 <div class="grid gap-5 sm:grid-cols-2">
                     <div class="flex flex-col gap-1.5">
                         <Label for="parent_id">
-                            Parent Menu <span class="font-normal text-muted-foreground">(optional)</span>
+                            Parent menu <span class="font-normal text-muted-foreground">(optional)</span>
                         </Label>
                         <Select.Root
                             type="single"
@@ -139,15 +127,8 @@
                     </div>
 
                     <div class="flex flex-col gap-1.5">
-                        <Label for="sort_order">Sort Order</Label>
-                        <Input
-                            id="sort_order"
-                            type="number"
-                            min={0}
-                            value={form.sort_order}
-                            oninput={(e) => (form.sort_order = Number(e.currentTarget.value) || 0)}
-                            class="h-9"
-                        />
+                        <Label for="sort_order">Sort order</Label>
+                        <Input id="sort_order" type="number" min={0} bind:value={form.sort_order} class="h-9" />
                         {#if form.errors.sort_order}<p class="text-xs text-destructive">
                                 {form.errors.sort_order}
                             </p>{/if}
@@ -156,7 +137,7 @@
 
                 <div class="flex flex-col gap-1.5">
                     <Label for="active_prefix">
-                        Active URL Prefix <span class="font-normal text-muted-foreground">(optional)</span>
+                        Active URL prefix <span class="font-normal text-muted-foreground">(optional)</span>
                     </Label>
                     <Input
                         id="active_prefix"
@@ -195,7 +176,7 @@
 
                 <div class="flex flex-col gap-2">
                     <span class="text-sm font-medium">
-                        User Access Levels
+                        User access levels
                         <span class="font-normal text-muted-foreground">(leave unchecked to allow all)</span>
                     </span>
                     <div class="grid gap-2 sm:grid-cols-3">
@@ -222,7 +203,7 @@
                 <div class="flex items-center justify-end gap-2.5 border-t border-border pt-5">
                     <Link href="/sidebar-menus" class={buttonVariants({ variant: 'outline' })}>Cancel</Link>
                     <Button type="submit" disabled={form.processing}>
-                        {form.processing ? 'Creating...' : 'Create Menu'}
+                        {form.processing ? 'Creating…' : 'Create menu'}
                     </Button>
                 </div>
             </form>

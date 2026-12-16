@@ -88,7 +88,10 @@ func (h *ProfileHandler) Update(r *web.Request) *web.Response {
 	// @lgs-if verification
 	if emailChanged {
 		if err := auth.SendVerificationLink(r, user); err != nil {
-			return web.Fail(err)
+			r.Report(err)
+			inertia.Flash(r, "toast", "Profile saved. We couldn't send the verification link. Ask for a new one.")
+
+			return web.Back()
 		}
 		inertia.Flash(r, "toast", "Profile saved. We've sent a verification link to your new email address.")
 

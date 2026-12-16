@@ -70,7 +70,7 @@
             <div class="flex flex-wrap gap-2">
                 {#if preview}
                     <Button type="button" onclick={save} disabled={form.processing}>
-                        {form.processing ? 'Uploading...' : 'Save photo'}
+                        {form.processing ? 'Uploading…' : 'Save photo'}
                     </Button>
                     <Button type="button" variant="outline" onclick={cancel} disabled={form.processing}>Cancel</Button>
                 {:else}
@@ -79,7 +79,7 @@
                     </Button>
                     {#if user.profile_photo_url}
                         <Button type="button" variant="ghost" onclick={remove} disabled={removing}>
-                            {removing ? 'Removing...' : 'Remove photo'}
+                            {removing ? 'Removing…' : 'Remove photo'}
                         </Button>
                     {/if}
                 {/if}

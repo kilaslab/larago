@@ -70,7 +70,7 @@
             </div>
 
             <div class="flex justify-end border-t border-border pt-5">
-                <Button type="submit" disabled={processing}>{processing ? 'Updating...' : 'Update password'}</Button>
+                <Button type="submit" disabled={processing}>{processing ? 'Updating…' : 'Update password'}</Button>
             </div>
         {/snippet}
     </Form>

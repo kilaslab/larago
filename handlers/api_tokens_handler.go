@@ -33,7 +33,7 @@ type APITokenForm struct {
 func (f *APITokenForm) Rules() validation.Rules {
 	return validation.For(f,
 		rule.Field(&f.Name, rule.Required, rule.Max(255)),
-		rule.Field(&f.Abilities, rule.Each(rule.In(apitokens.Abilities...))),
+		rule.Field(&f.Abilities, rule.Required.Message("Pick at least one permission."), rule.Each(rule.In(apitokens.Abilities...))),
 	)
 }
 
@@ -43,7 +43,7 @@ type APITokenAbilitiesForm struct {
 
 func (f *APITokenAbilitiesForm) Rules() validation.Rules {
 	return validation.For(f,
-		rule.Field(&f.Abilities, rule.Each(rule.In(apitokens.Abilities...))),
+		rule.Field(&f.Abilities, rule.Required.Message("Pick at least one permission."), rule.Each(rule.In(apitokens.Abilities...))),
 	)
 }
 

@@ -14,7 +14,7 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { submitTo, useZodForm } from '@/lib/form';
 
-const schema = z.object({ password: z.string().min(1, 'The password field is required.') });
+const schema = z.object({ password: z.string().min(1, 'Enter your password.') });
 
 // Asks for the current password, then sends it to action with method (DELETE
 // by default). The server checks the password again; this only collects it.
@@ -76,14 +76,13 @@ export default function ConfirmPasswordDialog({
                     </DialogHeader>
 
                     <div className="flex flex-col gap-1.5">
-                        <Label htmlFor={`${id}-password`}>Password</Label>
+                        <Label htmlFor={`${id}-password`}>Current password</Label>
                         <Input
                             id={`${id}-password`}
                             type="password"
                             required
                             autoFocus
                             autoComplete="current-password"
-                            placeholder="Your current password"
                             aria-invalid={Boolean(errors.password)}
                             className="h-9"
                             {...form.register('password')}

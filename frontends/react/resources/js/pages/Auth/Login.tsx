@@ -8,11 +8,8 @@ import AuthLayout from '@/layouts/AuthLayout';
 import { submitTo, useZodForm } from '@/lib/form';
 
 const schema = z.object({
-    email: z
-        .string()
-        .min(1, 'The email field is required.')
-        .pipe(z.email('The email field must be a valid email address.')),
-    password: z.string().min(1, 'The password field is required.'),
+    email: z.string().min(1, 'Enter your email address.').pipe(z.email('Enter a valid email address.')),
+    password: z.string().min(1, 'Enter your password.'),
 });
 
 export default function Login() {

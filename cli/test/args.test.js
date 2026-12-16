@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import { test } from 'node:test';
 
 import { parseCli } from '../src/args.js';
+import { main } from '../src/main.js';
 
 test('install and git are left to the wizard unless a flag settles them', () => {
     const none = parseCli(['my-app']);
@@ -15,4 +16,17 @@ test('install and git are left to the wizard unless a flag settles them', () => 
     assert.equal(off.git, false);
 
     assert.equal(parseCli(['--git']).git, true);
+});
+
+test('--print-prompt reports a bad option in one line', async () => {
+    const errors = [];
+    const original = console.error;
+    console.error = (message) => errors.push(message);
+    try {
+        assert.equal(await main(['--print-prompt', '--features', 'bogus']), 1);
+    } finally {
+        console.error = original;
+    }
+    assert.equal(errors.length, 1);
+    assert.doesNotMatch(errors[0], /\n/);
 });

@@ -30,14 +30,14 @@
     <div class="flex flex-col gap-6">
         <div class="flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
             <div>
-                <h2 class="text-xl font-semibold tracking-tight">User Access Levels</h2>
+                <h2 class="text-xl font-semibold tracking-tight">User access levels</h2>
                 <p class="mt-1 text-sm text-muted-foreground">
                     Access levels used to differentiate user roles and sidebar menu visibility.
                 </p>
             </div>
             <Link href="/user-access-levels/create" class={buttonVariants()}>
                 <Plus class="size-4" />
-                Add Access Level
+                Add access level
             </Link>
         </div>
 
@@ -53,7 +53,7 @@
                     </p>
                     <Link href="/user-access-levels/create" class={buttonVariants({ class: 'mt-5' })}>
                         <Plus class="size-4" />
-                        Add Access Level
+                        Add access level
                     </Link>
                 </div>
             {:else}

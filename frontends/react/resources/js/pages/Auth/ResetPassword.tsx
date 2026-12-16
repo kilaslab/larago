@@ -10,19 +10,13 @@ import { cn } from '@/lib/utils';
 
 const schema = z
     .object({
-        token: z.string().min(1, 'The token field is required.'),
-        email: z
-            .string()
-            .min(1, 'The email field is required.')
-            .pipe(z.email('The email field must be a valid email address.')),
-        password: z
-            .string()
-            .min(1, 'The password field is required.')
-            .min(8, 'The password field must be at least 8 characters.'),
+        token: z.string().min(1, 'This reset link is not valid.'),
+        email: z.string().min(1, 'Enter your email address.').pipe(z.email('Enter a valid email address.')),
+        password: z.string().min(1, 'Enter a password.').min(8, 'Use at least 8 characters.'),
         password_confirmation: z.string(),
     })
     .refine((data) => data.password === data.password_confirmation, {
-        message: 'The password confirmation does not match.',
+        message: 'Passwords do not match.',
         path: ['password_confirmation'],
     });
 
@@ -60,7 +54,7 @@ export default function ResetPassword({ token, email, valid }: { token: string; 
                 <input type="hidden" {...form.register('token')} />
 
                 <div className="flex flex-col gap-1.5">
-                    <Label htmlFor="email">Email Address</Label>
+                    <Label htmlFor="email">Email address</Label>
                     <Input
                         id="email"
                         type="email"
@@ -75,7 +69,7 @@ export default function ResetPassword({ token, email, valid }: { token: string; 
                 </div>
 
                 <div className="flex flex-col gap-1.5">
-                    <Label htmlFor="password">New Password</Label>
+                    <Label htmlFor="password">New password</Label>
                     <Input
                         id="password"
                         type="password"
@@ -92,7 +86,7 @@ export default function ResetPassword({ token, email, valid }: { token: string; 
                 </div>
 
                 <div className="flex flex-col gap-1.5">
-                    <Label htmlFor="password_confirmation">Confirm New Password</Label>
+                    <Label htmlFor="password_confirmation">Confirm new password</Label>
                     <Input
                         id="password_confirmation"
                         type="password"
@@ -110,7 +104,7 @@ export default function ResetPassword({ token, email, valid }: { token: string; 
                 </div>
 
                 <Button type="submit" className="w-full" disabled={isSubmitting}>
-                    {isSubmitting ? 'Resetting password...' : 'Reset password'}
+                    {isSubmitting ? 'Resetting password…' : 'Reset password'}
                 </Button>
             </form>
         </AuthLayout>

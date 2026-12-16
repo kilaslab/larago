@@ -31,6 +31,35 @@ jobs:
       - name: Pack the template
         run: npm pack --dry-run
 
+  # The published package, not the repository: pack it, unpack it and generate
+  # from it without --source, so a file missing from the tarball fails here.
+  tarball:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: cli/package-lock.json
+      - uses: actions/setup-go@v5
+        with:
+          go-version-file: go.mod
+      - run: npm ci
+        working-directory: cli
+      - name: Pack and unpack
+        run: |
+          npm pack --pack-destination "$RUNNER_TEMP"
+          mkdir "$RUNNER_TEMP/pkg"
+          tar -xzf "$RUNNER_TEMP"/create-larago-*.tgz -C "$RUNNER_TEMP/pkg"
+          npm install --omit=dev --prefix "$RUNNER_TEMP/pkg/package"
+        working-directory: cli
+      - name: Generate from the package, vet and build
+        run: |
+          node "$RUNNER_TEMP/pkg/package/bin/create-larago.js" "$RUNNER_TEMP/app" --template dashboard --frontend react --features verification,two-factor,api-tokens --db sqlite --yes --no-install --no-git
+          cd "$RUNNER_TEMP/app"
+          go vet ./... && go build ./...
+
   smoke:
     name: smoke (${{ matrix.case }})
     runs-on: ubuntu-latest

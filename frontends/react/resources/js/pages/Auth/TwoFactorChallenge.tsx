@@ -76,7 +76,7 @@ export default function TwoFactorChallenge() {
                 )}
 
                 <Button type="submit" className="h-9 w-full" disabled={isSubmitting}>
-                    {isSubmitting ? 'Checking...' : 'Sign in'}
+                    {isSubmitting ? 'Checking…' : 'Sign in'}
                 </Button>
 
                 <button type="button" className="text-sm text-fu-accent-text hover:underline" onClick={toggle}>

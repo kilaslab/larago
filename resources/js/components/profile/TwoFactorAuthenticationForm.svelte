@@ -1,5 +1,6 @@
 <script lang="ts">
     import { Form, page } from '@inertiajs/svelte';
+    import { toast } from 'svelte-sonner';
 
     import ConfirmPasswordDialog from '@/components/profile/ConfirmPasswordDialog.svelte';
     import ProfileSection from '@/components/profile/ProfileSection.svelte';
@@ -20,22 +21,29 @@
     const recoveryCodes = $derived(
         Array.isArray(page.flash?.recoveryCodes) ? (page.flash.recoveryCodes as string[]) : [],
     );
+
+    async function copyCodes() {
+        try {
+            await navigator.clipboard.writeText(recoveryCodes.join('\n'));
+            toast.success('Codes copied.');
+        } catch {
+            toast.error('Copy failed. Select the codes and copy them.');
+        }
+    }
 </script>
 
 <ProfileSection
     title="Two-factor authentication"
-    description="Ask for a code from an authenticator app, as well as your password, when you sign in."
+    description="Require a code from an authenticator app when you sign in."
 >
     <div class="flex flex-col gap-5">
         <div class="flex items-center gap-2">
             {#if twoFactor.enabled}
                 <Badge>On</Badge>
-                <span class="text-sm text-muted-foreground">Sign-ins ask for a code from your app.</span>
             {:else if twoFactor.pending}
                 <Badge variant="secondary">Finish setting up</Badge>
             {:else}
                 <Badge variant="outline">Off</Badge>
-                <span class="text-sm text-muted-foreground">Sign-ins ask only for your password.</span>
             {/if}
         </div>
 
@@ -76,28 +84,31 @@
                             {#if errors.code}<p class="text-xs text-destructive">{errors.code}</p>{/if}
                         </div>
                         <Button type="submit" disabled={processing}>Confirm</Button>
-                        <Button type="button" variant="ghost" onclick={() => (disabling = true)}>Cancel</Button>
+                        <Button type="button" variant="ghost" onclick={() => (disabling = true)}>Cancel setup</Button>
                     {/snippet}
                 </Form>
             </div>
         {/if}
 
         {#if recoveryCodes.length}
-            <div class="flex flex-col gap-2 rounded-lg border border-border bg-muted/40 p-4">
+            <div class="flex flex-col gap-3 rounded-lg border-2 border-border bg-muted/40 p-4">
                 <p class="text-sm font-medium">Your recovery codes</p>
                 <p class="text-xs text-muted-foreground">
                     Store them in your password manager now. Each one signs you in once if you lose your phone, and they
                     won't be shown again.
                 </p>
-                <ul class="grid grid-cols-2 gap-1 font-mono text-sm">
+                <ul class="grid grid-cols-2 gap-1 font-mono text-base">
                     {#each recoveryCodes as code (code)}<li>{code}</li>{/each}
                 </ul>
+                <Button type="button" variant="outline" size="sm" class="self-start" onclick={copyCodes}>
+                    Copy codes
+                </Button>
             </div>
         {/if}
 
         <div class="flex flex-wrap gap-2">
             {#if twoFactor.enabled}
-                <Button variant="outline" onclick={() => (regenerating = true)}>New recovery codes</Button>
+                <Button variant="outline" onclick={() => (regenerating = true)}>Replace recovery codes</Button>
                 <Button variant="destructive" onclick={() => (disabling = true)}>Turn off</Button>
             {:else if !twoFactor.pending}
                 <Button onclick={() => (enabling = true)}>Turn on</Button>
@@ -118,20 +129,20 @@
 />
 <ConfirmPasswordDialog
     bind:open={regenerating}
-    title="Make new recovery codes"
+    title="Replace recovery codes"
     description="Your old recovery codes stop working. Enter your password to continue."
     action="/user/two-factor-recovery-codes"
     method="post"
     destructive={false}
-    confirmLabel="Make new codes"
-    processingLabel="Making codes…"
+    confirmLabel="Replace codes"
+    processingLabel="Replacing…"
 />
 <ConfirmPasswordDialog
     bind:open={disabling}
-    title="Turn off two-factor authentication"
+    title={twoFactor.pending ? 'Cancel setup?' : 'Turn off two-factor authentication'}
     description="Sign-ins will ask only for your password. Enter your password to continue."
     action="/user/two-factor-authentication"
     method="delete"
-    confirmLabel="Turn off"
-    processingLabel="Turning off…"
+    confirmLabel={twoFactor.pending ? 'Cancel setup' : 'Turn off'}
+    processingLabel={twoFactor.pending ? 'Canceling…' : 'Turning off…'}
 />

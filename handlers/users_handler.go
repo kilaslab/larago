@@ -146,6 +146,11 @@ func (h *UserHandler) Update(r *web.Request) *web.Response {
 	if err != nil {
 		return web.Fail(err)
 	}
+	if form.Password != nil {
+		if err := revokeAPITokens(r, user.ID); err != nil {
+			return web.Fail(err)
+		}
+	}
 
 	inertia.Flash(r, "toast", "User updated successfully!")
 

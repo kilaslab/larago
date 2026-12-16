@@ -80,13 +80,17 @@ func (SQLUserRepository) Update(
 	data UpdateUserData,
 ) (models.User, error) {
 	user.Name = data.Name
-	user.Email = data.Email
+	if data.Email != user.Email {
+		user.Email = data.Email
+		user.EmailVerifiedAt = nil
+	}
 	if data.Password != nil {
 		hashedPassword, err := hash.Make(ctx, *data.Password)
 		if err != nil {
 			return models.User{}, err
 		}
 		user.Password = hashedPassword
+		user.RememberToken = nil
 	}
 
 	if err := model.Save(ctx, &user); err != nil {

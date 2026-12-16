@@ -29,14 +29,14 @@ export default function Index({ accessLevels }: { accessLevels: UserAccessLevel[
             <div className="flex flex-col gap-6">
                 <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
                     <div>
-                        <h2 className="text-xl font-semibold tracking-tight">User Access Levels</h2>
+                        <h2 className="text-xl font-semibold tracking-tight">User access levels</h2>
                         <p className="mt-1 text-sm text-muted-foreground">
                             Access levels used to differentiate user roles and sidebar menu visibility.
                         </p>
                     </div>
                     <Link href="/user-access-levels/create" className={buttonVariants()}>
                         <Plus className="size-4" />
-                        Add Access Level
+                        Add access level
                     </Link>
                 </div>
 
@@ -52,7 +52,7 @@ export default function Index({ accessLevels }: { accessLevels: UserAccessLevel[
                             </p>
                             <Link href="/user-access-levels/create" className={buttonVariants({ className: 'mt-5' })}>
                                 <Plus className="size-4" />
-                                Add Access Level
+                                Add access level
                             </Link>
                         </div>
                     ) : (

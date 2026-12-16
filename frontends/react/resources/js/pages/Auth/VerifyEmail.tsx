@@ -1,8 +1,7 @@
-import { Link } from '@inertiajs/react';
+import { Form, Link } from '@inertiajs/react';
 
-import { buttonVariants } from '@/components/ui/button';
+import { Button } from '@/components/ui/button';
 import AuthLayout from '@/layouts/AuthLayout';
-import { cn } from '@/lib/utils';
 
 export default function VerifyEmail({ email }: { email: string }) {
     return (
@@ -32,14 +31,13 @@ export default function VerifyEmail({ email }: { email: string }) {
                 an hour. Didn't get it? Check your spam folder or ask for another one.
             </p>
 
-            <Link
-                href="/email/verification-notification"
-                method="post"
-                as="button"
-                className={cn(buttonVariants(), 'mt-6 w-full')}
-            >
-                Send the link again
-            </Link>
+            <Form action="/email/verification-notification" method="post" className="mt-6">
+                {({ processing }) => (
+                    <Button type="submit" className="w-full" disabled={processing}>
+                        {processing ? 'Sending…' : 'Send the link again'}
+                    </Button>
+                )}
+            </Form>
         </AuthLayout>
     );
 }

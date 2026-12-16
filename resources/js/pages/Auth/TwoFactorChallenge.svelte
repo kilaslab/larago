@@ -49,7 +49,7 @@
             {/if}
 
             <Button type="submit" class="w-full" disabled={processing}>
-                {processing ? 'Checking...' : 'Sign in'}
+                {processing ? 'Checking…' : 'Sign in'}
             </Button>
 
             <button

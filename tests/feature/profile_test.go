@@ -228,6 +228,9 @@ func TestUsersCanUpdateTheirPassword(t *testing.T) {
 	phone := client.NewBrowser()
 	signIn(t, phone, &user, true)
 	before := reload(t, client, user).AuthRememberToken()
+	if _, err := apitokens.Issue(client.Context(), &user, "cli"); err != nil {
+		t.Fatal(err)
+	}
 
 	client.From("/user/profile").Put("/user/password", url.Values{
 		"current_password":      {"wrong-password"},
@@ -256,6 +259,8 @@ func TestUsersCanUpdateTheirPassword(t *testing.T) {
 	// The phone's session and its "remember me" cookie both stop working.
 	phone.Get("/dashboard").AssertRedirect("/login")
 	phone.Get("/dashboard").AssertRedirect("/login")
+	// API tokens are sign-ins too.
+	client.AssertDatabaseMissing("personal_access_tokens", db.Values{"user_id": user.ID})
 }
 
 func TestUsersCanLogOutTheirOtherBrowserSessions(t *testing.T) {

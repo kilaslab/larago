@@ -10,23 +10,17 @@
 
     const schema = z
         .object({
-            name: z
-                .string()
-                .min(1, 'The name field is required.')
-                .max(255, 'The name field must not be greater than 255 characters.'),
+            name: z.string().min(1, 'Enter your name.').max(255, 'Use 255 characters or fewer.'),
             email: z
                 .string()
-                .min(1, 'The email field is required.')
-                .max(255, 'The email field must not be greater than 255 characters.')
-                .pipe(z.email('The email field must be a valid email address.')),
-            password: z
-                .string()
-                .min(1, 'The password field is required.')
-                .min(8, 'The password field must be at least 8 characters.'),
+                .min(1, 'Enter your email address.')
+                .max(255, 'Use 255 characters or fewer.')
+                .pipe(z.email('Enter a valid email address.')),
+            password: z.string().min(1, 'Enter a password.').min(8, 'Use at least 8 characters.'),
             password_confirmation: z.string(),
         })
         .refine((data) => data.password === data.password_confirmation, {
-            message: 'The password confirmation does not match.',
+            message: 'Passwords do not match.',
             path: ['password_confirmation'],
         });
 
@@ -36,7 +30,7 @@
 <AuthLayout heading="Create an account" description="Enter your details below to get started">
     <form onsubmit={form.submitTo('post', '/register')} novalidate class="flex flex-col gap-5">
         <div class="flex flex-col gap-1.5">
-            <Label for="name">Full Name</Label>
+            <Label for="name">Full name</Label>
             <Input
                 id="name"
                 name="name"
@@ -53,7 +47,7 @@
         </div>
 
         <div class="flex flex-col gap-1.5">
-            <Label for="email">Email Address</Label>
+            <Label for="email">Email address</Label>
             <Input
                 id="email"
                 name="email"
@@ -85,7 +79,7 @@
         </div>
 
         <div class="flex flex-col gap-1.5">
-            <Label for="password_confirmation">Confirm Password</Label>
+            <Label for="password_confirmation">Confirm password</Label>
             <Input
                 id="password_confirmation"
                 name="password_confirmation"
@@ -103,7 +97,7 @@
         </div>
 
         <Button type="submit" class="w-full" disabled={form.processing}>
-            {form.processing ? 'Creating account...' : 'Create account'}
+            {form.processing ? 'Creating account…' : 'Create account'}
         </Button>
     </form>
 

@@ -49,7 +49,12 @@
         event.preventDefault();
         form.submit(method, action, {
             preserveScroll: true,
-            onSuccess: () => close(),
+            // processing is still true here (Inertia clears it in onFinish),
+            // so close() would return early.
+            onSuccess: () => {
+                open = false;
+                form.clearErrors();
+            },
             onFinish: () => form.reset('password'),
         });
     }
@@ -69,13 +74,12 @@
             </Dialog.Header>
 
             <div class="flex flex-col gap-1.5">
-                <Label for={`${id}-password`}>Password</Label>
+                <Label for={`${id}-password`}>Current password</Label>
                 <Input
                     id={`${id}-password`}
                     type="password"
                     required
                     autocomplete="current-password"
-                    placeholder="Your current password"
                     bind:ref={input}
                     bind:value={form.password}
                     aria-invalid={Boolean(form.errors.password)}

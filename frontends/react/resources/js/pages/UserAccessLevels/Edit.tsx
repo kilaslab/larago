@@ -13,21 +13,17 @@ import type { UserAccessLevel } from '@/types/sidebar-menu';
 
 // Mirrors UpdateUserAccessLevel in handlers/user_access_levels_handler.go.
 const schema = z.object({
-    name: z
-        .string()
-        .trim()
-        .min(1, 'The name field is required.')
-        .max(255, 'The name may not be greater than 255 characters.'),
+    name: z.string().trim().min(1, 'Enter a name.').max(255, 'The name may not be greater than 255 characters.'),
     slug: z
         .string()
         .trim()
-        .min(1, 'The slug field is required.')
+        .min(1, 'Enter a slug.')
         .max(100, 'The slug may not be greater than 100 characters.')
         .toLowerCase(),
     level: z
-        .number({ error: 'The level field must be a number.' })
-        .int('The level field must be an integer.')
-        .min(0, 'The level must be at least 0.'),
+        .number({ error: 'Enter a level as a number.' })
+        .int('Level must be a whole number.')
+        .min(0, 'Level must be 0 or more.'),
     description: z.string().max(500, 'The description may not be greater than 500 characters.'),
 });
 
@@ -52,13 +48,13 @@ export default function Edit({ accessLevel }: { accessLevel: UserAccessLevel }) 
                         className="inline-flex items-center gap-1.5 text-sm text-muted-foreground hover:text-foreground"
                     >
                         <ArrowLeft className="size-4" />
-                        Back to User Access Levels
+                        Back to user access levels
                     </Link>
                 </div>
 
                 <div className="rounded-xl border border-border bg-card p-6 shadow-xs">
                     <div>
-                        <h2 className="text-lg font-semibold tracking-tight">Edit Access Level</h2>
+                        <h2 className="text-lg font-semibold tracking-tight">Edit access level</h2>
                         <p className="mt-1 text-sm text-muted-foreground">
                             Update details for <span className="font-medium text-foreground">{accessLevel.name}</span>.
                         </p>
@@ -137,7 +133,7 @@ export default function Edit({ accessLevel }: { accessLevel: UserAccessLevel }) 
                                 Cancel
                             </Link>
                             <Button type="submit" disabled={isSubmitting}>
-                                {isSubmitting ? 'Saving...' : 'Save Changes'}
+                                {isSubmitting ? 'Saving…' : 'Save changes'}
                             </Button>
                         </div>
                     </form>

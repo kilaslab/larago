@@ -13,18 +13,13 @@
     let { user }: { user: User } = $props();
 
     const schema = z.object({
-        name: z
-            .string()
-            .min(1, 'The name field is required.')
-            .max(255, 'The name field must not be greater than 255 characters.'),
+        name: z.string().min(1, 'Enter a name.').max(255, 'Use 255 characters or fewer.'),
         email: z
             .string()
-            .min(1, 'The email field is required.')
-            .max(255, 'The email field must not be greater than 255 characters.')
-            .pipe(z.email('The email field must be a valid email address.')),
-        password: z
-            .string()
-            .refine((value) => value === '' || value.length >= 8, 'The password field must be at least 8 characters.'),
+            .min(1, 'Enter an email address.')
+            .max(255, 'Use 255 characters or fewer.')
+            .pipe(z.email('Enter a valid email address.')),
+        password: z.string().refine((value) => value === '' || value.length >= 8, 'Use at least 8 characters.'),
     });
 
     const form = useZodForm(schema, () => ({ name: user.name, email: user.email, password: '' }));
@@ -43,13 +38,13 @@
                 class="inline-flex items-center gap-1.5 text-sm text-muted-foreground hover:text-foreground"
             >
                 <ArrowLeft class="size-4" />
-                Back to Users
+                Back to users
             </Link>
         </div>
 
         <div class="rounded-xl border border-border bg-card p-6 shadow-xs">
             <div>
-                <h2 class="text-lg font-semibold tracking-tight">Edit User</h2>
+                <h2 class="text-lg font-semibold tracking-tight">Edit user</h2>
                 <p class="mt-1 text-sm text-muted-foreground">Update account details for {user.name}.</p>
             </div>
 
@@ -59,7 +54,7 @@
                 class="mt-6 flex flex-col gap-5"
             >
                 <div class="flex flex-col gap-1.5">
-                    <Label for="name">Full Name</Label>
+                    <Label for="name">Full name</Label>
                     <Input
                         id="name"
                         name="name"
@@ -73,7 +68,7 @@
                 </div>
 
                 <div class="flex flex-col gap-1.5">
-                    <Label for="email">Email Address</Label>
+                    <Label for="email">Email address</Label>
                     <Input
                         id="email"
                         name="email"
@@ -88,7 +83,7 @@
 
                 <div class="flex flex-col gap-1.5">
                     <Label for="password">
-                        New Password <span class="font-normal text-muted-foreground">(optional)</span>
+                        New password <span class="font-normal text-muted-foreground">(optional)</span>
                     </Label>
                     <Input
                         id="password"
@@ -105,7 +100,7 @@
                 <div class="flex items-center justify-end gap-2.5 border-t border-border pt-5">
                     <Link href="/users" class={buttonVariants({ variant: 'outline' })}>Cancel</Link>
                     <Button type="submit" disabled={form.processing}>
-                        {form.processing ? 'Saving...' : 'Save Changes'}
+                        {form.processing ? 'Saving…' : 'Save changes'}
                     </Button>
                 </div>
             </form>

@@ -161,8 +161,10 @@ func (h *AuthHandler) Register(r *web.Request) *web.Response {
 	}
 
 	// @lgs-if verification
+	// The account exists now, so a mail failure must not look like a failed
+	// sign-up. The next page lets the user ask for a new link.
 	if err := auth.SendVerificationLink(r, &user); err != nil {
-		return web.Fail(err)
+		r.Report(err)
 	}
 	// @lgs-end
 

@@ -135,6 +135,7 @@ const COMMAND_FILES = [
     'README.md',
     'AGENTS.md',
     'main.go',
+    'eslint.config.js',
     'bootstrap/assets.go',
     '.agents/skills/inertia-frontend/SKILL.md',
     '.agents/skills/svelte-code-writer/SKILL.md',

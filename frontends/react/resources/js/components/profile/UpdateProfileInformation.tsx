@@ -10,11 +10,8 @@ import type { User } from '@/types/user';
 import ProfileSection from './ProfileSection';
 
 const schema = z.object({
-    name: z.string().trim().min(1, 'The name field is required.').max(255),
-    email: z
-        .string()
-        .min(1, 'The email field is required.')
-        .pipe(z.email('The email field must be a valid email address.')),
+    name: z.string().trim().min(1, 'Enter your name.').max(255),
+    email: z.string().min(1, 'Enter your email address.').pipe(z.email('Enter a valid email address.')),
 });
 
 export default function UpdateProfileInformation({ user }: { user: User }) {
@@ -77,7 +74,7 @@ export default function UpdateProfileInformation({ user }: { user: User }) {
 
                 <div className="flex justify-end border-t border-border pt-5">
                     <Button type="submit" disabled={isSubmitting}>
-                        {isSubmitting ? 'Saving...' : 'Save'}
+                        {isSubmitting ? 'Saving…' : 'Save'}
                     </Button>
                 </div>
             </form>

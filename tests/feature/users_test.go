@@ -13,6 +13,7 @@ import (
 	"go.laravel.com/webtest"
 
 	"app/database/factories"
+	"app/handlers/apitokens"
 	"app/models"
 	"app/tests"
 )
@@ -166,10 +167,29 @@ func TestUsersUpdateModifiesUserAndIgnoresOwnEmail(t *testing.T) {
 		"email": "original@example.com",
 	})
 
+	client.AssertDatabaseMissing("users", db.Values{"id": user.ID, "email_verified_at": nil})
+
 	client.ActingAs(&user).Put(fmt.Sprintf("/users/%d", user.ID), url.Values{
 		"name":  {"Updated Name"},
 		"email": {other.Email},
 	}).AssertInvalid("email")
+
+	// A new password ends the user's API tokens and "remember me" cookies, and
+	// a new address is not verified yet.
+	if _, err := apitokens.Issue(client.Context(), &other, "cli"); err != nil {
+		t.Fatal(err)
+	}
+	if err := model.Update(client.Context(), &other, db.Values{"remember_token": "old-token"}); err != nil {
+		t.Fatal(err)
+	}
+	client.ActingAs(&user).Put(fmt.Sprintf("/users/%d", other.ID), url.Values{
+		"name":                  {other.Name},
+		"email":                 {"moved@example.com"},
+		"password":              {"new-secret-123"},
+		"password_confirmation": {"new-secret-123"},
+	}).AssertRedirect("/users")
+	client.AssertDatabaseMissing("personal_access_tokens", db.Values{"user_id": other.ID})
+	client.AssertDatabaseHas("users", db.Values{"id": other.ID, "email": "moved@example.com", "email_verified_at": nil, "remember_token": nil})
 }
 
 func TestUsersDestroyDeletesUser(t *testing.T) {

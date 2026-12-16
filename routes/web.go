@@ -71,8 +71,6 @@ func Web(route *routing.Router, cfg *config.Config) {
 		route.Delete("/user", accountHandler.Destroy).Name("current-user.destroy").Middleware(throttle(6, "password-confirm"))
 
 		// @lgs-if two-factor
-		route.Post("/user/two-factor-authentication", twoFactorHandler.Enable).Name("two-factor.enable").Middleware(throttle(6, "password-confirm"))
-		route.Post("/user/confirmed-two-factor-authentication", twoFactorHandler.Confirm).Name("two-factor.confirm").Middleware(throttle(6, "password-confirm"))
 		route.Delete("/user/two-factor-authentication", twoFactorHandler.Disable).Name("two-factor.disable").Middleware(throttle(6, "password-confirm"))
 		route.Post("/user/two-factor-recovery-codes", twoFactorHandler.RegenerateRecoveryCodes).Name("two-factor.recovery-codes").Middleware(throttle(6, "password-confirm"))
 		// @lgs-end
@@ -92,6 +90,13 @@ func Web(route *routing.Router, cfg *config.Config) {
 			return web.RedirectRoute("dashboard")
 		})
 		route.Get("/dashboard", dashboardHandler.Show).Name("dashboard")
+
+		// @lgs-if two-factor
+		// Turning two-factor on needs a verified address, so whoever signed up
+		// with someone else's email cannot lock the real owner out.
+		route.Post("/user/two-factor-authentication", twoFactorHandler.Enable).Name("two-factor.enable").Middleware(throttle(6, "password-confirm"))
+		route.Post("/user/confirmed-two-factor-authentication", twoFactorHandler.Confirm).Name("two-factor.confirm").Middleware(throttle(6, "password-confirm"))
+		// @lgs-end
 
 		// @lgs-if api-tokens
 		route.Get("/user/api-tokens", apiTokenHandler.Index).Name("api-tokens.index")

@@ -19,23 +19,11 @@ const NO_PARENT = 'none';
 // Mirrors StoreSidebarMenu in handlers/sidebar_menus_handler.go.
 const schema = z.object({
     parent_id: z.number().int().nullable(),
-    label: z
-        .string()
-        .trim()
-        .min(1, 'The label field is required.')
-        .max(255, 'The label may not be greater than 255 characters.'),
-    href: z
-        .string()
-        .trim()
-        .min(1, 'The href field is required.')
-        .max(255, 'The href may not be greater than 255 characters.'),
-    icon: z
-        .string()
-        .trim()
-        .min(1, 'The icon field is required.')
-        .max(100, 'The icon may not be greater than 100 characters.'),
+    label: z.string().trim().min(1, 'Enter a label.').max(255, 'The label may not be greater than 255 characters.'),
+    href: z.string().trim().min(1, 'Enter an href.').max(255, 'The href may not be greater than 255 characters.'),
+    icon: z.string().trim().min(1, 'Choose an icon.').max(100, 'The icon may not be greater than 100 characters.'),
     active_prefix: z.string().max(255, 'The active prefix may not be greater than 255 characters.'),
-    sort_order: z.number().int().min(0, 'The sort order must be at least 0.'),
+    sort_order: z.number({ error: 'Enter a sort order.' }).int().min(0, 'Sort order must be 0 or more.'),
     is_active: z.boolean(),
     access_level_ids: z.array(z.number().int()),
 });
@@ -70,13 +58,13 @@ export default function Create({
                         className="inline-flex items-center gap-1.5 text-sm text-muted-foreground hover:text-foreground"
                     >
                         <ArrowLeft className="size-4" />
-                        Back to Sidebar Menus
+                        Back to sidebar menus
                     </Link>
                 </div>
 
                 <div className="rounded-xl border border-border bg-card p-6 shadow-xs">
                     <div>
-                        <h2 className="text-lg font-semibold tracking-tight">New Sidebar Menu</h2>
+                        <h2 className="text-lg font-semibold tracking-tight">New sidebar menu</h2>
                         <p className="mt-1 text-sm text-muted-foreground">
                             Add a navigation item and choose which user access levels can view it.
                         </p>
@@ -121,7 +109,7 @@ export default function Create({
                         <div className="grid gap-5 sm:grid-cols-2">
                             <div className="flex flex-col gap-1.5">
                                 <Label htmlFor="parent_id">
-                                    Parent Menu <span className="font-normal text-muted-foreground">(optional)</span>
+                                    Parent menu <span className="font-normal text-muted-foreground">(optional)</span>
                                 </Label>
                                 <Controller
                                     control={form.control}
@@ -156,12 +144,12 @@ export default function Create({
                             </div>
 
                             <div className="flex flex-col gap-1.5">
-                                <Label htmlFor="sort_order">Sort Order</Label>
+                                <Label htmlFor="sort_order">Sort order</Label>
                                 <Input
                                     id="sort_order"
                                     type="number"
                                     min={0}
-                                    {...form.register('sort_order', { setValueAs: (value) => Number(value) || 0 })}
+                                    {...form.register('sort_order', { valueAsNumber: true })}
                                     className="h-9"
                                 />
                                 {errors.sort_order && (
@@ -172,7 +160,7 @@ export default function Create({
 
                         <div className="flex flex-col gap-1.5">
                             <Label htmlFor="active_prefix">
-                                Active URL Prefix <span className="font-normal text-muted-foreground">(optional)</span>
+                                Active URL prefix <span className="font-normal text-muted-foreground">(optional)</span>
                             </Label>
                             <Input
                                 id="active_prefix"
@@ -221,7 +209,7 @@ export default function Create({
 
                         <div className="flex flex-col gap-2">
                             <span className="text-sm font-medium">
-                                User Access Levels{' '}
+                                User access levels{' '}
                                 <span className="font-normal text-muted-foreground">
                                     (leave unchecked to allow all)
                                 </span>
@@ -273,7 +261,7 @@ export default function Create({
                                 Cancel
                             </Link>
                             <Button type="submit" disabled={isSubmitting}>
-                                {isSubmitting ? 'Creating...' : 'Create Menu'}
+                                {isSubmitting ? 'Creating…' : 'Create menu'}
                             </Button>
                         </div>
                     </form>

@@ -8,10 +8,7 @@ import AuthLayout from '@/layouts/AuthLayout';
 import { submitTo, useZodForm } from '@/lib/form';
 
 const schema = z.object({
-    email: z
-        .string()
-        .min(1, 'The email field is required.')
-        .pipe(z.email('The email field must be a valid email address.')),
+    email: z.string().min(1, 'Enter your email address.').pipe(z.email('Enter a valid email address.')),
 });
 
 export default function ForgotPassword() {
@@ -37,7 +34,7 @@ export default function ForgotPassword() {
                 className="flex flex-col gap-5"
             >
                 <div className="flex flex-col gap-1.5">
-                    <Label htmlFor="email">Email Address</Label>
+                    <Label htmlFor="email">Email address</Label>
                     <Input
                         id="email"
                         type="email"
@@ -53,7 +50,7 @@ export default function ForgotPassword() {
                 </div>
 
                 <Button type="submit" className="w-full" disabled={isSubmitting}>
-                    {isSubmitting ? 'Sending link...' : 'Email password reset link'}
+                    {isSubmitting ? 'Sending link…' : 'Email password reset link'}
                 </Button>
             </form>
         </AuthLayout>

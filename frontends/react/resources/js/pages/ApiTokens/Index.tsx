@@ -1,6 +1,7 @@
 import { router, usePage } from '@inertiajs/react';
 import { useState } from 'react';
 import { Controller } from 'react-hook-form';
+import { toast } from 'sonner';
 import { z } from 'zod';
 
 import ProfileSection from '@/components/profile/ProfileSection';
@@ -28,8 +29,8 @@ type Props = {
 };
 
 const schema = z.object({
-    name: z.string().trim().min(1, 'The name field is required.').max(255),
-    abilities: z.array(z.string()),
+    name: z.string().trim().min(1, 'Enter a name.').max(255),
+    abilities: z.array(z.string()).min(1, 'Pick at least one permission.'),
 });
 
 function toggle(list: string[], ability: string, checked: boolean) {
@@ -125,8 +126,12 @@ export default function Index(props: Props) {
 
     async function copy() {
         if (!shownToken) return;
-        await navigator.clipboard.writeText(shownToken);
-        setCopied(true);
+        try {
+            await navigator.clipboard.writeText(shownToken);
+            setCopied(true);
+        } catch {
+            toast.error('Copy failed. Select the token and copy it.');
+        }
     }
 
     return (
@@ -134,9 +139,6 @@ export default function Index(props: Props) {
             <div className="mx-auto flex max-w-5xl flex-col gap-10">
                 <div>
                     <h1 className="text-2xl font-medium tracking-[-0.03em]">API tokens</h1>
-                    <p className="mt-1 text-sm text-fu-muted">
-                        Let scripts and other apps use the API as you, with only the permissions you give them.
-                    </p>
                 </div>
 
                 <ProfileSection
@@ -179,11 +181,12 @@ export default function Index(props: Props) {
                                     />
                                 )}
                             />
+                            {errors.abilities && <p className="text-xs text-destructive">{errors.abilities.message}</p>}
                         </fieldset>
 
                         <div className="flex justify-end border-t border-border pt-5">
                             <Button type="submit" disabled={isSubmitting}>
-                                {isSubmitting ? 'Creating...' : 'Create token'}
+                                {isSubmitting ? 'Creating…' : 'Create token'}
                             </Button>
                         </div>
                     </form>
@@ -226,7 +229,12 @@ export default function Index(props: Props) {
             </div>
 
             <Dialog open={shownToken !== null} onOpenChange={(open) => !open && setShownToken(null)}>
-                <DialogContent className="sm:max-w-lg">
+                <DialogContent
+                    showCloseButton={false}
+                    className="sm:max-w-lg"
+                    onInteractOutside={(event) => event.preventDefault()}
+                    onEscapeKeyDown={(event) => event.preventDefault()}
+                >
                     <DialogHeader>
                         <DialogTitle>Your new API token</DialogTitle>
                         <DialogDescription>
@@ -255,7 +263,7 @@ export default function Index(props: Props) {
                             Cancel
                         </Button>
                         <Button onClick={saveAbilities} disabled={saving}>
-                            {saving ? 'Saving...' : 'Save'}
+                            {saving ? 'Saving…' : 'Save'}
                         </Button>
                     </DialogFooter>
                 </DialogContent>
@@ -266,7 +274,7 @@ export default function Index(props: Props) {
                     <DialogHeader>
                         <DialogTitle>Delete API token?</DialogTitle>
                         <DialogDescription>
-                            Anything using {deleting?.name} will be signed out of the API straight away.
+                            Apps that use &quot;{deleting?.name}&quot; stop working at once.
                         </DialogDescription>
                     </DialogHeader>
                     <DialogFooter>
@@ -274,7 +282,7 @@ export default function Index(props: Props) {
                             Cancel
                         </Button>
                         <Button variant="destructive" onClick={destroy} disabled={removing}>
-                            {removing ? 'Deleting...' : 'Delete'}
+                            {removing ? 'Deleting…' : 'Delete'}
                         </Button>
                     </DialogFooter>
                 </DialogContent>

@@ -61,6 +61,9 @@ func (h *PasswordHandler) Update(r *web.Request) *web.Response {
 	if err := rotateRememberToken(r); err != nil {
 		return web.Fail(err)
 	}
+	if err := revokeAPITokens(r, models.CurrentUser(r).ID); err != nil {
+		return web.Fail(err)
+	}
 
 	inertia.Flash(r, "toast", "Password updated. Your other browser sessions have been logged out.")
 

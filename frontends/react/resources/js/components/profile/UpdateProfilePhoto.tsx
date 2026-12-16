@@ -78,7 +78,7 @@ export default function UpdateProfilePhoto({ user }: { user: User }) {
                         {preview ? (
                             <>
                                 <Button type="button" onClick={save} disabled={busy !== null}>
-                                    {busy === 'saving' ? 'Uploading...' : 'Save photo'}
+                                    {busy === 'saving' ? 'Uploading…' : 'Save photo'}
                                 </Button>
                                 <Button type="button" variant="outline" onClick={cancel} disabled={busy !== null}>
                                     Cancel
@@ -91,7 +91,7 @@ export default function UpdateProfilePhoto({ user }: { user: User }) {
                                 </Button>
                                 {user.profile_photo_url && (
                                     <Button type="button" variant="ghost" onClick={remove} disabled={busy !== null}>
-                                        {busy === 'removing' ? 'Removing...' : 'Remove photo'}
+                                        {busy === 'removing' ? 'Removing…' : 'Remove photo'}
                                     </Button>
                                 )}
                             </>

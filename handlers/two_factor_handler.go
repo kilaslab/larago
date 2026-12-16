@@ -30,7 +30,8 @@ import (
 // enter their password again.
 const twoFactorLoginTimeout = 10 * time.Minute
 
-var twoFactorLimit = rate.PerMinute(5)
+// Five guesses a minute, and fifty a day so a slow guesser cannot keep going.
+var twoFactorLimits = []rate.Limit{rate.PerMinute(5), rate.PerDay(50)}
 
 type TwoFactorHandler struct{}
 
@@ -70,17 +71,15 @@ func (h *TwoFactorHandler) Enable(r *web.Request) *web.Response {
 		return web.Back()
 	}
 
-	codes, hashes := twofactor.NewRecoveryCodes()
+	// The recovery codes come with Confirm, so a reload or a wrong code here
+	// cannot lose them.
 	if err := model.Update(r, user, db.Values{
 		"two_factor_secret":         twofactor.NewSecret(),
-		"two_factor_recovery_codes": hashes,
+		"two_factor_recovery_codes": nil,
 		"two_factor_confirmed_at":   nil,
 	}); err != nil {
 		return web.Fail(err)
 	}
-
-	// Only hashes are stored, so this is the one time the codes can be shown.
-	inertia.Flash(r, "recoveryCodes", codes)
 
 	return web.Back()
 }
@@ -104,10 +103,16 @@ func (h *TwoFactorHandler) Confirm(r *web.Request) *web.Response {
 		return web.Invalid("code", "That code didn't match. Check the time on your phone and try again.")
 	}
 
-	if err := model.Update(r, user, db.Values{"two_factor_confirmed_at": date.Now(r)}); err != nil {
+	codes, hashes := twofactor.NewRecoveryCodes()
+	if err := model.Update(r, user, db.Values{
+		"two_factor_recovery_codes": hashes,
+		"two_factor_confirmed_at":   date.Now(r),
+	}); err != nil {
 		return web.Fail(err)
 	}
 
+	// Only hashes are stored, so this is the one time the codes can be shown.
+	inertia.Flash(r, "recoveryCodes", codes)
 	inertia.Flash(r, "toast", "Two-factor authentication is on.")
 
 	return web.Back()
@@ -153,6 +158,10 @@ func (h *TwoFactorHandler) RegenerateRecoveryCodes(r *web.Request) *web.Response
 
 func (h *TwoFactorHandler) ShowChallenge(r *web.Request) *web.Response {
 	if _, err := pendingTwoFactorUser(r); err != nil {
+		if !errors.Is(err, errNoPendingLogin) {
+			return web.Fail(err)
+		}
+
 		return web.RedirectRoute("login")
 	}
 
@@ -169,6 +178,9 @@ func (h *TwoFactorHandler) Challenge(r *web.Request) *web.Response {
 
 	user, err := pendingTwoFactorUser(r)
 	if err != nil {
+		if !errors.Is(err, errNoPendingLogin) {
+			return web.Fail(err)
+		}
 		inertia.Flash(r, "status", "Your sign-in timed out. Please sign in again.")
 
 		return web.RedirectRoute("login")
@@ -221,8 +233,11 @@ func pendingTwoFactorUser(r *web.Request) (*models.User, error) {
 	}
 
 	user, err := model.Query[models.User]().WhereEq("id", id).First(r)
-	if err != nil || !user.HasTwoFactor() {
+	if db.IsNotFound(err) || (err == nil && !user.HasTwoFactor()) {
 		return nil, errNoPendingLogin
+	}
+	if err != nil {
+		return nil, err
 	}
 
 	// A password reset or change since the first step ends the waiting sign-in.
@@ -250,7 +265,7 @@ func passwordFingerprint(user *models.User) string {
 // comes from, so the web and API sign-ins share one budget of guesses.
 func verifySecondFactor(r *web.Request, user *models.User, code, recoveryCode, field string) *web.Response {
 	key := "two-factor:" + user.AuthIdentifier()
-	if _, err := rate.Attempt(r, key, twoFactorLimit); err != nil {
+	if _, err := rate.Attempt(r, key, twoFactorLimits[0], twoFactorLimits[1:]...); err != nil {
 		if tooMany, ok := errors.AsType[*rate.TooManyAttemptsError](err); ok {
 			return web.Fail(tooMany.On(field, "Too many attempts. Please try again later."))
 		}

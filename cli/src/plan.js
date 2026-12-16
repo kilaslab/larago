@@ -1,7 +1,7 @@
 // What each choice removes from the template. Paths are relative to the
 // project root; a directory removes everything under it.
 
-const MAINTAINER_ONLY = ['cli', 'site', 'frontends', '.github/workflows/cli.yml', '.github/workflows/cli-publish.yml', '.github/workflows/site.yml'];
+const MAINTAINER_ONLY = ['cli', 'site', 'frontends', '.github/workflows/cli.yml', '.github/workflows/cli-publish.yml', '.github/workflows/site.yml', '.github/workflows/screenshots.yml'];
 
 const DASHBOARD_ONLY = [
     'handlers/users_handler.go',

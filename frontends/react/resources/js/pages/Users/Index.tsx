@@ -60,14 +60,14 @@ export default function Index({ users, filters }: { users: PaginatedUsers; filte
                 {/* Page Header */}
                 <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
                     <div>
-                        <h2 className="text-xl font-semibold tracking-tight">User Management</h2>
+                        <h2 className="text-xl font-semibold tracking-tight">User management</h2>
                         <p className="mt-1 text-sm text-muted-foreground">
                             Create, view, edit, and remove user accounts.
                         </p>
                     </div>
                     <Link href="/users/create" className={buttonVariants()}>
                         <UserPlus className="size-4" />
-                        Add User
+                        Add user
                     </Link>
                 </div>
 
@@ -79,7 +79,7 @@ export default function Index({ users, filters }: { users: PaginatedUsers; filte
                             type="text"
                             value={search}
                             onChange={(event) => setSearch(event.target.value)}
-                            placeholder="Search by name or email..."
+                            placeholder="Search by name or email…"
                             className="h-9 pr-8 pl-9"
                         />
                         {search && (
@@ -114,12 +114,12 @@ export default function Index({ users, filters }: { users: PaginatedUsers; filte
                             <div className="mt-5 flex items-center gap-2.5">
                                 {filters.search && (
                                     <Button type="button" variant="outline" onClick={handleClearSearch}>
-                                        Clear Search
+                                        Clear search
                                     </Button>
                                 )}
                                 <Link href="/users/create" className={buttonVariants()}>
                                     <UserPlus className="size-4" />
-                                    Add User
+                                    Add user
                                 </Link>
                             </div>
                         </div>
@@ -224,8 +224,8 @@ export default function Index({ users, filters }: { users: PaginatedUsers; filte
 
             <ConfirmDeleteDialog
                 open={userToDelete !== null}
-                title="Delete User"
-                confirmLabel="Delete User"
+                title="Delete user"
+                confirmLabel="Delete user"
                 processing={deleting}
                 onConfirm={confirmDelete}
                 onCancel={() => setUserToDelete(null)}

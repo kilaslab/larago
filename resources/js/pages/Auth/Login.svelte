@@ -9,11 +9,8 @@
     import { useZodForm } from '@/lib/form.svelte';
 
     const schema = z.object({
-        email: z
-            .string()
-            .min(1, 'The email field is required.')
-            .pipe(z.email('The email field must be a valid email address.')),
-        password: z.string().min(1, 'The password field is required.'),
+        email: z.string().min(1, 'Enter your email address.').pipe(z.email('Enter a valid email address.')),
+        password: z.string().min(1, 'Enter your password.'),
     });
 
     const form = useZodForm(schema, { email: '', password: '' });

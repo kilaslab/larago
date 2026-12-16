@@ -314,14 +314,14 @@
         <!-- Page Header -->
         <div class="flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
             <div>
-                <h2 class="text-xl font-semibold tracking-tight">Sidebar Menus</h2>
+                <h2 class="text-xl font-semibold tracking-tight">Sidebar menus</h2>
                 <p class="mt-1 text-sm text-muted-foreground">
                     Drag and drop cards to reorder top-level menus or submenus, and assign access levels.
                 </p>
             </div>
             <Link href="/sidebar-menus/create" class={buttonVariants()}>
                 <Plus class="size-4" />
-                Add Menu
+                Add menu
             </Link>
         </div>
 
@@ -335,7 +335,7 @@
                     <Input
                         type="text"
                         bind:value={search}
-                        placeholder="Search by label or href..."
+                        placeholder="Search by label or href…"
                         class="h-9 pr-8 pl-9"
                     />
                     {#if search}
@@ -356,7 +356,7 @@
                 <p class="text-xs text-muted-foreground">Clear search to drag and reorder items.</p>
             {:else}
                 <p class="text-xs text-muted-foreground">
-                    {reordering ? 'Saving new order...' : `${items.length} menu item(s)`}
+                    {reordering ? 'Saving new order…' : `${items.length} menu item(s)`}
                 </p>
             {/if}
         </div>
@@ -377,11 +377,11 @@
                 </p>
                 <div class="mt-5 flex items-center gap-2.5">
                     {#if filters.search}
-                        <Button variant="outline" onclick={handleClearSearch}>Clear Search</Button>
+                        <Button variant="outline" onclick={handleClearSearch}>Clear search</Button>
                     {/if}
                     <Link href="/sidebar-menus/create" class={buttonVariants()}>
                         <Plus class="size-4" />
-                        Add Menu
+                        Add menu
                     </Link>
                 </div>
             </div>
@@ -409,8 +409,8 @@
 
     <ConfirmDeleteDialog
         open={menuToDelete !== null}
-        title="Delete Sidebar Menu"
-        confirmLabel="Delete Menu"
+        title="Delete sidebar menu"
+        confirmLabel="Delete menu"
         processing={deleting}
         onConfirm={confirmDelete}
         onCancel={() => (menuToDelete = null)}

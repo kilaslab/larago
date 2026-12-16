@@ -42,7 +42,7 @@ export default function Show({ user }: { user: User }) {
                         className="inline-flex items-center gap-1.5 text-sm text-muted-foreground hover:text-foreground"
                     >
                         <ArrowLeft className="size-4" />
-                        Back to Users
+                        Back to users
                     </Link>
 
                     <div className="flex items-center gap-2">
@@ -86,7 +86,7 @@ export default function Show({ user }: { user: User }) {
                         </div>
                         <div>
                             <dt className="text-xs font-medium tracking-wider text-muted-foreground uppercase">
-                                Email Verified At
+                                Email verified at
                             </dt>
                             <dd className="mt-1 text-sm">
                                 {user.email_verified_at ? formatDateTime(user.email_verified_at) : 'Not verified'}
@@ -94,13 +94,13 @@ export default function Show({ user }: { user: User }) {
                         </div>
                         <div>
                             <dt className="text-xs font-medium tracking-wider text-muted-foreground uppercase">
-                                Created At
+                                Created at
                             </dt>
                             <dd className="mt-1 text-sm">{formatDateTime(user.created_at)}</dd>
                         </div>
                         <div>
                             <dt className="text-xs font-medium tracking-wider text-muted-foreground uppercase">
-                                Last Updated
+                                Last updated
                             </dt>
                             <dd className="mt-1 text-sm">{formatDateTime(user.updated_at)}</dd>
                         </div>
@@ -110,8 +110,8 @@ export default function Show({ user }: { user: User }) {
 
             <ConfirmDeleteDialog
                 open={confirmingDelete}
-                title="Delete User"
-                confirmLabel="Delete User"
+                title="Delete user"
+                confirmLabel="Delete user"
                 processing={deleting}
                 onConfirm={handleDelete}
                 onCancel={() => setConfirmingDelete(false)}

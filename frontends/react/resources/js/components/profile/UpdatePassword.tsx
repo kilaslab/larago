@@ -9,15 +9,12 @@ import ProfileSection from './ProfileSection';
 
 const schema = z
     .object({
-        current_password: z.string().min(1, 'The current password field is required.'),
-        password: z
-            .string()
-            .min(1, 'The password field is required.')
-            .min(8, 'The password field must be at least 8 characters.'),
+        current_password: z.string().min(1, 'Enter your current password.'),
+        password: z.string().min(1, 'Enter a password.').min(8, 'Use at least 8 characters.'),
         password_confirmation: z.string(),
     })
     .refine((data) => data.password === data.password_confirmation, {
-        message: 'The password confirmation does not match.',
+        message: 'Passwords do not match.',
         path: ['password_confirmation'],
     });
 
@@ -90,7 +87,7 @@ export default function UpdatePassword() {
 
                 <div className="flex justify-end border-t border-border pt-5">
                     <Button type="submit" disabled={isSubmitting}>
-                        {isSubmitting ? 'Updating...' : 'Update password'}
+                        {isSubmitting ? 'Updating…' : 'Update password'}
                     </Button>
                 </div>
             </form>

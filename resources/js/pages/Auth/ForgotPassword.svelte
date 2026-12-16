@@ -9,10 +9,7 @@
     import { useZodForm } from '@/lib/form.svelte';
 
     const schema = z.object({
-        email: z
-            .string()
-            .min(1, 'The email field is required.')
-            .pipe(z.email('The email field must be a valid email address.')),
+        email: z.string().min(1, 'Enter your email address.').pipe(z.email('Enter a valid email address.')),
     });
 
     const form = useZodForm(schema, { email: '' });
@@ -21,7 +18,7 @@
 <AuthLayout heading="Reset your password" description="Enter your email address and we will send you a reset link">
     <form onsubmit={form.submitTo('post', '/forgot-password')} novalidate class="flex flex-col gap-5">
         <div class="flex flex-col gap-1.5">
-            <Label for="email">Email Address</Label>
+            <Label for="email">Email address</Label>
             <Input
                 id="email"
                 name="email"
@@ -38,7 +35,7 @@
         </div>
 
         <Button type="submit" class="w-full" disabled={form.processing}>
-            {form.processing ? 'Sending link...' : 'Email password reset link'}
+            {form.processing ? 'Sending link…' : 'Email password reset link'}
         </Button>
     </form>
 

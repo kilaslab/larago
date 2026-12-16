@@ -62,12 +62,12 @@
         <!-- Page Header -->
         <div class="flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
             <div>
-                <h2 class="text-xl font-semibold tracking-tight">User Management</h2>
+                <h2 class="text-xl font-semibold tracking-tight">User management</h2>
                 <p class="mt-1 text-sm text-muted-foreground">Create, view, edit, and remove user accounts.</p>
             </div>
             <Link href="/users/create" class={buttonVariants()}>
                 <UserPlus class="size-4" />
-                Add User
+                Add user
             </Link>
         </div>
 
@@ -77,7 +77,7 @@
                 <Search
                     class="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-muted-foreground"
                 />
-                <Input type="text" bind:value={search} placeholder="Search by name or email..." class="h-9 pr-8 pl-9" />
+                <Input type="text" bind:value={search} placeholder="Search by name or email…" class="h-9 pr-8 pl-9" />
                 {#if search}
                     <button
                         type="button"
@@ -107,11 +107,11 @@
                     </p>
                     <div class="mt-5 flex items-center gap-2.5">
                         {#if filters.search}
-                            <Button variant="outline" onclick={handleClearSearch}>Clear Search</Button>
+                            <Button variant="outline" onclick={handleClearSearch}>Clear search</Button>
                         {/if}
                         <Link href="/users/create" class={buttonVariants()}>
                             <UserPlus class="size-4" />
-                            Add User
+                            Add user
                         </Link>
                     </div>
                 </div>
@@ -207,8 +207,8 @@
 
     <ConfirmDeleteDialog
         open={userToDelete !== null}
-        title="Delete User"
-        confirmLabel="Delete User"
+        title="Delete user"
+        confirmLabel="Delete user"
         processing={deleting}
         onConfirm={confirmDelete}
         onCancel={() => (userToDelete = null)}

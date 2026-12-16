@@ -321,14 +321,14 @@ export default function Index({ menus, filters }: { menus: SidebarMenu[]; filter
                 {/* Page Header */}
                 <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
                     <div>
-                        <h2 className="text-xl font-semibold tracking-tight">Sidebar Menus</h2>
+                        <h2 className="text-xl font-semibold tracking-tight">Sidebar menus</h2>
                         <p className="mt-1 text-sm text-muted-foreground">
                             Drag and drop cards to reorder top-level menus or submenus, and assign access levels.
                         </p>
                     </div>
                     <Link href="/sidebar-menus/create" className={buttonVariants()}>
                         <Plus className="size-4" />
-                        Add Menu
+                        Add menu
                     </Link>
                 </div>
 
@@ -341,7 +341,7 @@ export default function Index({ menus, filters }: { menus: SidebarMenu[]; filter
                                 type="text"
                                 value={search}
                                 onChange={(e) => setSearch(e.target.value)}
-                                placeholder="Search by label or href..."
+                                placeholder="Search by label or href…"
                                 className="h-9 pr-8 pl-9"
                             />
                             {search && (
@@ -364,7 +364,7 @@ export default function Index({ menus, filters }: { menus: SidebarMenu[]; filter
                         <p className="text-xs text-muted-foreground">Clear search to drag and reorder items.</p>
                     ) : (
                         <p className="text-xs text-muted-foreground">
-                            {reordering ? 'Saving new order...' : `${items.length} menu item(s)`}
+                            {reordering ? 'Saving new order…' : `${items.length} menu item(s)`}
                         </p>
                     )}
                 </div>
@@ -384,12 +384,12 @@ export default function Index({ menus, filters }: { menus: SidebarMenu[]; filter
                         <div className="mt-5 flex items-center gap-2.5">
                             {filters.search && (
                                 <Button type="button" variant="outline" onClick={handleClearSearch}>
-                                    Clear Search
+                                    Clear search
                                 </Button>
                             )}
                             <Link href="/sidebar-menus/create" className={buttonVariants()}>
                                 <Plus className="size-4" />
-                                Add Menu
+                                Add menu
                             </Link>
                         </div>
                     </div>
@@ -418,8 +418,8 @@ export default function Index({ menus, filters }: { menus: SidebarMenu[]; filter
 
             <ConfirmDeleteDialog
                 open={menuToDelete !== null}
-                title="Delete Sidebar Menu"
-                confirmLabel="Delete Menu"
+                title="Delete sidebar menu"
+                confirmLabel="Delete menu"
                 processing={deleting}
                 onConfirm={confirmDelete}
                 onCancel={() => setMenuToDelete(null)}

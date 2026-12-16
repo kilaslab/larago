@@ -1,5 +1,6 @@
 <script lang="ts">
     import { page, router, useForm } from '@inertiajs/svelte';
+    import { toast } from 'svelte-sonner';
 
     import ProfileSection from '@/components/profile/ProfileSection.svelte';
     import { Badge } from '@/components/ui/badge';
@@ -28,14 +29,10 @@
     // The server keeps only a hash, so the plain token shows once, right
     // after it is made.
     const plainToken = $derived(typeof page.flash?.token === 'string' ? page.flash.token : null);
-    let showToken = $state(false);
-    let copied = $state(false);
-    $effect(() => {
-        if (plainToken) {
-            showToken = true;
-            copied = false;
-        }
-    });
+    let dismissed = $state<string | null>(null);
+    let copiedToken = $state<string | null>(null);
+    const showToken = $derived(plainToken !== null && plainToken !== dismissed);
+    const copied = $derived(plainToken !== null && plainToken === copiedToken);
 
     let editing = $state<ApiToken | null>(null);
     let editAbilities = $state<string[]>([]);
@@ -54,6 +51,10 @@
 
     function create(event: SubmitEvent) {
         event.preventDefault();
+        if (form.abilities.length === 0) {
+            form.setError('abilities', 'Pick at least one permission.');
+            return;
+        }
         form.post('/user/api-tokens', {
             preserveScroll: true,
             onSuccess: () => {
@@ -94,8 +95,12 @@
 
     async function copy() {
         if (!plainToken) return;
-        await navigator.clipboard.writeText(plainToken);
-        copied = true;
+        try {
+            await navigator.clipboard.writeText(plainToken);
+            copiedToken = plainToken;
+        } catch {
+            toast.error('Copy failed. Select the token and copy it.');
+        }
     }
 
     function lastUsed(token: ApiToken) {
@@ -107,9 +112,6 @@
     <div class="mx-auto flex max-w-5xl flex-col gap-10">
         <div>
             <h1 class="text-2xl font-medium tracking-[-0.03em]">API tokens</h1>
-            <p class="mt-1 text-sm text-fu-muted">
-                Let scripts and other apps use the API as you, with only the permissions you give them.
-            </p>
         </div>
 
         <ProfileSection
@@ -138,18 +140,21 @@
                             <Label class="cursor-pointer gap-2.5 font-normal">
                                 <Checkbox
                                     checked={form.abilities.includes(ability)}
-                                    onCheckedChange={(checked) =>
-                                        (form.abilities = toggle(form.abilities, ability, checked))}
+                                    onCheckedChange={(checked) => {
+                                        form.abilities = toggle(form.abilities, ability, checked);
+                                        form.clearErrors('abilities');
+                                    }}
                                 />
                                 {ability}
                             </Label>
                         {/each}
                     </div>
+                    {#if form.errors.abilities}<p class="text-xs text-destructive">{form.errors.abilities}</p>{/if}
                 </fieldset>
 
                 <div class="flex justify-end border-t border-border pt-5">
                     <Button type="submit" disabled={form.processing}>
-                        {form.processing ? 'Creating...' : 'Create token'}
+                        {form.processing ? 'Creating…' : 'Create token'}
                     </Button>
                 </div>
             </form>
@@ -189,8 +194,18 @@
     </div>
 </AppLayout>
 
-<Dialog.Root bind:open={showToken}>
-    <Dialog.Content class="sm:max-w-lg">
+<Dialog.Root
+    open={showToken}
+    onOpenChange={(next) => {
+        if (!next) dismissed = plainToken;
+    }}
+>
+    <Dialog.Content
+        showCloseButton={false}
+        class="sm:max-w-lg"
+        onInteractOutside={(event) => event.preventDefault()}
+        onEscapeKeydown={(event) => event.preventDefault()}
+    >
         <Dialog.Header>
             <Dialog.Title>Your new API token</Dialog.Title>
             <Dialog.Description>
@@ -200,7 +215,7 @@
         <code class="rounded-md bg-muted px-3 py-2 font-mono text-sm break-all">{plainToken}</code>
         <Dialog.Footer>
             <Button variant="outline" onclick={copy}>{copied ? 'Copied' : 'Copy'}</Button>
-            <Button onclick={() => (showToken = false)}>Done</Button>
+            <Button onclick={() => (dismissed = plainToken)}>Done</Button>
         </Dialog.Footer>
     </Dialog.Content>
 </Dialog.Root>
@@ -229,7 +244,7 @@
         </div>
         <Dialog.Footer>
             <Button variant="outline" onclick={() => (editing = null)} disabled={saving}>Cancel</Button>
-            <Button onclick={saveAbilities} disabled={saving}>{saving ? 'Saving...' : 'Save'}</Button>
+            <Button onclick={saveAbilities} disabled={saving}>{saving ? 'Saving…' : 'Save'}</Button>
         </Dialog.Footer>
     </Dialog.Content>
 </Dialog.Root>
@@ -244,13 +259,13 @@
         <Dialog.Header>
             <Dialog.Title>Delete API token?</Dialog.Title>
             <Dialog.Description>
-                Anything using {deleting?.name} will be signed out of the API straight away.
+                Apps that use "{deleting?.name}" stop working at once.
             </Dialog.Description>
         </Dialog.Header>
         <Dialog.Footer>
             <Button variant="outline" onclick={() => (deleting = null)} disabled={removing}>Cancel</Button>
             <Button variant="destructive" onclick={destroy} disabled={removing}>
-                {removing ? 'Deleting...' : 'Delete'}
+                {removing ? 'Deleting…' : 'Delete'}
             </Button>
         </Dialog.Footer>
     </Dialog.Content>

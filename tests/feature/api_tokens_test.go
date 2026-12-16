@@ -23,6 +23,8 @@ func TestUsersCanMakeATokenWithPermissions(t *testing.T) {
 
 	client.From("/user/api-tokens").PostJSON("/user/api-tokens", map[string]any{"name": "", "abilities": []string{"fly"}}).
 		AssertInvalid("name", "abilities.0")
+	client.From("/user/api-tokens").PostJSON("/user/api-tokens", map[string]any{"name": "No access", "abilities": []string{}}).
+		AssertInvalid("abilities")
 
 	res := client.From("/user/api-tokens").PostJSON("/user/api-tokens", map[string]any{
 		"name":      "CI deploys",

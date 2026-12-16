@@ -1,7 +1,7 @@
 import { execFileSync, spawnSync } from 'node:child_process';
-import { copyFileSync, existsSync, mkdtempSync, readdirSync } from 'node:fs';
+import { copyFileSync, existsSync, mkdtempSync, readdirSync, statSync } from 'node:fs';
 import { tmpdir } from 'node:os';
-import { basename, join, resolve } from 'node:path';
+import { basename, dirname, join, resolve } from 'node:path';
 import * as p from '@clack/prompts';
 
 import { cleanup, generate } from './generate.js';
@@ -47,6 +47,12 @@ async function ask(cli, prev = {}) {
                 placeholder: 'my-saas',
                 initialValue: prev.directory,
                 defaultValue: prev.directory ?? 'my-saas',
+                validate: (value) => {
+                    const target = resolve(value || prev.directory || 'my-saas');
+                    if (!existsSync(target)) return;
+                    if (!statSync(target).isDirectory()) return `${target} is a file.`;
+                    if (readdirSync(target).length) return `${target} is not empty.`;
+                },
             }),
         );
     const template =
@@ -125,7 +131,9 @@ async function ask(cli, prev = {}) {
               );
     const git =
         cli.git ??
-        cancelled(await p.confirm({ message: 'Initialise a git repository?', initialValue: prev.git ?? true }));
+        (gitAvailable(directory)
+            ? cancelled(await p.confirm({ message: 'Initialise a git repository?', initialValue: prev.git ?? true }))
+            : false);
     return { directory, template, frontend, databases, theme, features, packageManager, install, git };
 }
 
@@ -195,7 +203,12 @@ export async function main(argv) {
     cli.detectedPackageManager = detectPackageManager(process.env.npm_config_user_agent);
     if (cli.printPrompt) {
         const given = cli.template || cli.frontend || cli.databases || cli.features || cli.theme || cli.packageManager;
-        console.log(agentPrompt(given ? normalize({ ...cli, packageManager: cli.packageManager ?? cli.detectedPackageManager }) : null, cli.directory));
+        try {
+            console.log(agentPrompt(given ? normalize({ ...cli, packageManager: cli.packageManager ?? cli.detectedPackageManager }) : null, cli.directory));
+        } catch (error) {
+            console.error(error.message);
+            return 1;
+        }
         return 0;
     }
 
@@ -344,7 +357,7 @@ function initGit(target, say) {
         return false;
     }
     const git = (args, cwd = target) => spawnSync('git', args, { cwd, stdio: 'ignore' }).status === 0;
-    if (git(['rev-parse', '--is-inside-work-tree'], resolve(target, '..'))) {
+    if (insideWorkTree(target)) {
         say('Skipped git init: the folder is already inside a git repository.');
         return false;
     }
@@ -354,8 +367,23 @@ function initGit(target, say) {
     }
     if (!git(['commit', '-q', '-m', 'Initial commit from create-larago'])) {
         say('Made a git repository with the files staged. Set your git name and email, then commit.');
+        return false;
     }
     return true;
+}
+
+// insideWorkTree asks git about the nearest existing parent of the target,
+// which may not exist yet while the wizard is still asking.
+function insideWorkTree(target) {
+    let parent = resolve(target, '..');
+    while (!existsSync(parent) && dirname(parent) !== parent) parent = dirname(parent);
+    return spawnSync('git', ['rev-parse', '--is-inside-work-tree'], { cwd: parent, stdio: 'ignore' }).status === 0;
+}
+
+// gitAvailable is false when git is missing or the target would sit inside a
+// repository, so the wizard does not ask a question initGit would skip.
+function gitAvailable(directory) {
+    return has('git') && !insideWorkTree(resolve(directory));
 }
 
 function log(interactive, message) {

@@ -43,7 +43,7 @@
                 class="inline-flex items-center gap-1.5 text-sm text-muted-foreground hover:text-foreground"
             >
                 <ArrowLeft class="size-4" />
-                Back to Users
+                Back to users
             </Link>
 
             <div class="flex items-center gap-2">
@@ -89,18 +89,18 @@
                 </div>
                 <div>
                     <dt class="text-xs font-medium tracking-wider text-muted-foreground uppercase">
-                        Email Verified At
+                        Email verified at
                     </dt>
                     <dd class="mt-1 text-sm">
                         {user.email_verified_at ? formatDateTime(user.email_verified_at) : 'Not verified'}
                     </dd>
                 </div>
                 <div>
-                    <dt class="text-xs font-medium tracking-wider text-muted-foreground uppercase">Created At</dt>
+                    <dt class="text-xs font-medium tracking-wider text-muted-foreground uppercase">Created at</dt>
                     <dd class="mt-1 text-sm">{formatDateTime(user.created_at)}</dd>
                 </div>
                 <div>
-                    <dt class="text-xs font-medium tracking-wider text-muted-foreground uppercase">Last Updated</dt>
+                    <dt class="text-xs font-medium tracking-wider text-muted-foreground uppercase">Last updated</dt>
                     <dd class="mt-1 text-sm">{formatDateTime(user.updated_at)}</dd>
                 </div>
             </dl>
@@ -109,8 +109,8 @@
 
     <ConfirmDeleteDialog
         open={confirmingDelete}
-        title="Delete User"
-        confirmLabel="Delete User"
+        title="Delete user"
+        confirmLabel="Delete user"
         processing={deleting}
         onConfirm={handleDelete}
         onCancel={() => (confirmingDelete = false)}

@@ -25,9 +25,6 @@ export default function Show(props: Props) {
             <div className="mx-auto flex max-w-5xl flex-col gap-10">
                 <div>
                     <h1 className="text-2xl font-medium tracking-[-0.03em]">Profile</h1>
-                    <p className="mt-1 text-sm text-fu-muted">
-                        Manage your account details, password and signed-in browsers.
-                    </p>
                 </div>
 
                 <UpdateProfileInformation key={`${user.name}|${user.email}`} user={user} />

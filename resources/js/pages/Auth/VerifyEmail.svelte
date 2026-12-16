@@ -16,7 +16,7 @@
     <Form action="/email/verification-notification" method="post" class="mt-6">
         {#snippet children({ processing })}
             <Button type="submit" class="w-full" disabled={processing}>
-                {processing ? 'Sending...' : 'Send the link again'}
+                {processing ? 'Sending…' : 'Send the link again'}
             </Button>
         {/snippet}
     </Form>

@@ -1,5 +1,6 @@
 import { usePage } from '@inertiajs/react';
 import { useState } from 'react';
+import { toast } from 'sonner';
 import { z } from 'zod';
 
 import ConfirmPasswordDialog from '@/components/profile/ConfirmPasswordDialog';
@@ -11,7 +12,7 @@ import { Label } from '@/components/ui/label';
 import { submitTo, useZodForm } from '@/lib/form';
 import type { TwoFactorState } from '@/types/user';
 
-const schema = z.object({ code: z.string().trim().min(1, 'The code field is required.') });
+const schema = z.object({ code: z.string().trim().min(1, 'Enter the code.') });
 
 export default function TwoFactorAuthenticationForm({ twoFactor }: { twoFactor: TwoFactorState }) {
     const flash = usePage().flash as Record<string, unknown> | undefined;
@@ -26,29 +27,32 @@ export default function TwoFactorAuthenticationForm({ twoFactor }: { twoFactor: 
     // are made.
     const recoveryCodes = Array.isArray(flash?.recoveryCodes) ? (flash.recoveryCodes as string[]) : [];
 
+    async function copyCodes() {
+        try {
+            await navigator.clipboard.writeText(recoveryCodes.join('\n'));
+            toast.success('Codes copied.');
+        } catch {
+            toast.error('Copy failed. Select the codes and copy them.');
+        }
+    }
+
     return (
         <>
             <ProfileSection
                 title="Two-factor authentication"
-                description="Ask for a code from an authenticator app, as well as your password, when you sign in."
+                description="Require a code from an authenticator app when you sign in."
             >
                 <div className="flex flex-col gap-5">
                     <div className="flex items-center gap-2">
                         {twoFactor.enabled ? (
                             <>
                                 <Badge>On</Badge>
-                                <span className="text-sm text-muted-foreground">
-                                    Sign-ins ask for a code from your app.
-                                </span>
                             </>
                         ) : twoFactor.pending ? (
                             <Badge variant="secondary">Finish setting up</Badge>
                         ) : (
                             <>
                                 <Badge variant="outline">Off</Badge>
-                                <span className="text-sm text-muted-foreground">
-                                    Sign-ins ask only for your password.
-                                </span>
                             </>
                         )}
                     </div>
@@ -92,24 +96,33 @@ export default function TwoFactorAuthenticationForm({ twoFactor }: { twoFactor: 
                                     Confirm
                                 </Button>
                                 <Button type="button" variant="ghost" onClick={() => setDisabling(true)}>
-                                    Cancel
+                                    Cancel setup
                                 </Button>
                             </form>
                         </div>
                     )}
 
                     {recoveryCodes.length > 0 && (
-                        <div className="flex flex-col gap-2 rounded-lg border border-border bg-muted/40 p-4">
+                        <div className="flex flex-col gap-3 rounded-lg border-2 border-border bg-muted/40 p-4">
                             <p className="text-sm font-medium">Your recovery codes</p>
                             <p className="text-xs text-muted-foreground">
                                 Store them in your password manager now. Each one signs you in once if you lose your
                                 phone, and they won&apos;t be shown again.
                             </p>
-                            <ul className="grid grid-cols-2 gap-1 font-mono text-sm">
+                            <ul className="grid grid-cols-2 gap-1 font-mono text-base">
                                 {recoveryCodes.map((code) => (
                                     <li key={code}>{code}</li>
                                 ))}
                             </ul>
+                            <Button
+                                type="button"
+                                variant="outline"
+                                size="sm"
+                                className="self-start"
+                                onClick={copyCodes}
+                            >
+                                Copy codes
+                            </Button>
                         </div>
                     )}
 
@@ -117,7 +130,7 @@ export default function TwoFactorAuthenticationForm({ twoFactor }: { twoFactor: 
                         {twoFactor.enabled ? (
                             <>
                                 <Button variant="outline" onClick={() => setRegenerating(true)}>
-                                    New recovery codes
+                                    Replace recovery codes
                                 </Button>
                                 <Button variant="destructive" onClick={() => setDisabling(true)}>
                                     Turn off
@@ -144,23 +157,23 @@ export default function TwoFactorAuthenticationForm({ twoFactor }: { twoFactor: 
             <ConfirmPasswordDialog
                 open={regenerating}
                 onOpenChange={setRegenerating}
-                title="Make new recovery codes"
+                title="Replace recovery codes"
                 description="Your old recovery codes stop working. Enter your password to continue."
                 action="/user/two-factor-recovery-codes"
                 method="post"
                 destructive={false}
-                confirmLabel="Make new codes"
-                processingLabel="Making codes…"
+                confirmLabel="Replace codes"
+                processingLabel="Replacing…"
             />
             <ConfirmPasswordDialog
                 open={disabling}
                 onOpenChange={setDisabling}
-                title="Turn off two-factor authentication"
+                title={twoFactor.pending ? 'Cancel setup?' : 'Turn off two-factor authentication'}
                 description="Sign-ins will ask only for your password. Enter your password to continue."
                 action="/user/two-factor-authentication"
                 method="delete"
-                confirmLabel="Turn off"
-                processingLabel="Turning off…"
+                confirmLabel={twoFactor.pending ? 'Cancel setup' : 'Turn off'}
+                processingLabel={twoFactor.pending ? 'Canceling…' : 'Turning off…'}
             />
         </>
     );

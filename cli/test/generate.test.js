@@ -24,7 +24,7 @@ test('dashboard keeps the admin screens and drops maintainer files', () => {
         assert.ok(app.has('usecases/user_usecase.go'));
         assert.ok(!app.has('cli'));
         assert.ok(app.has('.github/workflows/ci.yml'));
-        for (const workflow of ['cli.yml', 'cli-publish.yml', 'site.yml']) assert.ok(!app.has(`.github/workflows/${workflow}`), workflow);
+        for (const workflow of ['cli.yml', 'cli-publish.yml', 'site.yml', 'screenshots.yml']) assert.ok(!app.has(`.github/workflows/${workflow}`), workflow);
         assert.ok(!app.has('compose.yaml'));
         assert.ok(!app.has('services/mongodb'));
         assert.match(app.read('resources/css/app.css'), /themes\/ocean\.css/);
@@ -141,7 +141,7 @@ test('commands follow the picked package manager', () => {
 });
 
 // Files that mention the package manager in a generated UI project.
-const PM_FILES = ['package.json', 'README.md', 'AGENTS.md', 'docs/installation.md', 'Dockerfile', '.github/workflows/ci.yml', '.agents/skills/inertia-frontend/SKILL.md', '.agents/skills/svelte-code-writer/SKILL.md'];
+const PM_FILES = ['package.json', 'eslint.config.js', 'README.md', 'AGENTS.md', 'docs/installation.md', 'Dockerfile', '.github/workflows/ci.yml', '.agents/skills/inertia-frontend/SKILL.md', '.agents/skills/svelte-code-writer/SKILL.md'];
 const REACT_PM_FILES = ['package.json', 'README.md', 'AGENTS.md', 'Dockerfile', '.agents/skills/inertia-frontend/SKILL.md', '.agents/skills/shadcn/SKILL.md'];
 
 for (const [pm, lockfile] of [['pnpm', 'pnpm-lock.yaml'], ['bun', 'bun.lock']]) {

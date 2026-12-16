@@ -51,8 +51,9 @@ func (h *AccountHandler) Destroy(r *web.Request) *web.Response {
 		if cfg.Connection != "" {
 			ctx = db.Connection(r, cfg.Connection)
 		}
+		// The account is already gone, so a failure here is only reported.
 		if _, err := db.Table(cfg.Table).WhereEq("user_id", user.ID).Delete(ctx); err != nil {
-			return web.Fail(err)
+			r.Report(err)
 		}
 	}
 	if user.ProfilePhotoPath != nil {

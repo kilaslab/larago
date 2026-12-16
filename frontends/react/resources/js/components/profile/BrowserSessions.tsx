@@ -25,7 +25,7 @@ function lastActive(iso: string): string {
     return 'just now';
 }
 
-// sessions is null when the session driver can't list them; logging out the
+// sessions is null when the session driver can't list them; signing out the
 // other browsers still works then.
 export default function BrowserSessions({ sessions }: { sessions: BrowserSession[] | null }) {
     const [confirming, setConfirming] = useState(false);
@@ -66,18 +66,18 @@ export default function BrowserSessions({ sessions }: { sessions: BrowserSession
                 )}
 
                 <Button type="button" variant="outline" onClick={() => setConfirming(true)}>
-                    Log out other browser sessions
+                    Sign out other sessions
                 </Button>
             </ProfileSection>
 
             <ConfirmPasswordDialog
                 open={confirming}
                 onOpenChange={setConfirming}
-                title="Log out other browser sessions"
-                description="Enter your password to sign out of every other browser and device, and of apps signed in with an API token. This one stays signed in."
+                title="Sign out other sessions"
+                description="Enter your password to sign out of every other browser, device and API token. This browser stays signed in."
                 action="/user/other-browser-sessions"
-                confirmLabel="Log out other sessions"
-                processingLabel="Logging out..."
+                confirmLabel="Sign out other sessions"
+                processingLabel="Signing out…"
             />
         </>
     );

@@ -9,23 +9,17 @@ import { submitTo, useZodForm } from '@/lib/form';
 
 const schema = z
     .object({
-        name: z
-            .string()
-            .min(1, 'The name field is required.')
-            .max(255, 'The name field must not be greater than 255 characters.'),
+        name: z.string().min(1, 'Enter your name.').max(255, 'Use 255 characters or fewer.'),
         email: z
             .string()
-            .min(1, 'The email field is required.')
-            .max(255, 'The email field must not be greater than 255 characters.')
-            .pipe(z.email('The email field must be a valid email address.')),
-        password: z
-            .string()
-            .min(1, 'The password field is required.')
-            .min(8, 'The password field must be at least 8 characters.'),
+            .min(1, 'Enter your email address.')
+            .max(255, 'Use 255 characters or fewer.')
+            .pipe(z.email('Enter a valid email address.')),
+        password: z.string().min(1, 'Enter a password.').min(8, 'Use at least 8 characters.'),
         password_confirmation: z.string(),
     })
     .refine((data) => data.password === data.password_confirmation, {
-        message: 'The password confirmation does not match.',
+        message: 'Passwords do not match.',
         path: ['password_confirmation'],
     });
 
@@ -54,7 +48,7 @@ export default function Register() {
                 className="flex flex-col gap-5"
             >
                 <div className="flex flex-col gap-1.5">
-                    <Label htmlFor="name">Full Name</Label>
+                    <Label htmlFor="name">Full name</Label>
                     <Input
                         id="name"
                         type="text"
@@ -70,7 +64,7 @@ export default function Register() {
                 </div>
 
                 <div className="flex flex-col gap-1.5">
-                    <Label htmlFor="email">Email Address</Label>
+                    <Label htmlFor="email">Email address</Label>
                     <Input
                         id="email"
                         type="email"
@@ -101,7 +95,7 @@ export default function Register() {
                 </div>
 
                 <div className="flex flex-col gap-1.5">
-                    <Label htmlFor="password_confirmation">Confirm Password</Label>
+                    <Label htmlFor="password_confirmation">Confirm password</Label>
                     <Input
                         id="password_confirmation"
                         type="password"
@@ -119,7 +113,7 @@ export default function Register() {
                 </div>
 
                 <Button type="submit" className="w-full" disabled={isSubmitting}>
-                    {isSubmitting ? 'Creating account...' : 'Create account'}
+                    {isSubmitting ? 'Creating account…' : 'Create account'}
                 </Button>
             </form>
         </AuthLayout>

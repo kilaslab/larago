@@ -59,10 +59,7 @@ func TestUsersCanTurnOnTwoFactorAuthentication(t *testing.T) {
 
 	client.From("/user/profile").Post("/user/two-factor-authentication", url.Values{"password": {"password"}}).
 		AssertRedirect("/user/profile").
-		AssertSessionWhere("inertia.flash_data.recoveryCodes", func(raw string) bool {
-			var codes []string
-			return json.Unmarshal([]byte(raw), &codes) == nil && len(codes) == twofactor.RecoveryCodeCount
-		})
+		AssertSessionMissing("inertia.flash_data.recoveryCodes")
 
 	pending, err := model.Find[models.User](client.Context(), user.ID)
 	if err != nil {
@@ -73,20 +70,48 @@ func TestUsersCanTurnOnTwoFactorAuthentication(t *testing.T) {
 	}
 	client.Get("/user/profile").AssertProp("twoFactor.pending", true).AssertProp("twoFactor.setup.secret", pending.TwoFactorSecret.Value)
 
-	// Codes are stored only as hashes.
-	for _, row := range []string{"two_factor_secret", "two_factor_recovery_codes"} {
-		client.AssertDatabaseMissing("users", db.Values{row: nil})
-	}
+	// The secret is stored encrypted.
+	client.AssertDatabaseMissing("users", db.Values{"two_factor_secret": pending.TwoFactorSecret.Value})
 
 	client.From("/user/profile").Post("/user/confirmed-two-factor-authentication", url.Values{"code": {"000000"}}).
 		AssertInvalid("code")
 
+	var codes []string
 	client.From("/user/profile").Post("/user/confirmed-two-factor-authentication", url.Values{
 		"code": {codeFor(t, client, pending.TwoFactorSecret.Value, 0)},
-	}).AssertRedirect("/user/profile")
+	}).AssertRedirect("/user/profile").
+		AssertSessionWhere("inertia.flash_data.recoveryCodes", func(raw string) bool {
+			return json.Unmarshal([]byte(raw), &codes) == nil && len(codes) == twofactor.RecoveryCodeCount
+		})
 
 	client.Get("/user/profile").AssertProp("twoFactor.enabled", true)
+
+	// Recovery codes are stored only as hashes.
+	confirmed, err := model.Find[models.User](client.Context(), user.ID)
+	if err != nil {
+		t.Fatal(err)
+	}
+	stored := confirmed.TwoFactorRecoveryCodes.Value
+	if len(stored) != len(codes) {
+		t.Fatalf("stored %d recovery codes, want %d", len(stored), len(codes))
+	}
+	for i, code := range codes {
+		if stored[i] == code {
+			t.Fatal("recovery codes must be stored as hashes")
+		}
+	}
 }
+
+// @lgs-if verification
+func TestTurningOnTwoFactorNeedsAVerifiedEmail(t *testing.T) {
+	client := tests.New(t)
+	user := client.Create(factories.User.State(factories.Unverified))
+	client.ActingAs(&user).From("/user/profile").Post("/user/two-factor-authentication", url.Values{"password": {"password"}}).
+		AssertRedirect("/email/verify")
+	client.AssertDatabaseHas("users", db.Values{"id": user.ID, "two_factor_secret": nil})
+}
+
+// @lgs-end
 
 func TestLoginAsksForTheSecondFactor(t *testing.T) {
 	client := tests.New(t)

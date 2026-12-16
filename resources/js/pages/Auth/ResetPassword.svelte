@@ -13,19 +13,13 @@
 
     const schema = z
         .object({
-            token: z.string().min(1, 'The token field is required.'),
-            email: z
-                .string()
-                .min(1, 'The email field is required.')
-                .pipe(z.email('The email field must be a valid email address.')),
-            password: z
-                .string()
-                .min(1, 'The password field is required.')
-                .min(8, 'The password field must be at least 8 characters.'),
+            token: z.string().min(1, 'This reset link is not valid.'),
+            email: z.string().min(1, 'Enter your email address.').pipe(z.email('Enter a valid email address.')),
+            password: z.string().min(1, 'Enter a password.').min(8, 'Use at least 8 characters.'),
             password_confirmation: z.string(),
         })
         .refine((data) => data.password === data.password_confirmation, {
-            message: 'The password confirmation does not match.',
+            message: 'Passwords do not match.',
             path: ['password_confirmation'],
         });
 
@@ -43,7 +37,7 @@
     <AuthLayout heading="Set a new password" description="Choose a strong password for your account">
         <form onsubmit={form.submitTo('post', '/reset-password')} novalidate class="flex flex-col gap-5">
             <div class="flex flex-col gap-1.5">
-                <Label for="email">Email Address</Label>
+                <Label for="email">Email address</Label>
                 <Input
                     id="email"
                     name="email"
@@ -59,7 +53,7 @@
             </div>
 
             <div class="flex flex-col gap-1.5">
-                <Label for="password">New Password</Label>
+                <Label for="password">New password</Label>
                 <Input
                     id="password"
                     name="password"
@@ -76,7 +70,7 @@
             </div>
 
             <div class="flex flex-col gap-1.5">
-                <Label for="password_confirmation">Confirm New Password</Label>
+                <Label for="password_confirmation">Confirm new password</Label>
                 <Input
                     id="password_confirmation"
                     name="password_confirmation"
@@ -96,7 +90,7 @@
             {#if form.errors.token}<p class="text-xs text-destructive">{form.errors.token}</p>{/if}
 
             <Button type="submit" class="w-full" disabled={form.processing}>
-                {form.processing ? 'Resetting password...' : 'Reset password'}
+                {form.processing ? 'Resetting password…' : 'Reset password'}
             </Button>
         </form>
     </AuthLayout>

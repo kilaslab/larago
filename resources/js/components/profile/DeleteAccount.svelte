@@ -9,20 +9,17 @@
 
 <ProfileSection
     title="Delete account"
-    description="Remove your account, its profile photo and its API tokens for good."
+    description="Delete your account, photo and API tokens. This cannot be undone."
     tone="danger"
 >
-    <p class="mb-5 text-sm text-fu-muted">
-        Once your account is deleted it cannot be restored. Download anything you want to keep first.
-    </p>
     <Button type="button" variant="destructive" onclick={() => (confirming = true)}>Delete account</Button>
 </ProfileSection>
 
 <ConfirmPasswordDialog
     bind:open={confirming}
     title="Delete your account?"
-    description="This deletes your account and everything stored with it. Enter your password to confirm."
+    description="Enter your password to delete your account."
     action="/user"
     confirmLabel="Delete account"
-    processingLabel="Deleting..."
+    processingLabel="Deleting…"
 />
