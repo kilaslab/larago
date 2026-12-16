@@ -17,7 +17,7 @@ larago is a SaaS starter on [Laravel for Go](https://go.laravel.com). The backen
 
 <Steps>
 
-1. Run the installer with your package manager and answer four questions: template, databases, colour preset and package manager.
+1. Run the installer with your package manager. A wizard asks for the template, frontend, databases, colour preset and package manager, whether to install dependencies and make a git repository, then shows a summary to confirm or change.
 
    <Tabs>
    <TabItem label="npm">
@@ -42,7 +42,7 @@ larago is a SaaS starter on [Laravel for Go](https://go.laravel.com). The backen
    </TabItem>
    </Tabs>
 
-   The installer runs `go mod tidy`, installs the packages with the package manager you picked, and runs `key:generate`. On SQLite it also migrates and seeds the database.
+   If you said yes to installing, the installer runs `go mod tidy`, installs the packages with the package manager you picked, and runs `key:generate`. On SQLite it also migrates and seeds the database.
 
 2. Start the database servers if you picked any:
 

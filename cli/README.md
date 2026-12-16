@@ -10,7 +10,7 @@ bun create larago my-saas
 
 With `bun create`, use the long options (`--template`, `--frontend`, `--db`, `--yes`): Bun takes `-t`, `-d` and `-y` for itself. `bunx create-larago` accepts both.
 
-The installer asks five questions:
+Run it with no options and a wizard asks five questions, with the defaults selected:
 
 | Question | Choices |
 | --- | --- |
@@ -20,7 +20,9 @@ The installer asks five questions:
 | Colour preset | `loopo`, `ocean`, `forest`, `grape`, `mono` |
 | Package manager | `npm`, `pnpm`, `bun`. The default is the one that ran the installer; `--pm` overrides it. |
 
-Skip the questions with flags:
+Then it asks whether to install dependencies and make a git repository, and shows a summary where you create the project, change an answer or cancel.
+
+For CI and AI agents, skip the wizard with flags (`--yes` takes the defaults for anything not given):
 
 ```bash
 npx create-larago my-api --template api --db postgres,redis --yes
@@ -28,7 +30,7 @@ npx create-larago my-app -t barebone -d mysql,mongo --theme forest --pm bun -y -
 npx create-larago my-app --frontend react --db postgres --yes
 ```
 
-Then it runs `go mod tidy`, installs the packages, `key:generate` and, on SQLite, `migrate --seed`. Pass `--no-install` to skip those, or `--dry-run` to see what it would create without writing anything. `--json` prints the result (options, next steps, sign-in and verify commands) as JSON for scripts and agents. With pnpm or Bun, the template's `package-lock.json` becomes `pnpm-lock.yaml` or `bun.lock` with the same versions.
+Then it runs `go mod tidy`, installs the packages, `key:generate` and, on SQLite, `migrate --seed`, and makes the first git commit (not inside an existing repository). Pass `--no-install` or `--no-git` to skip those, or `--dry-run` to see what it would create without writing anything. `--json` prints the result (options, next steps, sign-in and verify commands) as JSON for scripts and agents. With pnpm or Bun, the template's `package-lock.json` becomes `pnpm-lock.yaml` or `bun.lock` with the same versions.
 
 ## For AI agents
 
