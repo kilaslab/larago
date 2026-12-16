@@ -58,7 +58,6 @@
                 <Form
                     action="/user/confirmed-two-factor-authentication"
                     method="post"
-                    destructive={false}
                     options={{ preserveScroll: true }}
                     class="flex flex-col gap-3 sm:flex-row sm:items-end"
                 >

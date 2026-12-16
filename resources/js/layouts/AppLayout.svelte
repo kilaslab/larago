@@ -5,6 +5,7 @@
         ChevronDown,
         ChevronRight,
         ChevronsUpDown,
+        KeyRound, // @lgs api-tokens
         Layers,
         LogOut,
         Menu,
@@ -314,6 +315,17 @@
                         <UserRound class="size-4 text-fu-muted" />
                         Profile
                     </DropdownMenu.Item>
+                    <!-- @lgs-if api-tokens -->
+                    <DropdownMenu.Item
+                        onSelect={() => {
+                            sidebarOpen = false;
+                            router.visit('/user/api-tokens');
+                        }}
+                    >
+                        <KeyRound class="size-4 text-fu-muted" />
+                        API tokens
+                    </DropdownMenu.Item>
+                    <!-- @lgs-end -->
                     <DropdownMenu.Separator />
                     <DropdownMenu.Item variant="destructive" onSelect={() => router.post('/logout')}>
                         <LogOut class="size-4" />

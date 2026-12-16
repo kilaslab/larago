@@ -24,6 +24,7 @@ func Web(route *routing.Router, cfg *config.Config) {
 	accountHandler := handlers.NewAccountHandler()
 	emailVerificationHandler := handlers.NewEmailVerificationHandler()                                 // @lgs verification
 	twoFactorHandler := handlers.NewTwoFactorHandler()                                                 // @lgs two-factor
+	apiTokenHandler := handlers.NewAPITokenHandler()                                                   // @lgs api-tokens
 	userHandler := handlers.NewUserHandler(usecases.DefaultUserUsecase())                              // @lgs dashboard
 	sidebarMenuHandler := handlers.NewSidebarMenuHandler(usecases.DefaultSidebarMenuUsecase())         // @lgs dashboard
 	userAccessLevelHandler := handlers.NewUserAccessLevelHandler(usecases.DefaultSidebarMenuUsecase()) // @lgs dashboard
@@ -91,6 +92,13 @@ func Web(route *routing.Router, cfg *config.Config) {
 			return web.RedirectRoute("dashboard")
 		})
 		route.Get("/dashboard", dashboardHandler.Show).Name("dashboard")
+
+		// @lgs-if api-tokens
+		route.Get("/user/api-tokens", apiTokenHandler.Index).Name("api-tokens.index")
+		route.Post("/user/api-tokens", apiTokenHandler.Store).Name("api-tokens.store").Middleware(throttle(20, "api-tokens"))
+		route.Put("/user/api-tokens/{token}", apiTokenHandler.Update).Name("api-tokens.update")
+		route.Delete("/user/api-tokens/{token}", apiTokenHandler.Destroy).Name("api-tokens.destroy")
+		// @lgs-end
 
 		// @lgs-if dashboard
 		route.Middleware(requireAdmin).Group(func(route *routing.Router) {

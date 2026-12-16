@@ -97,6 +97,12 @@ const TWO_FACTOR_ONLY = [
     'resources/js/components/profile/TwoFactorAuthenticationForm.tsx',
 ];
 
+const API_TOKENS_ONLY = [
+    'handlers/api_tokens_handler.go',
+    'tests/feature/api_tokens_test.go',
+    'resources/js/pages/ApiTokens',
+];
+
 export function removals(flags) {
     const paths = [...MAINTAINER_ONLY];
     if (!flags.dashboard) paths.push(...DASHBOARD_ONLY);
@@ -104,6 +110,7 @@ export function removals(flags) {
     if (flags.react) paths.push(...SVELTE_ONLY);
     if (!flags.verification) paths.push(...VERIFICATION_ONLY);
     if (!flags['two-factor']) paths.push(...TWO_FACTOR_ONLY);
+    if (!flags['api-tokens']) paths.push(...API_TOKENS_ONLY);
     if (!flags.mongo) paths.push('services/mongodb', 'tests/integration/mongo_test.go');
     if (!flags.redis) paths.push('tests/integration/redis_test.go');
     return paths;

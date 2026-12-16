@@ -21,7 +21,7 @@ func API(route *routing.Router, cfg *config.Config) {
 	route.Post("/login", authHandler.Login).Middleware(middleware.ThrottlePerMinute(20).WithBucket("api-login"))
 
 	route.Middleware(auth.Via(apitokens.User)).Group(func(route *routing.Router) {
-		route.Get("/user", authHandler.Me)
+		route.Get("/user", authHandler.Me).Middleware(apitokens.Require("read"))
 		route.Post("/logout", authHandler.Logout)
 	})
 }

@@ -37,6 +37,7 @@ export const THEMES = {
 export const FEATURES = {
     verification: 'Email verification: new and changed email addresses must be confirmed',
     'two-factor': 'Two-factor authentication: sign-ins also ask for a code from an authenticator app',
+    'api-tokens': 'API tokens page: users make tokens with permissions for your API',
 };
 
 export const DEFAULTS = { template: 'dashboard', frontend: 'svelte', databases: ['sqlite'], theme: 'loopo', packageManager: 'npm', features: [] };

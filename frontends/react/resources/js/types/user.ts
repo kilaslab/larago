@@ -39,3 +39,13 @@ export interface TwoFactorState {
     setup: { qrCode: string; secret: string } | null;
 }
 // @lgs-end
+
+// @lgs-if api-tokens
+export interface ApiToken {
+    id: number;
+    name: string;
+    abilities: string[] | null;
+    last_used_at: string | null;
+    created_at: string;
+}
+// @lgs-end
