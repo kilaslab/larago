@@ -6,8 +6,7 @@ on:
   push:
     branches: [main]
     paths: ['site/**', 'cli/src/**', '.github/workflows/site.yml']
-  # Deploying publishes the site, so it only runs when started by hand from
-  # the Actions tab, after GitHub Pages is set to "GitHub Actions".
+  # Run it by hand from the Actions tab to deploy without a change.
   workflow_dispatch:
 
 permissions:
@@ -32,14 +31,18 @@ jobs:
           SITE_URL: https://kilaslab.github.io
           BASE_PATH: /larago
       - uses: actions/upload-pages-artifact@v3
-        if: github.event_name == 'workflow_dispatch'
+        if: github.event_name != 'pull_request'
         with:
           path: site/dist
 
   deploy:
-    if: github.event_name == 'workflow_dispatch'
+    if: github.event_name != 'pull_request'
     needs: build
     runs-on: ubuntu-latest
+    # One deploy at a time; a newer push waits instead of cancelling a live one.
+    concurrency:
+      group: pages
+      cancel-in-progress: false
     permissions:
       pages: write
       id-token: write
