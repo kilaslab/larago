@@ -167,3 +167,45 @@ jobs:
         run: node cli/bin/create-larago.js "$RUNNER_TEMP/app" --template dashboard --frontend ${{ matrix.frontend }} --db sqlite --yes --source .
       - name: Render every page
         run: cli/test/render-pages.sh "$RUNNER_TEMP/app"
+
+  # Fill in the forms of a generated dashboard in Chrome: the zod checks run in
+  # the browser, the Go errors come back, and each form sends what it should.
+  forms:
+    name: forms (${{ matrix.frontend }})
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        frontend: [svelte, react]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - uses: actions/setup-go@v5
+        with:
+          go-version-file: go.mod
+      - run: npm ci
+        working-directory: cli
+      - name: Install playwright-core
+        run: npm install --no-save --prefix "$RUNNER_TEMP/pw" playwright-core@1
+      - name: Create, build and serve a dashboard project
+        run: |
+          set -euo pipefail
+          app="$RUNNER_TEMP/app"
+          node cli/bin/create-larago.js "$app" --template dashboard --frontend ${{ matrix.frontend }} --db sqlite --yes --no-git --source .
+          cd "$app"
+          go run . migrate:fresh --seed >/dev/null
+          npm run build >/dev/null
+          go build -o storage/forms-app .
+          nohup ./storage/forms-app serve >storage/app.log 2>&1 &
+          for _ in $(seq 1 30); do curl -fsS http://127.0.0.1:8000/up >/dev/null 2>&1 && break; sleep 1; done
+      - name: Fill in the forms
+        env:
+          CHROME_PATH: /usr/bin/google-chrome
+        run: |
+          cp cli/test/forms.mjs "$RUNNER_TEMP/pw/forms.mjs"
+          node "$RUNNER_TEMP/pw/forms.mjs" http://127.0.0.1:8000
+      - name: Server log
+        if: failure()
+        run: cat "$RUNNER_TEMP/app/storage/app.log"

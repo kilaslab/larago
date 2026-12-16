@@ -30,7 +30,7 @@ cd cli && npm test             # markers, options, generated files
 node test/smoke.js api-full    # generate, build and test one preset
 ```
 
-CI runs every smoke preset (Svelte and React) against live PostgreSQL, MySQL, MongoDB and Redis, then server-renders each dashboard page with `cli/test/render-pages.sh`.
+CI runs every smoke preset (Svelte and React) against live PostgreSQL, MySQL, MongoDB and Redis, then server-renders each dashboard page with `cli/test/render-pages.sh` and fills in its forms in Chrome with `cli/test/forms.mjs`.
 
 ## Releasing the installer
 

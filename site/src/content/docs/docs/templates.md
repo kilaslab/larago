@@ -21,7 +21,7 @@ description: What dashboard, barebone and api each include.
 | --- | --- | --- |
 | Pages | `.svelte`, runes | `.tsx`, function components |
 | UI kit | shadcn-svelte (Bits UI) | shadcn/ui (Radix) |
-| Forms | Inertia `<Form>` | react-hook-form + zod through `@/lib/form`, Go errors mapped onto fields |
+| Forms | zod + Inertia `useForm` through `@/lib/form.svelte`, Go errors on `form.errors` | react-hook-form + zod through `@/lib/form`, Go errors mapped onto fields |
 | Type check | svelte-check | tsc |
 | Agent skills | `inertia-frontend`, `svelte-*`, `shadcn-svelte` | `inertia-frontend` (React), `shadcn` |
 
