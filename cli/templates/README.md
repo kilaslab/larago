@@ -1,8 +1,11 @@
 # {{name}}
 
 Made with [larago](https://github.com/kilaslab/larago): Laravel for Go on the backend, one binary in production.
-<!-- @lgs-if ui -->
+<!-- @lgs-if svelte -->
 Inertia, Svelte 5 and Tailwind v4 on the frontend, with the [Loopo](https://github.com/jubayer910/Loopo) design system.
+<!-- @lgs-end -->
+<!-- @lgs-if react -->
+Inertia, React 19 and Tailwind v4 on the frontend, with the [Loopo](https://github.com/jubayer910/Loopo) design system. Forms use react-hook-form and zod.
 <!-- @lgs-end -->
 
 | Choice | Value |
@@ -10,6 +13,7 @@ Inertia, Svelte 5 and Tailwind v4 on the frontend, with the [Loopo](https://gith
 | Template | {{template}} |
 | Databases | {{databases}} |
 <!-- @lgs-if ui -->
+| Frontend | {{frontend}} |
 | Colour preset | {{theme}} |
 <!-- @lgs-end -->
 
@@ -87,7 +91,12 @@ curl localhost:8000/api/user -H 'Authorization: Bearer <token>'
 
 `AGENTS.md` (also read by Claude Code through `CLAUDE.md`) explains the layout and conventions. Point your agent at it before it writes code.
 <!-- @lgs-if ui -->
+<!-- @lgs-if svelte -->
 `.agents/skills/` holds version-matched skills for Laravel for Go, Inertia, Svelte 5 and shadcn-svelte.
+<!-- @lgs-end -->
+<!-- @lgs-if react -->
+`.agents/skills/` holds version-matched skills for Laravel for Go, Inertia React and shadcn/ui with react-hook-form and zod.
+<!-- @lgs-end -->
 <!-- @lgs-end -->
 <!-- @lgs-if api -->
 `.agents/skills/` holds version-matched skills for Laravel for Go.

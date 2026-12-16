@@ -15,6 +15,7 @@ With no options, the installer asks. Any option you pass is not asked again.
 | Option | Values | Default |
 | --- | --- | --- |
 | `-t`, `--template` | `dashboard`, `barebone`, `api` | `dashboard` |
+| `-f`, `--frontend` | `svelte`, `react` | `svelte` |
 | `-d`, `--db` | comma list of `sqlite`, `postgres`, `mysql`, `mongo`, `redis` | `sqlite` |
 | `--theme` | `loopo`, `ocean`, `forest`, `grape`, `mono` | `loopo` |
 | `--pm` | `npm`, `pnpm`, `bun` | the one that ran the installer |
@@ -30,13 +31,13 @@ With no options, the installer asks. Any option you pass is not asked again.
 
 - One SQL database is required, because users, sessions, cache tables and migrations live in SQL. If you pick only `mongo` or `redis`, the installer adds SQLite and tells you.
 - With several SQL databases, the first one in the order SQLite, PostgreSQL, MySQL becomes `DATABASE_URL`. The others are in `.env.example` as comments, and their drivers are compiled in, so a switch is a change in `.env` only.
-- `--theme` and `--pm` do nothing for `api`, which has no frontend. Go code is checked by `go vet` and `gofmt` in every template.
+- `--frontend`, `--theme` and `--pm` do nothing for `api`, which has no frontend. Go code is checked by `go vet` and `gofmt` in every template.
 
 ## Package managers
 
 The installer picks the package manager that ran it: `pnpm create` gives a pnpm project, `bun create` a Bun one. `--pm` overrides that, which helps with `npx`.
 
-With `bun create`, pass the long options (`--template api --db postgres --yes`). Bun reads short ones like `-t`, `-d` and `-y` as its own and stops with `Invalid Argument`. `bunx create-larago` takes both.
+With `bun create`, pass the long options (`--template api --db postgres --yes`). Bun reads short ones like `-t`, `-f`, `-d` and `-y` as its own and stops with `Invalid Argument`. `bunx create-larago` takes both.
 
 The project then uses it everywhere: the `package.json` scripts, `README.md`, `AGENTS.md`, the agent skills, the `Dockerfile` and the CI workflow.
 
@@ -44,7 +45,7 @@ The starter ships npm's `package-lock.json`, which CI tests. For pnpm the instal
 
 ## Lint and format
 
-UI projects lint with ESLint (`eslint-plugin-svelte`, `typescript-eslint`) and format with Prettier (`prettier-plugin-svelte`). The scripts are `lint`, `format`, `check` (svelte-check, ESLint and the Prettier check) and `check:fix`. CI runs `check`.
+UI projects lint with ESLint and format with Prettier. Svelte projects add `eslint-plugin-svelte` and `prettier-plugin-svelte` and type-check with svelte-check; React projects add `eslint-plugin-react-hooks` (with the React Compiler rules) and type-check with `tsc`. The scripts are the same in both: `lint`, `format`, `check` (type check, ESLint and the Prettier check) and `check:fix`. CI runs `check`.
 
 We tried Biome and Oxlint too. Both are much faster, but neither covers a whole `.svelte` file yet: Biome's Svelte support is still partial and rejected valid Svelte 5 syntax in this template, Oxlint only reads the `<script>` part, and oxfmt does not format `.svelte`. So there is one setup, the one the Svelte team maintains plugins for.
 
@@ -56,6 +57,9 @@ npx create-larago acme --template dashboard --db postgres,redis --yes
 
 # Login and an empty shell on MySQL, with a MongoDB client, green brand colour
 npx create-larago acme -t barebone -d mysql,mongo --theme forest -y
+
+# The same dashboard in React, with react-hook-form + zod forms
+npx create-larago acme --template dashboard --frontend react --db postgres --yes
 
 # Same dashboard with pnpm, from npx
 npx create-larago acme -t dashboard -d sqlite --pm pnpm -y

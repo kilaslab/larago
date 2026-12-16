@@ -16,12 +16,26 @@ test('parses flags, aliases and the directory', () => {
 test('fills defaults', () => {
     assert.deepEqual(normalize({}), {
         template: 'dashboard',
+        frontend: 'svelte',
         theme: 'loopo',
         packageManager: 'npm',
         databases: ['sqlite'],
         primary: 'sqlite',
         notes: [],
     });
+});
+
+test('picks the frontend, and the api template has none', () => {
+    assert.equal(normalize({ frontend: 'react' }).frontend, 'react');
+    assert.equal(normalize({ template: 'api' }).frontend, null);
+    assert.match(normalize({ template: 'api', frontend: 'react' }).notes[0], /Ignored --frontend react/);
+    assert.throws(() => normalize({ frontend: 'vue' }), /Unknown frontend/);
+    assert.equal(parseCli(['--frontend', 'React']).frontend, 'react');
+    assert.equal(parseCli(['-f', 'react']).frontend, 'react');
+    const react = flagsFor(normalize({ template: 'barebone', frontend: 'react' }));
+    assert.equal(react.react, true);
+    assert.equal(react.svelte, false);
+    assert.equal(flagsFor(normalize({})).svelte, true);
 });
 
 test('adds SQLite when no SQL database is picked', () => {
@@ -49,6 +63,8 @@ test('derives marker flags', () => {
         barebone: false,
         api: true,
         ui: false,
+        svelte: false,
+        react: false,
         sqlite: false,
         postgres: true,
         mysql: false,

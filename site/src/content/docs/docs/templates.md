@@ -10,8 +10,22 @@ description: What dashboard, barebone and api each include.
 | Loopo app shell (sidebar, header, dark mode) | ✓ | ✓ | |
 | Analytics dashboard with charts | ✓ | | |
 | Users, access levels, sidebar menus (CRUD) | ✓ | | |
-| Svelte 5, Inertia, Tailwind v4, shadcn-svelte | ✓ | ✓ | |
+| Inertia and Tailwind v4 with Svelte 5 + shadcn-svelte, or React 19 + shadcn/ui | ✓ | ✓ | |
 | Single binary, Dockerfile, CI workflow | ✓ | ✓ | ✓ |
+
+## Svelte or React
+
+`dashboard` and `barebone` come with either frontend: `--frontend svelte` (the default) or `--frontend react`. Both have the same pages, layouts, Loopo components, colour presets and tests; only the language of `resources/js` changes.
+
+| | Svelte | React |
+| --- | --- | --- |
+| Pages | `.svelte`, runes | `.tsx`, function components |
+| UI kit | shadcn-svelte (Bits UI) | shadcn/ui (Radix) |
+| Forms | Inertia `<Form>` | react-hook-form + zod through `@/lib/form`, Go errors mapped onto fields |
+| Type check | svelte-check | tsc |
+| Agent skills | `inertia-frontend`, `svelte-*`, `shadcn-svelte` | `inertia-frontend` (React), `shadcn` |
+
+There is no TanStack Query: Inertia props and partial reloads already load the data.
 
 ## dashboard
 
@@ -23,4 +37,4 @@ Auth and the app shell with an empty dashboard page. Pick this when you want the
 
 ## api
 
-Go only: no `package.json`, no Vite, no Svelte. `/` returns a small JSON index and every endpoint lives in `routes/api.go`. See [API auth](../api-auth/).
+Go only: no `package.json`, no Vite, no Svelte or React. `/` returns a small JSON index and every endpoint lives in `routes/api.go`. See [API auth](../api-auth/).

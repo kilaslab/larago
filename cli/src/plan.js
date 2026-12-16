@@ -1,7 +1,7 @@
 // What each choice removes from the template. Paths are relative to the
 // project root; a directory removes everything under it.
 
-const MAINTAINER_ONLY = ['cli', 'site', '.github/workflows/cli.yml', '.github/workflows/cli-publish.yml', '.github/workflows/site.yml'];
+const MAINTAINER_ONLY = ['cli', 'site', 'frontends', '.github/workflows/cli.yml', '.github/workflows/cli-publish.yml', '.github/workflows/site.yml'];
 
 const DASHBOARD_ONLY = [
     'handlers/users_handler.go',
@@ -22,12 +22,32 @@ const DASHBOARD_ONLY = [
     'resources/js/pages/UserAccessLevels',
     'resources/js/components/ConfirmDeleteDialog.svelte',
     'resources/js/components/Pagination.svelte',
+    'resources/js/components/ConfirmDeleteDialog.tsx',
+    'resources/js/components/Pagination.tsx',
     'tests/feature/users_test.go',
     'tests/feature/sidebar_menu_test.go',
     'tests/feature/user_access_level_test.go',
 ];
 
 export const FRONTEND_SKILLS = ['inertia-frontend', 'shadcn-svelte', 'svelte-code-writer', 'svelte-core-bestpractices'];
+
+// The React frontend lives in frontends/react, laid out like the project root.
+// It replaces these Svelte files; everything else (CSS, images, views) is shared.
+export const REACT_SOURCE = 'frontends/react';
+export const SVELTE_SKILLS = ['shadcn-svelte', 'svelte-code-writer', 'svelte-core-bestpractices'];
+const SVELTE_ONLY = [
+    'resources/js',
+    'resources/views/app.html',
+    'package.json',
+    'package-lock.json',
+    'vite.config.ts',
+    'svelte.config.js',
+    'tsconfig.json',
+    'components.json',
+    '.prettierrc.json',
+    'eslint.config.js',
+    ...FRONTEND_SKILLS.map((skill) => `.agents/skills/${skill}`),
+];
 
 const FRONTEND = [
     'resources/js',
@@ -54,6 +74,7 @@ export function removals(flags) {
     const paths = [...MAINTAINER_ONLY];
     if (!flags.dashboard) paths.push(...DASHBOARD_ONLY);
     if (flags.api) paths.push(...FRONTEND);
+    if (flags.react) paths.push(...SVELTE_ONLY);
     if (!flags.mongo) paths.push('services/mongodb', 'tests/integration/mongo_test.go');
     if (!flags.redis) paths.push('tests/integration/redis_test.go');
     return paths;

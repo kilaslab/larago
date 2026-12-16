@@ -2,7 +2,7 @@
 import '@fontsource-variable/geist';
 import '@fontsource-variable/geist-mono';
 import '../styles/landing.css';
-import { DATABASES, PACKAGE_MANAGERS, TEMPLATES, THEMES } from '../../../cli/src/options.js';
+import { DATABASES, FRONTENDS, PACKAGE_MANAGERS, TEMPLATES, THEMES } from '../../../cli/src/options.js';
 
 const base = import.meta.env.BASE_URL.replace(/\/?$/, '/');
 const repo = 'https://github.com/kilaslab/larago';
@@ -28,9 +28,9 @@ const tree = `my-saas/
 ├─ repositories/sql/      queries behind interfaces
 ├─ database/              migrations, seeders, factories
 ├─ resources/js/
-│  ├─ pages/              Inertia pages (Svelte 5)
+│  ├─ pages/              Inertia pages (Svelte 5 or React 19)
 │  ├─ components/loopo/   dashboard charts and cards
-│  └─ components/ui/      shadcn-svelte
+│  └─ components/ui/      shadcn-svelte or shadcn/ui
 ├─ tests/                 feature + integration tests
 ├─ compose.yaml           only the servers you picked
 ├─ Dockerfile
@@ -40,21 +40,23 @@ const included = [
     ['Admin screens', 'Users, access levels and a sidebar stored in the database, with menus chosen per access level.'],
     ['Dashboard', 'Loopo KPI cards and charts, wired to a typed Inertia page you can replace.'],
     ['Tests that run', 'Feature tests on every template; cache, queue and CRUD tests on each database you pick.'],
-    ['Lint and format', 'ESLint + Prettier with the Svelte plugins, and svelte-check. One npm run check.'],
+    ['Lint and format', 'ESLint + Prettier, plus svelte-check or tsc. One npm run check.'],
+    ['Forms', 'zod schemas that mirror the Go rules. React uses react-hook-form; server errors land on the right field.'],
     ['Seeded login', 'Sign in as test@example.com with the password password right after install.'],
 ];
 const faqs = [
     ['Is this PHP Laravel?', 'No. It runs on Laravel for Go (go.laravel.com), a Go framework with Laravel-style routing, models, queues and auth. There is no PHP anywhere.'],
-    ['Do I need Node in production?', 'No, unless you turn on server-side rendering. Vite builds the Svelte app and Go embeds it in the binary, so Node is only for development.'],
+    ['Do I need Node in production?', 'No, unless you turn on server-side rendering. Vite builds the Svelte or React app and Go embeds it in the binary, so Node is only for development.'],
     ['Can I add a database later?', 'Yes. A SQL driver is one import and one line in bootstrap/app.go plus DATABASE_URL. The databases page shows what each pick adds, so you can copy it.'],
-    ['Why ESLint + Prettier and not Biome or Oxlint?', 'They are faster, but neither lints and formats a whole .svelte file yet. ESLint + Prettier with the Svelte plugins does.'],
+    ['Svelte or React?', 'Both get the same pages, layouts, Loopo components, themes and tests. Pick the one your team or your agent writes best; Svelte stays the default.'],
+    ['Why ESLint + Prettier and not Biome or Oxlint?', 'They are faster, but neither lints and formats a whole .svelte file yet. ESLint + Prettier with the Svelte plugins does, and the React template uses the same setup.'],
     ['Does it work with my coding agent?', 'Yes. Copy the prompt from the configurator into Claude Code, Codex, Cursor or Gemini CLI. AGENTS.md and the skills keep it on the framework docs instead of guesses.'],
     ['What does it cost?', 'Nothing. It is MIT licensed, and the Loopo design it uses is MIT too.'],
 ];
 const features = [
     ['One command', 'npm, pnpm or bun create asks a few questions and copies only what you picked. No dead code to delete.'],
-    ['One binary', 'Laravel for Go serves the API and the built Svelte app from a single static Go binary.'],
-    ['Loopo dashboard', 'KPI cards, line, bar and donut charts, cohort heatmap and tables, ported to Svelte 5 from Loopo.'],
+    ['One binary', 'Laravel for Go serves the API and the built Svelte or React app from a single static Go binary.'],
+    ['Loopo dashboard', 'KPI cards, line, bar and donut charts, cohort heatmap and tables, ported from Loopo to Svelte 5 and React 19.'],
     ['Any database mix', 'SQLite, PostgreSQL, MySQL, MongoDB and Redis. Pick any set and get the drivers, .env and compose.yaml.'],
     ['Agent ready', 'AGENTS.md and version-matched skills keep Claude Code, Codex and Cursor on track, with fewer tokens spent exploring.'],
     ['Tested presets', 'CI generates every preset and runs its build and tests against live database servers.'],
@@ -66,10 +68,10 @@ const features = [
     <head>
         <meta charset="utf-8" />
         <meta name="viewport" content="width=device-width, initial-scale=1" />
-        <title>larago · SaaS starter on Laravel for Go and Svelte 5</title>
+        <title>larago · SaaS starter on Laravel for Go with Svelte 5 or React</title>
         <meta
             name="description"
-            content="Start a SaaS on Laravel for Go, Inertia and Svelte 5 with one command. Dashboard, barebone or API only, with the databases you pick."
+            content="Start a SaaS on Laravel for Go, Inertia and Svelte 5 or React 19 with one command. Dashboard, barebone or API only, with the databases you pick."
         />
         <link rel="icon" href={`${base}favicon.svg`} type="image/svg+xml" />
         <script is:inline>
@@ -95,9 +97,9 @@ const features = [
         <main>
             <section class="hero">
                 <p class="eyebrow">Open source SaaS starter</p>
-                <h1>Laravel for Go and Svelte 5,<br />set up your way in one command.</h1>
+                <h1>Laravel for Go with Svelte or React,<br />set up your way in one command.</h1>
                 <p class="lede">
-                    Pick a template, your databases and a colour preset. You get a project with only those parts, a
+                    Pick a template, a frontend, your databases and a colour preset. You get a project with only those parts, a
                     Loopo dashboard, and instructions your coding agent can follow.
                 </p>
                 <div class="hero-install">
@@ -159,7 +161,7 @@ const features = [
                 </div>
                 <p class="caption">
                     Design by <a href="https://github.com/jubayer910/Loopo">Loopo</a> from
-                    <a href="https://ingotui.com/systems/loopo">Ingot UI</a>, ported to Svelte.
+                    <a href="https://ingotui.com/systems/loopo">Ingot UI</a>, ported to Svelte and React.
                 </p>
             </section>
 
@@ -177,7 +179,7 @@ const features = [
             <section class="inside" id="inside">
                 <div>
                     <h2>What you get</h2>
-                    <p class="lede">A layered Go backend and a Svelte 5 UI, already wired together. Templates drop the parts you did not pick.</p>
+                    <p class="lede">A layered Go backend and a Svelte 5 or React 19 UI, already wired together. Templates drop the parts you did not pick.</p>
                     <ul class="included">
                         {
                             included.map(([title, text]) => (
@@ -206,6 +208,17 @@ const features = [
                                         <b>{label.split(': ')[0]}</b>
                                         <small>{label.split(': ')[1]}</small>
                                     </span>
+                                </label>
+                            ))
+                        }
+                    </fieldset>
+                    <fieldset data-frontend-field>
+                        <legend>Frontend</legend>
+                        {
+                            Object.entries(FRONTENDS).map(([value, label], i) => (
+                                <label class="chip">
+                                    <input type="radio" name="frontend" value={value} checked={i === 0} />
+                                    <span>{label.split(' with ')[0]}</span>
                                 </label>
                             ))
                         }
@@ -280,7 +293,7 @@ const features = [
         <footer>
             <p>
                 MIT licensed. Built on <a href="https://go.laravel.com">Laravel for Go</a>,
-                <a href="https://svelte.dev">Svelte</a> and <a href="https://inertiajs.com">Inertia</a>. Dashboard design
+                <a href="https://svelte.dev">Svelte</a>, <a href="https://react.dev">React</a> and <a href="https://inertiajs.com">Inertia</a>. Dashboard design
                 from <a href="https://github.com/jubayer910/Loopo">Loopo</a> by
                 <a href="https://ingotui.com/systems/loopo">Ingot UI</a> (MIT), thanks to
                 <a href="https://x.com/jubayer6910">@jubayer6910</a>.
@@ -296,6 +309,7 @@ const features = [
             const out = (name: string) => document.querySelector<HTMLElement>(`[data-output="${name}"]`)!;
             const note = document.querySelector<HTMLElement>('[data-note]')!;
             const themeField = document.querySelector<HTMLFieldSetElement>('[data-theme-field]')!;
+            const frontendField = document.querySelector<HTMLFieldSetElement>('[data-frontend-field]')!;
             const pmField = document.querySelector<HTMLFieldSetElement>('[data-pm-field]')!;
 
             function render() {
@@ -304,11 +318,13 @@ const features = [
                 const name = String(data.get('name') || 'my-saas').replace(/[^A-Za-z0-9._-]/g, '-');
                 const opts = normalize({
                     template,
+                    frontend: template === 'api' ? undefined : String(data.get('frontend')),
                     databases: data.getAll('db').map(String),
                     theme: String(data.get('theme')),
                     packageManager: String(data.get('pm')),
                 });
                 themeField.disabled = template === 'api';
+                frontendField.disabled = template === 'api';
                 pmField.disabled = template === 'api';
                 out('command').textContent = commandFor(opts, name);
                 out('prompt').textContent = agentPrompt(opts, name);

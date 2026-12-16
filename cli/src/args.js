@@ -1,6 +1,6 @@
 import { parseArgs } from 'node:util';
 
-import { DATABASES, PACKAGE_MANAGERS, TEMPLATES, THEMES } from './options.js';
+import { DATABASES, FRONTENDS, PACKAGE_MANAGERS, TEMPLATES, THEMES } from './options.js';
 
 const USAGE = `Usage: npm create larago@latest [directory] -- [options]
        pnpm create larago [directory] [options]
@@ -8,6 +8,7 @@ const USAGE = `Usage: npm create larago@latest [directory] -- [options]
 
 Options:
   -t, --template <name>   ${Object.keys(TEMPLATES).join(' | ')} (default: dashboard)
+  -f, --frontend <name>   ${Object.keys(FRONTENDS).join(' | ')} (default: svelte; ignored for api)
   -d, --db <list>         comma list of ${Object.keys(DATABASES).join(', ')} (default: sqlite)
       --theme <name>      ${Object.keys(THEMES).join(' | ')} (default: loopo)
       --pm <name>         ${Object.keys(PACKAGE_MANAGERS).join(' | ')} (default: the one running this command)
@@ -22,6 +23,7 @@ Options:
 Examples:
   npm create larago@latest my-saas
   pnpm create larago my-saas --template barebone --db postgres,redis
+  npm create larago@latest my-saas -- --frontend react --db postgres
   bun create larago my-api --template api --db postgres,redis --yes   (long options only)
   npx create-larago my-app -t barebone -d mysql,mongo --theme forest --pm pnpm -y
   npx create-larago my-app -t api -d postgres --dry-run --json`;
@@ -36,6 +38,7 @@ export function parseCli(argv) {
         allowPositionals: true,
         options: {
             template: { type: 'string', short: 't' },
+            frontend: { type: 'string', short: 'f' },
             db: { type: 'string', short: 'd' },
             theme: { type: 'string' },
             pm: { type: 'string' },
@@ -55,6 +58,7 @@ export function parseCli(argv) {
     return {
         directory: positionals[0],
         template: values.template,
+        frontend: values.frontend?.trim().toLowerCase(),
         databases: values.db === undefined ? undefined : splitList(values.db),
         theme: values.theme,
         packageManager: (values.pm ?? values['package-manager'])?.trim().toLowerCase(),

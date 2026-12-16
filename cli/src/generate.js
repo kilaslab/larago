@@ -4,8 +4,8 @@ import { dirname, join, relative, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 import { applyMarkers, hasMarkers } from './markers.js';
-import { flagsFor, DATABASES, TEMPLATES, THEMES } from './options.js';
-import { FRONTEND_SKILLS, isRemoved, removals } from './plan.js';
+import { flagsFor, DATABASES, FRONTENDS, TEMPLATES, THEMES } from './options.js';
+import { FRONTEND_SKILLS, REACT_SOURCE, SVELTE_SKILLS, isRemoved, removals } from './plan.js';
 import { ciFor, compose, configureEnv, dockerfileFor, dropSkills, installGuideFor, setPackageName, setTheme } from './files.js';
 import { rewriteCommands } from './pm.js';
 
@@ -70,25 +70,45 @@ export function generate({ source, target, opts, name }) {
     if (existsSync(target) && readdirSync(target).length) throw new Error(`${target} is not empty.`);
     mkdirSync(target, { recursive: true });
 
-    const written = [];
+    const written = new Set();
     for (const file of listFiles(root)) {
         const out = outputName(file);
         if (isRemoved(out, removed)) continue;
         copyFile(join(root, file), join(target, out), flags, file);
-        written.push(out);
+        written.add(out);
+    }
+
+    // The React frontend replaces the Svelte files that removals() dropped.
+    if (flags.react) {
+        const prefix = `${REACT_SOURCE}/`;
+        const dropped = removals({ ...flags, react: false });
+        for (const file of listFiles(root).filter((f) => f.startsWith(prefix))) {
+            const out = outputName(file.slice(prefix.length));
+            if (isRemoved(out, dropped)) continue;
+            copyFile(join(root, file), join(target, out), flags, file);
+            written.add(out);
+        }
     }
 
     // Whole-file swaps for a template, e.g. the API-only routes/web.go.
+    // A frontend-specific overlay (barebone-react) wins over the shared one.
     for (const flag of ['barebone', 'api']) {
-        const dir = join(CLI_ROOT, 'overlays', flag);
-        if (!flags[flag] || !existsSync(dir)) continue;
-        for (const file of listFiles(dir)) copyFile(join(dir, file), join(target, outputName(file)), flags, `overlays/${flag}/${file}`);
+        if (!flags[flag]) continue;
+        const react = join(CLI_ROOT, 'overlays', `${flag}-react`);
+        const dir = flags.react && existsSync(react) ? react : join(CLI_ROOT, 'overlays', flag);
+        if (!existsSync(dir)) continue;
+        const label = relative(join(CLI_ROOT, 'overlays'), dir);
+        for (const file of listFiles(dir)) copyFile(join(dir, file), join(target, outputName(file)), flags, `overlays/${label}/${file}`);
     }
 
     edit(target, '.env.example', (text) => configureEnv(text, opts, name));
     edit(target, 'resources/css/app.css', (text) => setTheme(text, opts.theme));
     edit(target, 'package.json', (text) => setPackageName(text, name));
     if (flags.api) edit(target, 'skills-lock.json', (text) => dropSkills(text, FRONTEND_SKILLS));
+    if (flags.react) {
+        edit(target, 'skills-lock.json', (text) => dropSkills(text, SVELTE_SKILLS));
+        edit(target, 'resources/css/app.css', (text) => text.replace("@import 'shadcn-svelte/tailwind.css';\n", ''));
+    }
 
     const composeFile = compose(opts);
     if (composeFile) writeFileSync(join(target, 'compose.yaml'), composeFile);
@@ -105,7 +125,7 @@ export function generate({ source, target, opts, name }) {
     });
     if (leftover.length) throw new Error(`Unprocessed template markers in ${leftover.join(', ')}`);
 
-    return { files: written.length, removed };
+    return { files: written.size, removed };
 }
 
 // Files whose npm commands follow the picked package manager. The
@@ -118,6 +138,7 @@ const COMMAND_FILES = [
     'bootstrap/assets.go',
     '.agents/skills/inertia-frontend/SKILL.md',
     '.agents/skills/svelte-code-writer/SKILL.md',
+    '.agents/skills/shadcn/SKILL.md',
 ];
 
 function usePackageManager(target, pm) {
@@ -132,6 +153,7 @@ export function renderReadme(text, opts, name, flags) {
     const values = {
         name,
         template: TEMPLATES[opts.template].split(':')[0],
+        frontend: opts.frontend ? FRONTENDS[opts.frontend] : '',
         databases: opts.databases.map((db) => DATABASES[db]).join(', '),
         theme: THEMES[opts.theme],
     };

@@ -1,14 +1,19 @@
 # syntax=docker/dockerfile:1
 
 # @lgs-if ui
-# 1. Build the frontend (Inertia + Svelte + Vite) into public/build.
+# 1. Build the frontend (Inertia + Vite) into public/build.
 FROM node:24-alpine AS frontend-builder
 WORKDIR /app
 
 COPY package.json package-lock.json ./
 RUN npm ci
 
+# @lgs-if svelte
 COPY vite.config.ts svelte.config.js tsconfig.json components.json ./
+# @lgs-end
+# @lgs-if react
+COPY vite.config.ts tsconfig.json components.json ./
+# @lgs-end
 COPY resources ./resources
 COPY public ./public
 

@@ -48,6 +48,11 @@ jobs:
           - api-full
           - pnpm-dashboard-sqlite
           - bun-barebone-postgres-redis
+          - react-dashboard-sqlite
+          - react-dashboard-postgres-redis
+          - react-barebone-mysql-mongo
+          - react-pnpm-dashboard-mysql
+          - react-bun-barebone-sqlite
     services:
       postgres:
         image: postgres:17-alpine
@@ -97,12 +102,16 @@ jobs:
   # The real installer end to end with each package manager, then the
   # generated Dockerfile builds an image that answers its health check.
   docker:
-    name: docker (${{ matrix.pm }})
+    name: docker (${{ matrix.frontend }}, ${{ matrix.pm }})
     runs-on: ubuntu-latest
     strategy:
       fail-fast: false
       matrix:
+        frontend: [svelte]
         pm: [npm, pnpm, bun]
+        include:
+          - frontend: react
+            pm: npm
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -118,7 +127,7 @@ jobs:
       - run: npm ci
         working-directory: cli
       - name: Create a project with ${{ matrix.pm }}
-        run: node cli/bin/create-larago.js "$RUNNER_TEMP/app" --template barebone --db sqlite --pm ${{ matrix.pm }} --yes --source .
+        run: node cli/bin/create-larago.js "$RUNNER_TEMP/app" --template barebone --frontend ${{ matrix.frontend }} --db sqlite --pm ${{ matrix.pm }} --yes --source .
       - name: Check the lockfile
         run: |
           case "${{ matrix.pm }}" in
@@ -134,3 +143,27 @@ jobs:
           for i in $(seq 1 30); do curl -fsS http://127.0.0.1:8000/up && exit 0; sleep 1; done
           docker logs app
           exit 1
+
+  # Server-side render every page of a generated dashboard, signed in, so a
+  # page that throws while rendering fails here, not in someone's browser.
+  render:
+    name: render (${{ matrix.frontend }})
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        frontend: [svelte, react]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - uses: actions/setup-go@v5
+        with:
+          go-version-file: go.mod
+      - run: npm ci
+        working-directory: cli
+      - name: Create a dashboard project
+        run: node cli/bin/create-larago.js "$RUNNER_TEMP/app" --template dashboard --frontend ${{ matrix.frontend }} --db sqlite --yes --source .
+      - name: Render every page
+        run: cli/test/render-pages.sh "$RUNNER_TEMP/app"

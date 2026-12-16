@@ -3,7 +3,7 @@ title: Theming and components
 description: Colour presets, Loopo tokens and the dashboard components.
 ---
 
-The UI uses the [Loopo](https://github.com/jubayer910/Loopo) design system by Ingot UI, ported to Svelte 5.
+The UI uses the [Loopo](https://github.com/jubayer910/Loopo) design system by Ingot UI, ported to Svelte 5 and React 19.
 
 ## Colour presets
 
@@ -25,7 +25,7 @@ To make your own, copy a preset and change the `--fu-accent*` values. Each prese
 
 ## Tokens
 
-`resources/css/loopo/tokens.css` holds the neutrals, lines, text, status and chart colours as `--fu-*` variables. Tailwind gets them as utilities: `bg-fu-surface`, `text-fu-muted`, `border-fu-line`, `rounded-fu-lg`, `shadow-fu-card`. shadcn-svelte components read the same tokens, so both match.
+`resources/css/loopo/tokens.css` holds the neutrals, lines, text, status and chart colours as `--fu-*` variables. Tailwind gets them as utilities: `bg-fu-surface`, `text-fu-muted`, `border-fu-line`, `rounded-fu-lg`, `shadow-fu-card`. The shadcn-svelte or shadcn/ui components read the same tokens, so both match.
 
 ## Components
 
