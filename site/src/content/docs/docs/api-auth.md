@@ -7,7 +7,7 @@ Every template has token auth under `/api`. Tokens are random, stored as SHA-256
 
 | Method | Path | Body | Returns |
 | --- | --- | --- | --- |
-| `POST` | `/api/register` | `name`, `email`, `password`, optional `device_name` | `201` with `token` and `user` |
+| `POST` | `/api/register` | `name`, `email`, `password`, optional `device_name`; also `terms` with `--features terms` | `201` with `token` and `user` |
 | `POST` | `/api/login` | `email`, `password`, optional `device_name`; `code` or `recovery_code` when the user has [two-factor authentication](../account/#two-factor-authentication) on | `token` and `user` (5 tries a minute per email and IP, 20 a minute per IP) |
 | `GET` | `/api/user` | | the signed-in user; the token needs the `read` permission |
 | `POST` | `/api/logout` | | `204`, deletes the token |

@@ -44,6 +44,8 @@ test('reads and checks account features', () => {
     assert.deepEqual(normalize({ features: ['two-factor', 'verification'] }).features, ['verification', 'two-factor']);
     assert.equal(flagsFor(normalize({ features: ['two-factor'] }))['two-factor'], true);
     assert.equal(flagsFor(normalize({ features: ['two-factor'] })).verification, false);
+    assert.deepEqual(normalize(parseCli(['--features', 'terms,verification'])).features, ['verification', 'terms']);
+    assert.equal(flagsFor(normalize({ template: 'barebone', features: ['terms'] })).terms, true);
 
     const api = normalize({ template: 'api', features: ['verification'] });
     assert.deepEqual(api.features, []);
@@ -99,6 +101,7 @@ test('derives marker flags', () => {
         verification: false,
         'two-factor': false,
         'api-tokens': false,
+        terms: false,
         vitest: false,
         playwright: false,
     });

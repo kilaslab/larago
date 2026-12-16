@@ -108,6 +108,9 @@ API tokens are on: users make tokens with chosen permissions at `/user/api-token
 <!-- @lgs-if verification -->
 Email verification is on: new users, and users who change their email address, get a signed link by mail and are sent to `/email/verify` until they open it. With `MAIL_MAILER=log` (the default in `.env.example`) the link is written to the log.
 <!-- @lgs-end -->
+<!-- @lgs-if terms -->
+Terms and privacy are on: sign-up asks users to accept the Terms of Service (`/terms-of-service`) and the Privacy Policy (`/privacy-policy`). Write your own text in `resources/markdown/terms.md` and `resources/markdown/policy.md` before you launch.
+<!-- @lgs-end -->
 
 <!-- @lgs-end -->
 ## Working with AI agents

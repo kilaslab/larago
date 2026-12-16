@@ -1,8 +1,8 @@
 import { usePage } from '@inertiajs/react';
-import { useState } from 'react';
+import { useRef } from 'react';
 import { toast } from 'sonner';
 
-import ConfirmPasswordDialog from '@/components/confirm-password-dialog';
+import ConfirmPasswordDialog, { type ConfirmPasswordDialogHandle } from '@/components/confirm-password-dialog';
 import ProfileSection from '@/components/profile-section';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
@@ -14,9 +14,9 @@ import type { TwoFactorState } from '@/types/user';
 
 export default function TwoFactorAuthenticationForm({ twoFactor }: { twoFactor: TwoFactorState }) {
     const flash = usePage().flash as Record<string, unknown> | undefined;
-    const [enabling, setEnabling] = useState(false);
-    const [disabling, setDisabling] = useState(false);
-    const [regenerating, setRegenerating] = useState(false);
+    const enableDialog = useRef<ConfirmPasswordDialogHandle>(null);
+    const disableDialog = useRef<ConfirmPasswordDialogHandle>(null);
+    const regenerateDialog = useRef<ConfirmPasswordDialogHandle>(null);
 
     const form = useZodForm(twoFactorConfirmSchema, { defaultValues: { code: '' } });
     const { errors, isSubmitting } = form.formState;
@@ -93,7 +93,7 @@ export default function TwoFactorAuthenticationForm({ twoFactor }: { twoFactor: 
                                 <Button type="submit" disabled={isSubmitting}>
                                     Confirm
                                 </Button>
-                                <Button type="button" variant="ghost" onClick={() => setDisabling(true)}>
+                                <Button type="button" variant="ghost" onClick={() => disableDialog.current?.start()}>
                                     Cancel setup
                                 </Button>
                             </form>
@@ -127,49 +127,43 @@ export default function TwoFactorAuthenticationForm({ twoFactor }: { twoFactor: 
                     <div className="flex flex-wrap gap-2">
                         {twoFactor.enabled ? (
                             <>
-                                <Button variant="outline" onClick={() => setRegenerating(true)}>
+                                <Button variant="outline" onClick={() => regenerateDialog.current?.start()}>
                                     Replace recovery codes
                                 </Button>
-                                <Button variant="destructive" onClick={() => setDisabling(true)}>
+                                <Button variant="destructive" onClick={() => disableDialog.current?.start()}>
                                     Turn off
                                 </Button>
                             </>
                         ) : (
-                            !twoFactor.pending && <Button onClick={() => setEnabling(true)}>Turn on</Button>
+                            !twoFactor.pending && <Button onClick={() => enableDialog.current?.start()}>Turn on</Button>
                         )}
                     </div>
                 </div>
             </ProfileSection>
 
             <ConfirmPasswordDialog
-                open={enabling}
-                onOpenChange={setEnabling}
+                ref={enableDialog}
                 title="Turn on two-factor authentication"
                 description="Enter your password to continue."
                 action="/user/two-factor-authentication"
-                method="post"
-                destructive={false}
                 confirmLabel="Continue"
                 processingLabel="Checking…"
             />
             <ConfirmPasswordDialog
-                open={regenerating}
-                onOpenChange={setRegenerating}
+                ref={regenerateDialog}
                 title="Replace recovery codes"
                 description="Your old recovery codes stop working. Enter your password to continue."
                 action="/user/two-factor-recovery-codes"
-                method="post"
-                destructive={false}
                 confirmLabel="Replace codes"
                 processingLabel="Replacing…"
             />
             <ConfirmPasswordDialog
-                open={disabling}
-                onOpenChange={setDisabling}
+                ref={disableDialog}
                 title={twoFactor.pending ? 'Cancel setup?' : 'Turn off two-factor authentication'}
                 description="Sign-ins will ask only for your password. Enter your password to continue."
                 action="/user/two-factor-authentication"
                 method="delete"
+                destructive
                 confirmLabel={twoFactor.pending ? 'Cancel setup' : 'Turn off'}
                 processingLabel={twoFactor.pending ? 'Canceling…' : 'Turning off…'}
             />

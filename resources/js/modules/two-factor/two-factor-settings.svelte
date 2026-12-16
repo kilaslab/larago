@@ -12,9 +12,9 @@
 
     let { twoFactor }: { twoFactor: TwoFactorState } = $props();
 
-    let enabling = $state(false);
-    let disabling = $state(false);
-    let regenerating = $state(false);
+    let enableDialog = $state<ReturnType<typeof ConfirmPasswordDialog>>();
+    let disableDialog = $state<ReturnType<typeof ConfirmPasswordDialog>>();
+    let regenerateDialog = $state<ReturnType<typeof ConfirmPasswordDialog>>();
 
     // The server keeps only hashes, so the codes appear once, right after
     // they are made.
@@ -84,7 +84,9 @@
                             {#if errors.code}<p class="text-xs text-destructive">{errors.code}</p>{/if}
                         </div>
                         <Button type="submit" disabled={processing}>Confirm</Button>
-                        <Button type="button" variant="ghost" onclick={() => (disabling = true)}>Cancel setup</Button>
+                        <Button type="button" variant="ghost" onclick={() => disableDialog?.start()}>
+                            Cancel setup
+                        </Button>
                     {/snippet}
                 </Form>
             </div>
@@ -108,41 +110,38 @@
 
         <div class="flex flex-wrap gap-2">
             {#if twoFactor.enabled}
-                <Button variant="outline" onclick={() => (regenerating = true)}>Replace recovery codes</Button>
-                <Button variant="destructive" onclick={() => (disabling = true)}>Turn off</Button>
+                <Button variant="outline" onclick={() => regenerateDialog?.start()}>Replace recovery codes</Button>
+                <Button variant="destructive" onclick={() => disableDialog?.start()}>Turn off</Button>
             {:else if !twoFactor.pending}
-                <Button onclick={() => (enabling = true)}>Turn on</Button>
+                <Button onclick={() => enableDialog?.start()}>Turn on</Button>
             {/if}
         </div>
     </div>
 </ProfileSection>
 
 <ConfirmPasswordDialog
-    bind:open={enabling}
+    bind:this={enableDialog}
     title="Turn on two-factor authentication"
     description="Enter your password to continue."
     action="/user/two-factor-authentication"
-    method="post"
-    destructive={false}
     confirmLabel="Continue"
     processingLabel="Checking…"
 />
 <ConfirmPasswordDialog
-    bind:open={regenerating}
+    bind:this={regenerateDialog}
     title="Replace recovery codes"
     description="Your old recovery codes stop working. Enter your password to continue."
     action="/user/two-factor-recovery-codes"
-    method="post"
-    destructive={false}
     confirmLabel="Replace codes"
     processingLabel="Replacing…"
 />
 <ConfirmPasswordDialog
-    bind:open={disabling}
+    bind:this={disableDialog}
     title={twoFactor.pending ? 'Cancel setup?' : 'Turn off two-factor authentication'}
     description="Sign-ins will ask only for your password. Enter your password to continue."
     action="/user/two-factor-authentication"
     method="delete"
+    destructive
     confirmLabel={twoFactor.pending ? 'Cancel setup' : 'Turn off'}
     processingLabel={twoFactor.pending ? 'Canceling…' : 'Turning off…'}
 />

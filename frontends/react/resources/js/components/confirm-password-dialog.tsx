@@ -1,5 +1,7 @@
-import { useId } from 'react';
+import { router, useHttp } from '@inertiajs/react';
+import { type Ref, useId, useImperativeHandle, useState } from 'react';
 
+import { confirmPasswordSchema } from '@/components/confirm-password.schema';
 import { Button } from '@/components/ui/button';
 import {
     Dialog,
@@ -12,23 +14,23 @@ import {
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { submitTo, useZodForm } from '@/lib/form';
-import { confirmPasswordSchema } from '@/components/confirm-password.schema';
 
-// Asks for the current password, then sends it to action with method (DELETE
-// by default). The server checks the password again; this only collects it.
+export type ConfirmPasswordDialogHandle = { start: () => Promise<void> };
+
+// start() sends method to action. It asks for the password first only when
+// the last confirmation is older than the server's window (3 hours), or when
+// the server refuses the action for that reason.
 export default function ConfirmPasswordDialog({
-    open,
-    onOpenChange,
+    ref,
     title,
     description,
     action,
-    method = 'delete',
-    destructive = true,
+    method = 'post',
+    destructive = false,
     confirmLabel,
     processingLabel,
 }: {
-    open: boolean;
-    onOpenChange: (open: boolean) => void;
+    ref?: Ref<ConfirmPasswordDialogHandle>;
     title: string;
     description: string;
     action: string;
@@ -38,13 +40,37 @@ export default function ConfirmPasswordDialog({
     processingLabel: string;
 }) {
     const id = useId();
+    const [open, setOpen] = useState(false);
+    const [running, setRunning] = useState(false);
+    const status = useHttp<Record<string, never>, { confirmed: boolean }>({});
     const form = useZodForm(confirmPasswordSchema, { defaultValues: { password: '' } });
     const { errors, isSubmitting } = form.formState;
+
+    function run() {
+        setRunning(true);
+        router.visit(action, {
+            method,
+            preserveScroll: true,
+            onError: (errors) => {
+                if (errors.password) setOpen(true);
+            },
+            onFinish: () => setRunning(false),
+        });
+    }
+
+    useImperativeHandle(ref, () => ({
+        async start() {
+            if (running || status.processing) return;
+            const response = await status.get('/user/confirmed-password-status');
+            if (response?.confirmed) run();
+            else setOpen(true);
+        },
+    }));
 
     function close() {
         if (isSubmitting) return;
         form.reset();
-        onOpenChange(false);
+        setOpen(false);
     }
 
     return (
@@ -57,10 +83,11 @@ export default function ConfirmPasswordDialog({
             <DialogContent showCloseButton={false} className="sm:max-w-md">
                 <form
                     onSubmit={form.handleSubmit(
-                        submitTo(form, method, action, {
+                        submitTo(form, 'post', '/user/confirm-password', {
                             onSuccess: () => {
                                 form.reset();
-                                onOpenChange(false);
+                                setOpen(false);
+                                run();
                             },
                             onFinish: () => form.resetField('password', { keepError: true }),
                         }),

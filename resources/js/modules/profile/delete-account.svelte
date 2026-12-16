@@ -1,7 +1,7 @@
 <script lang="ts">
     import { Button } from '@/components/ui/button';
 
-    import ConfirmPasswordDialog from '@/components/confirm-password-dialog.svelte';
+    import PasswordActionDialog from '@/modules/profile/password-action-dialog.svelte';
     import ProfileSection from '@/components/profile-section.svelte';
 
     let confirming = $state(false);
@@ -15,7 +15,7 @@
     <Button type="button" variant="destructive" onclick={() => (confirming = true)}>Delete account</Button>
 </ProfileSection>
 
-<ConfirmPasswordDialog
+<PasswordActionDialog
     bind:open={confirming}
     title="Delete your account?"
     description="Enter your password to delete your account."

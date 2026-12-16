@@ -28,6 +28,7 @@ type APIRegisterForm struct {
 	Email      string `json:"email" transform:"lowercase"`
 	Password   string `json:"password"`
 	DeviceName string `json:"device_name"`
+	Terms      bool   `json:"terms"` // @lgs terms
 }
 
 func (f *APIRegisterForm) Rules() validation.Rules {
@@ -36,6 +37,7 @@ func (f *APIRegisterForm) Rules() validation.Rules {
 		rule.Field(&f.Email, rule.Required, rule.Email, rule.Max(255), model.Unique[models.User]()),
 		rule.Field(&f.Password, rule.Required, rule.Min(8), hash.Password),
 		rule.Field(&f.DeviceName, rule.Max(255)),
+		rule.Field(&f.Terms, rule.Accepted.Message(termsMessage)), // @lgs terms
 	)
 }
 

@@ -93,6 +93,7 @@ This is an API-only Laravel for Go application. Clients authenticate with bearer
 
 - Every account route acts on `models.CurrentUser(r)` only, never on an ID from the request. Keep it that way for new account actions.
 - Actions that need the current password validate it with `auth.CurrentPassword` and share the `password-confirm` rate limit bucket in `routes/web.go`.
+- Sensitive actions that may skip the password for a while use the `handlers.RequireConfirmedPassword` middleware: one confirmation at `POST /user/confirm-password` lasts 3 hours, and the frontend's `confirm-password-dialog` asks only when `GET /user/confirmed-password-status` says it ran out. Deleting the account and logging out other sessions still ask every time.
 - Profile photos go through `rule.Image` (checks the bytes; no SVG) and `rule.Max`, are stored under a random name on the `public` disk (`models.ProfilePhotoDisk`) and served at `/storage`. `User.WithPhotoURL` fills `profile_photo_url` for pages.
 - The browser sessions list needs `SESSION_DRIVER=database`; with other drivers the `sessions` prop is null and only "log out other browser sessions" shows.
 <!-- @lgs-if verification -->
@@ -100,6 +101,9 @@ This is an API-only Laravel for Go application. Clients authenticate with bearer
 <!-- @lgs-end -->
 <!-- @lgs-if api-tokens -->
 - The API tokens page is on: `handlers/api_tokens_handler.go`. Look tokens up by ID and the signed-in user's ID together (see `ownToken`), never by ID alone. New abilities go in `apitokens.Abilities`.
+<!-- @lgs-end -->
+<!-- @lgs-if terms -->
+- Terms and privacy are on: `handlers/legal_handler.go` renders `resources/markdown/terms.md` and `policy.md` (embedded by `resources/resources.go`) with goldmark for `/terms-of-service` and `/privacy-policy`. Registering, also through `POST /api/register`, needs `terms` accepted. The HTML is trusted only because these files ship with the app; never render user input this way.
 <!-- @lgs-end -->
 <!-- @lgs-if two-factor -->
 - Two-factor authentication is on: `support/twofactor` has the TOTP and recovery-code helpers, and `handlers/two_factor_handler.go` the profile actions and the `/two-factor-challenge` step. `AuthHandler.Login` and `APIAuthHandler.Login` must call it for users with `HasTwoFactor()`; any new way to sign in must too. Never put the secret or recovery codes in JSON or logs.

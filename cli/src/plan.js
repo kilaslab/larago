@@ -108,6 +108,13 @@ const API_TOKENS_ONLY = [
     'resources/js/modules/api-tokens',
 ];
 
+const TERMS_ONLY = [
+    'handlers/legal_handler.go',
+    'resources/markdown',
+    'resources/js/pages/legal',
+    'resources/js/modules/legal',
+];
+
 // Files that exist only for a test tool (see TESTING in options.js). Its npm
 // scripts and packages go in generate.js.
 const VITEST_ONLY = [
@@ -128,6 +135,7 @@ export function removals(flags) {
     if (!flags.verification) paths.push(...VERIFICATION_ONLY);
     if (!flags['two-factor']) paths.push(...TWO_FACTOR_ONLY);
     if (!flags['api-tokens']) paths.push(...API_TOKENS_ONLY);
+    if (!flags.terms) paths.push(...TERMS_ONLY);
     if (!flags.vitest) paths.push(...VITEST_ONLY);
     if (!flags.playwright) paths.push(...PLAYWRIGHT_ONLY);
     if (!flags.mongo) paths.push('services/mongodb', 'tests/integration/mongo_test.go');

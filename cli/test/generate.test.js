@@ -379,6 +379,37 @@ test('the api-tokens feature adds the tokens page, and abilities work without it
     }
 });
 
+test('the terms feature adds the legal pages and the sign-up checkbox', () => {
+    for (const frontend of ['svelte', 'react']) {
+        const ext = frontend === 'react' ? 'tsx' : 'svelte';
+        const app = make({ template: 'barebone', frontend, features: ['terms'] });
+        try {
+            for (const file of ['handlers/legal_handler.go', 'resources/markdown/terms.md', 'resources/markdown/policy.md', `resources/js/pages/legal/show.${ext}`, `resources/js/modules/legal/legal-document.${ext}`]) {
+                assert.ok(app.has(file), file);
+            }
+            assert.match(app.read('routes/web.go'), /terms\.show/);
+            assert.match(app.read('resources/resources.go'), /go:embed markdown/);
+            assert.match(app.read('handlers/api_auth_handler.go'), /rule\.Accepted/);
+            assert.match(app.read(`resources/js/modules/auth/register-form.${ext}`), /terms-of-service/);
+            assert.match(app.read('resources/js/modules/auth/register.schema.ts'), /terms:/);
+            assert.match(app.read('README.md'), /Terms and privacy are on/);
+        } finally {
+            app.done();
+        }
+
+        const off = make({ template: 'barebone', frontend });
+        try {
+            assert.ok(!off.has('resources/markdown'));
+            assert.ok(!off.has('resources/js/modules/legal'));
+            for (const file of allFiles(off.root)) {
+                assert.doesNotMatch(off.read(file), /terms-of-service|termsMessage|Controller|go:embed markdown/, file);
+            }
+        } finally {
+            off.done();
+        }
+    }
+});
+
 test('the api template has no account pages', () => {
     const app = make({ template: 'api', features: ['verification'] });
     try {

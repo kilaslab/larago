@@ -65,12 +65,17 @@ if [ -f handlers/email_verification_handler.go ]; then
     token="$(awk '$6 == "XSRF-TOKEN" { print $7 }' "$jar" | python3 -c 'import sys, urllib.parse; print(urllib.parse.unquote(sys.stdin.read().strip()))')"
     status="$(curl -sS -o /dev/null -w '%{http_code}' -b "$jar" -c "$jar" -X POST "$base/register" \
         -H 'Content-Type: application/json' -H 'X-Inertia: true' -H "X-XSRF-TOKEN: $token" \
-        -d '{"name":"New User","email":"new@example.com","password":"password123","password_confirmation":"password123"}')"
+        -d '{"name":"New User","email":"new@example.com","password":"password123","password_confirmation":"password123","terms":true}')"
     [ "$status" = 302 ] || { echo "FAIL register: HTTP $status"; exit 1; }
     location="$(curl -sS -o /dev/null -w '%{redirect_url}' -b "$jar" -c "$jar" "$base/dashboard")"
     case "$location" in */email/verify) echo "ok   /dashboard redirects to /email/verify" ;; *) echo "FAIL /dashboard: redirected to \"$location\""; failed=1 ;; esac
     check /email/verify 'Verify your email'
     check /user/profile 'Your email address is not verified'
+fi
+
+if [ -f handlers/legal_handler.go ]; then
+    check /terms-of-service 'Terms of Service'
+    check /privacy-policy 'Privacy Policy'
 fi
 
 if [ -f handlers/two_factor_handler.go ]; then

@@ -76,6 +76,7 @@ func TestRegisteringSendsAVerificationLink(t *testing.T) {
 		"email":                 {"member@example.com"},
 		"password":              {"secret123"},
 		"password_confirmation": {"secret123"},
+		"terms":                 {"1"}, // @lgs terms
 	}).AssertRedirect("/dashboard").AssertAuthenticated()
 	client.Get("/dashboard").AssertRedirect("/email/verify")
 

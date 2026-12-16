@@ -6,6 +6,7 @@ async function register(page: Page) {
     await page.getByLabel('Email address').fill(`jane-${Date.now()}@example.com`);
     await page.getByLabel('Password', { exact: true }).fill('correct-horse-battery');
     await page.getByLabel('Confirm password').fill('correct-horse-battery');
+    await page.getByRole('checkbox', { name: /I agree to the Terms of Service/ }).check(); // @lgs terms
     await page.getByRole('button', { name: 'Create account' }).click();
 }
 

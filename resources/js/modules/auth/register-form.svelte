@@ -1,11 +1,18 @@
 <script lang="ts">
     import { Button } from '@/components/ui/button';
+    import { Checkbox } from '@/components/ui/checkbox'; // @lgs terms
     import { Input } from '@/components/ui/input';
     import { Label } from '@/components/ui/label';
     import { useZodForm } from '@/lib/form.svelte';
     import { registerSchema } from '@/modules/auth/register.schema';
 
-    const form = useZodForm(registerSchema, { name: '', email: '', password: '', password_confirmation: '' });
+    const form = useZodForm(registerSchema, {
+        name: '',
+        email: '',
+        password: '',
+        password_confirmation: '',
+        terms: false, // @lgs terms
+    });
 </script>
 
 <form onsubmit={form.submitTo('post', '/register')} novalidate class="flex flex-col gap-5">
@@ -75,6 +82,21 @@
             <p class="text-xs text-destructive">{form.errors.password_confirmation}</p>
         {/if}
     </div>
+
+    <!-- @lgs-if terms -->
+    <div class="flex flex-col gap-1.5">
+        <div class="flex items-start gap-2.5">
+            <Checkbox id="terms" bind:checked={form.terms} aria-invalid={Boolean(form.errors.terms)} class="mt-0.5" />
+            <Label for="terms" class="inline font-normal leading-normal">
+                I agree to the
+                <a href="/terms-of-service" target="_blank" class="text-fu-accent-text underline">Terms of Service</a>
+                and
+                <a href="/privacy-policy" target="_blank" class="text-fu-accent-text underline">Privacy Policy</a>
+            </Label>
+        </div>
+        {#if form.errors.terms}<p class="text-xs text-destructive">{form.errors.terms}</p>{/if}
+    </div>
+    <!-- @lgs-end -->
 
     <Button type="submit" class="w-full" disabled={form.processing}>
         {form.processing ? 'Creating account…' : 'Create account'}

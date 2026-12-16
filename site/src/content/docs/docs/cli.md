@@ -34,7 +34,7 @@ Any option you pass is not asked again. `--yes` takes the defaults for everythin
 | `-f`, `--frontend` | `svelte`, `react` | `svelte` |
 | `-d`, `--db` | comma list of `sqlite`, `postgres`, `mysql`, `mongo`, `redis` | `sqlite` |
 | `--theme` | `loopo`, `ocean`, `forest`, `grape`, `mono` | `loopo` |
-| `--features` | comma list of account features: `verification`, `two-factor`, `api-tokens`, or `none` | `none` |
+| `--features` | comma list of account features: `verification`, `two-factor`, `api-tokens`, `terms`, or `none` | `none` |
 | `--testing` | comma list of test tools: `vitest`, `playwright`, or `none` | `vitest,playwright` |
 | `--pm` | `npm`, `pnpm`, `bun` | the one that ran the installer |
 | `-y`, `--yes` | accept defaults for anything not given | off |
@@ -50,7 +50,8 @@ Any option you pass is not asked again. `--yes` takes the defaults for everythin
 
 - One SQL database is required, because users, sessions, cache tables and migrations live in SQL. If you pick only `mongo` or `redis`, the installer adds SQLite and tells you.
 - With several SQL databases, the first one in the order SQLite, PostgreSQL, MySQL becomes `DATABASE_URL`. The others are in `.env.example` as comments, and their drivers are compiled in, so a switch is a change in `.env` only.
-- `--frontend`, `--theme`, `--features`, `--testing` and `--pm` do nothing for `api`, which has no frontend. Go code is checked by `go vet` and `gofmt` in every template.
+- `--frontend`, `--theme`, `--features` and `--pm` do nothing for `api`, which has no frontend. Go code is checked by `go vet` and `gofmt` in every template.
+- Every UI project gets the [profile page](../account/). `--features verification` adds email verification `--features two-factor` adds two-factor authentication `--features api-tokens` adds an API tokens page and `--features terms` adds Terms of Service and Privacy Policy pages; a feature left out generates none of its code.
 - Every UI project gets the [profile page](../account/). `--features verification` adds email verification `--features two-factor` adds two-factor authentication and `--features api-tokens` adds an API tokens page; a feature left out generates none of its code.
 
 ## Tests

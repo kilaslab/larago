@@ -41,6 +41,7 @@ type RegisterForm struct {
 	Name     string `json:"name"`
 	Email    string `json:"email" transform:"lowercase"`
 	Password string `json:"password"`
+	Terms    bool   `json:"terms"` // @lgs terms
 }
 
 func (f *RegisterForm) Rules() validation.Rules {
@@ -48,8 +49,14 @@ func (f *RegisterForm) Rules() validation.Rules {
 		rule.Field(&f.Name, rule.Required, rule.Max(255)),
 		rule.Field(&f.Email, rule.Required, rule.Email, rule.Max(255), model.Unique[models.User]()),
 		rule.Field(&f.Password, rule.Required, rule.Min(8), hash.Password, rule.Confirmed),
+		rule.Field(&f.Terms, rule.Accepted.Message(termsMessage)), // @lgs terms
 	)
 }
+
+// @lgs-if terms
+const termsMessage = "Accept the Terms of Service and Privacy Policy."
+
+// @lgs-end
 
 type ForgotPasswordForm struct {
 	Email string `json:"email" transform:"lowercase"`

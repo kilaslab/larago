@@ -34,7 +34,7 @@ Starting a SaaS from a big boilerplate means deleting what you do not need, and 
 | **Frontend** | `svelte` (Svelte 5, shadcn-svelte, zod + Inertia forms, the default) or `react` (React 19, shadcn/ui, react-hook-form + zod) |
 | **Databases** | any mix of SQLite, PostgreSQL, MySQL/MariaDB, MongoDB and Redis |
 | **Colour preset** | `loopo` (orange), `ocean`, `forest`, `grape`, `mono` |
-| **Account features** | `verification` (email verification), `two-factor` (two-factor authentication), `api-tokens` (API tokens page with permissions), or none (the default) |
+| **Account features** | `verification` (email verification), `two-factor` (two-factor authentication), `api-tokens` (API tokens page with permissions), `terms` (Terms of Service and Privacy Policy pages, accepted at sign-up), or none (the default) |
 | **Testing** | `vitest` (unit and component tests), `playwright` (end-to-end tests in Chromium), both (the default) or none |
 | **Package manager** | `npm`, `pnpm` or `bun`, picked up from the command you ran |
 

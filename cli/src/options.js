@@ -38,6 +38,7 @@ export const FEATURES = {
     verification: 'Email verification: new and changed email addresses must be confirmed',
     'two-factor': 'Two-factor authentication: sign-ins also ask for a code from an authenticator app',
     'api-tokens': 'API tokens page: users make tokens with permissions for your API',
+    terms: 'Terms and privacy: sign-up asks users to accept your Terms of Service and Privacy Policy',
 };
 
 // Test tools for the dashboard and barebone templates. Each key is also a

@@ -20,11 +20,14 @@ func Web(route *routing.Router, cfg *config.Config) {
 	profileHandler := handlers.NewProfileHandler()
 	profilePhotoHandler := handlers.NewProfilePhotoHandler()
 	passwordHandler := handlers.NewPasswordHandler()
+	passwordConfirmationHandler := handlers.NewPasswordConfirmationHandler()
 	browserSessionHandler := handlers.NewBrowserSessionHandler()
 	accountHandler := handlers.NewAccountHandler()
 	emailVerificationHandler := handlers.NewEmailVerificationHandler()                                 // @lgs verification
 	twoFactorHandler := handlers.NewTwoFactorHandler()                                                 // @lgs two-factor
 	apiTokenHandler := handlers.NewAPITokenHandler()                                                   // @lgs api-tokens
+	termsHandler := handlers.NewTermsOfServiceHandler()                                                // @lgs terms
+	policyHandler := handlers.NewPrivacyPolicyHandler()                                                // @lgs terms
 	userHandler := handlers.NewUserHandler(usecases.DefaultUserUsecase())                              // @lgs dashboard
 	sidebarMenuHandler := handlers.NewSidebarMenuHandler(usecases.DefaultSidebarMenuUsecase())         // @lgs dashboard
 	userAccessLevelHandler := handlers.NewUserAccessLevelHandler(usecases.DefaultSidebarMenuUsecase()) // @lgs dashboard
@@ -34,6 +37,11 @@ func Web(route *routing.Router, cfg *config.Config) {
 	throttle := func(perMinute int, bucket string) web.Middleware {
 		return middleware.ThrottlePerMinute(perMinute).WithBucket(bucket)
 	}
+
+	// @lgs-if terms
+	route.Get("/terms-of-service", termsHandler.Show).Name("terms.show")
+	route.Get("/privacy-policy", policyHandler.Show).Name("policy.show")
+	// @lgs-end
 
 	route.Middleware(auth.RedirectIfAuthenticated{}).Group(func(route *routing.Router) {
 		route.Get("/login", authHandler.ShowLogin).Name("login")
@@ -60,6 +68,7 @@ func Web(route *routing.Router, cfg *config.Config) {
 		route.Post("/logout", authHandler.Logout).Name("logout")
 		route.Redirect("/change-password", "/user/profile")
 		route.Get("/user/profile", profileHandler.Show).Name("profile.show")
+		route.Get("/user/confirmed-password-status", passwordConfirmationHandler.Show).Name("password.confirmation")
 		route.Put("/user/profile-information", profileHandler.Update).Name("user-profile-information.update")
 		route.Post("/user/profile-photo", profilePhotoHandler.Update).Name("profile-photo.update").Middleware(throttle(10, "profile-photo"))
 		route.Delete("/user/profile-photo", profilePhotoHandler.Destroy).Name("profile-photo.destroy")
@@ -67,12 +76,13 @@ func Web(route *routing.Router, cfg *config.Config) {
 		// Each of these checks the current password, so they share one
 		// small bucket against guessing it from a stolen session.
 		route.Put("/user/password", passwordHandler.Update).Name("user-password.update").Middleware(throttle(6, "password-confirm"))
+		route.Post("/user/confirm-password", passwordConfirmationHandler.Store).Name("password.confirm").Middleware(throttle(6, "password-confirm"))
 		route.Delete("/user/other-browser-sessions", browserSessionHandler.Destroy).Name("other-browser-sessions.destroy").Middleware(throttle(6, "password-confirm"))
 		route.Delete("/user", accountHandler.Destroy).Name("current-user.destroy").Middleware(throttle(6, "password-confirm"))
 
 		// @lgs-if two-factor
-		route.Delete("/user/two-factor-authentication", twoFactorHandler.Disable).Name("two-factor.disable").Middleware(throttle(6, "password-confirm"))
-		route.Post("/user/two-factor-recovery-codes", twoFactorHandler.RegenerateRecoveryCodes).Name("two-factor.recovery-codes").Middleware(throttle(6, "password-confirm"))
+		route.Delete("/user/two-factor-authentication", twoFactorHandler.Disable).Name("two-factor.disable").Middleware(handlers.RequireConfirmedPassword)
+		route.Post("/user/two-factor-recovery-codes", twoFactorHandler.RegenerateRecoveryCodes).Name("two-factor.recovery-codes").Middleware(handlers.RequireConfirmedPassword)
 		// @lgs-end
 
 		// @lgs-if verification
@@ -94,7 +104,7 @@ func Web(route *routing.Router, cfg *config.Config) {
 		// @lgs-if two-factor
 		// Turning two-factor on needs a verified address, so whoever signed up
 		// with someone else's email cannot lock the real owner out.
-		route.Post("/user/two-factor-authentication", twoFactorHandler.Enable).Name("two-factor.enable").Middleware(throttle(6, "password-confirm"))
+		route.Post("/user/two-factor-authentication", twoFactorHandler.Enable).Name("two-factor.enable").Middleware(handlers.RequireConfirmedPassword)
 		route.Post("/user/confirmed-two-factor-authentication", twoFactorHandler.Confirm).Name("two-factor.confirm").Middleware(throttle(6, "password-confirm"))
 		// @lgs-end
 

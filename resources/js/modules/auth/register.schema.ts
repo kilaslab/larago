@@ -10,6 +10,7 @@ export const registerSchema = z
             .pipe(z.email('Enter a valid email address.')),
         password: z.string().min(1, 'Enter a password.').min(8, 'Use at least 8 characters.'),
         password_confirmation: z.string(),
+        terms: z.boolean().refine((accepted) => accepted, 'Accept the Terms of Service and Privacy Policy.'), // @lgs terms
     })
     .refine((data) => data.password === data.password_confirmation, {
         message: 'Passwords do not match.',

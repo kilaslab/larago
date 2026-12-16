@@ -2,7 +2,7 @@ import { useState } from 'react';
 
 import { Button } from '@/components/ui/button';
 
-import ConfirmPasswordDialog from '@/components/confirm-password-dialog';
+import PasswordActionDialog from '@/modules/profile/password-action-dialog';
 import ProfileSection from '@/components/profile-section';
 
 export default function DeleteAccount() {
@@ -20,7 +20,7 @@ export default function DeleteAccount() {
                 </Button>
             </ProfileSection>
 
-            <ConfirmPasswordDialog
+            <PasswordActionDialog
                 open={confirming}
                 onOpenChange={setConfirming}
                 title="Delete your account?"

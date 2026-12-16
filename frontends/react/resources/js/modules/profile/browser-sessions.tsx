@@ -4,7 +4,7 @@ import { useState } from 'react';
 import { Button } from '@/components/ui/button';
 import type { BrowserSession } from '@/types/user';
 
-import ConfirmPasswordDialog from '@/components/confirm-password-dialog';
+import PasswordActionDialog from '@/modules/profile/password-action-dialog';
 import ProfileSection from '@/components/profile-section';
 
 const units: [Intl.RelativeTimeFormatUnit, number][] = [
@@ -70,7 +70,7 @@ export default function BrowserSessions({ sessions }: { sessions: BrowserSession
                 </Button>
             </ProfileSection>
 
-            <ConfirmPasswordDialog
+            <PasswordActionDialog
                 open={confirming}
                 onOpenChange={setConfirming}
                 title="Sign out other sessions"

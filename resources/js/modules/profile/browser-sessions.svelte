@@ -4,7 +4,7 @@
     import { Button } from '@/components/ui/button';
     import type { BrowserSession } from '@/types/user';
 
-    import ConfirmPasswordDialog from '@/components/confirm-password-dialog.svelte';
+    import PasswordActionDialog from '@/modules/profile/password-action-dialog.svelte';
     import ProfileSection from '@/components/profile-section.svelte';
 
     // sessions is null when the session driver can't list them; signing out
@@ -68,7 +68,7 @@
     <Button type="button" variant="outline" onclick={() => (confirming = true)}>Sign out other sessions</Button>
 </ProfileSection>
 
-<ConfirmPasswordDialog
+<PasswordActionDialog
     bind:open={confirming}
     title="Sign out other sessions"
     description="Enter your password to sign out of every other browser, device and API token. This browser stays signed in."

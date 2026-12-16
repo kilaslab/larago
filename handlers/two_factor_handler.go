@@ -62,10 +62,6 @@ func (f *TwoFactorChallengeForm) Rules() validation.Rules {
 // Enable starts setting up two-factor authentication. The user then scans
 // the QR code on their profile and confirms a code, which turns it on.
 func (h *TwoFactorHandler) Enable(r *web.Request) *web.Response {
-	if _, err := r.Validate[ConfirmPasswordForm](); err != nil {
-		return web.Fail(err)
-	}
-
 	user := models.CurrentUser(r)
 	if user.HasTwoFactor() {
 		return web.Back()
@@ -119,10 +115,6 @@ func (h *TwoFactorHandler) Confirm(r *web.Request) *web.Response {
 }
 
 func (h *TwoFactorHandler) Disable(r *web.Request) *web.Response {
-	if _, err := r.Validate[ConfirmPasswordForm](); err != nil {
-		return web.Fail(err)
-	}
-
 	if err := model.Update(r, models.CurrentUser(r), db.Values{
 		"two_factor_secret":         nil,
 		"two_factor_recovery_codes": nil,
@@ -137,10 +129,6 @@ func (h *TwoFactorHandler) Disable(r *web.Request) *web.Response {
 }
 
 func (h *TwoFactorHandler) RegenerateRecoveryCodes(r *web.Request) *web.Response {
-	if _, err := r.Validate[ConfirmPasswordForm](); err != nil {
-		return web.Fail(err)
-	}
-
 	user := models.CurrentUser(r)
 	if user.TwoFactorSecret == nil {
 		return web.Back()

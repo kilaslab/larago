@@ -12,6 +12,7 @@ import (
 	"path/filepath"
 	"regexp"
 	"testing"
+	"time"
 
 	"go.laravel.com/auth" // @lgs verification
 	"go.laravel.com/config"
@@ -348,6 +349,7 @@ func TestAccountRoutesNeedACSRFToken(t *testing.T) {
 	forged.Post("/user", url.Values{"_method": {"DELETE"}, "password": {"password"}}).AssertForbidden()
 	forged.Delete("/user/profile-photo").AssertForbidden()
 	forged.DeleteJSON("/user", map[string]string{"password": "password"}).AssertForbidden()
+	forged.PostJSON("/user/confirm-password", map[string]string{"password": "password"}).AssertForbidden()
 
 	client.AssertModelExists(&user)
 	if reload(t, client, user).Name == "Mallory" {
@@ -360,13 +362,41 @@ func TestPasswordConfirmedActionsAreRateLimited(t *testing.T) {
 	user := client.Create(factories.User)
 	signIn(t, client, &user, false)
 
-	for range 6 {
+	for range 3 {
 		client.From("/user/profile").
 			Post("/user", url.Values{"_method": {"DELETE"}, "password": {"wrong-password"}}).
+			AssertInvalid("password")
+		client.PostJSON("/user/confirm-password", map[string]string{"password": "wrong-password"}).
 			AssertInvalid("password")
 	}
 	client.From("/user/profile").
 		Post("/user", url.Values{"_method": {"DELETE"}, "password": {"password"}}).
 		AssertTooManyRequests()
 	client.AssertModelExists(&user)
+}
+
+// A new test: TestPasswordConfirmedActionsAreRateLimited checks only the
+// shared bucket, not how long a confirmation lasts.
+func TestAPasswordConfirmationLastsThreeHours(t *testing.T) {
+	client := tests.New(t)
+	user := client.Create(factories.User)
+	signIn(t, client, &user, false)
+	confirmed := func(want bool) {
+		t.Helper()
+		client.GetJSON("/user/confirmed-password-status").AssertOK().AssertJSONPath("confirmed", want)
+	}
+
+	confirmed(false)
+	client.PostJSON("/user/confirm-password", map[string]string{"password": "wrong-password"}).AssertInvalid("password")
+	confirmed(false)
+	client.PostJSON("/user/confirm-password", map[string]string{"password": "password"}).AssertNoContent()
+	confirmed(true)
+
+	// Steps shorter than the session lifetime keep the user signed in.
+	client.Travel(100 * time.Minute)
+	confirmed(true)
+	client.Travel(78 * time.Minute)
+	confirmed(true)
+	client.Travel(3 * time.Minute)
+	confirmed(false)
 }

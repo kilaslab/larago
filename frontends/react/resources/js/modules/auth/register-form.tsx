@@ -1,4 +1,9 @@
+// @lgs-if terms
+import { Controller } from 'react-hook-form';
+
+// @lgs-end
 import { Button } from '@/components/ui/button';
+import { Checkbox } from '@/components/ui/checkbox'; // @lgs terms
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { submitTo, useZodForm } from '@/lib/form';
@@ -6,7 +11,13 @@ import { registerSchema } from '@/modules/auth/register.schema';
 
 export function RegisterForm() {
     const form = useZodForm(registerSchema, {
-        defaultValues: { name: '', email: '', password: '', password_confirmation: '' },
+        defaultValues: {
+            name: '',
+            email: '',
+            password: '',
+            password_confirmation: '',
+            terms: false, // @lgs terms
+        },
     });
     const { errors, isSubmitting } = form.formState;
 
@@ -80,6 +91,37 @@ export function RegisterForm() {
                     <p className="text-xs text-destructive">{errors.password_confirmation.message}</p>
                 )}
             </div>
+
+            {/* @lgs-if terms */}
+            <div className="flex flex-col gap-1.5">
+                <div className="flex items-start gap-2.5">
+                    <Controller
+                        control={form.control}
+                        name="terms"
+                        render={({ field }) => (
+                            <Checkbox
+                                id="terms"
+                                checked={field.value}
+                                onCheckedChange={(checked) => field.onChange(checked === true)}
+                                aria-invalid={Boolean(errors.terms)}
+                                className="mt-0.5"
+                            />
+                        )}
+                    />
+                    <Label htmlFor="terms" className="inline font-normal leading-normal">
+                        I agree to the{' '}
+                        <a href="/terms-of-service" target="_blank" className="text-fu-accent-text underline">
+                            Terms of Service
+                        </a>{' '}
+                        and{' '}
+                        <a href="/privacy-policy" target="_blank" className="text-fu-accent-text underline">
+                            Privacy Policy
+                        </a>
+                    </Label>
+                </div>
+                {errors.terms && <p className="text-xs text-destructive">{errors.terms.message}</p>}
+            </div>
+            {/* @lgs-end */}
 
             <Button type="submit" className="w-full" disabled={isSubmitting}>
                 {isSubmitting ? 'Creating account…' : 'Create account'}

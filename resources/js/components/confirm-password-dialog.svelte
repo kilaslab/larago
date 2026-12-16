@@ -1,26 +1,23 @@
 <script lang="ts">
-    import { useForm } from '@inertiajs/svelte';
-    import { tick } from 'svelte';
+    import { router, useHttp } from '@inertiajs/svelte';
 
     import { Button } from '@/components/ui/button';
     import * as Dialog from '@/components/ui/dialog';
     import { Input } from '@/components/ui/input';
     import { Label } from '@/components/ui/label';
 
-    // Asks for the current password, then sends it to action with method
-    // (DELETE by default). The server checks the password again; this only
-    // collects it.
+    // start() sends method to action. It asks for the password first only
+    // when the last confirmation is older than the server's window (3 hours),
+    // or when the server refuses the action for that reason.
     let {
-        open = $bindable(false),
         title,
         description,
         action,
-        method = 'delete',
-        destructive = true,
+        method = 'post',
+        destructive = false,
         confirmLabel,
         processingLabel,
     }: {
-        open?: boolean;
         title: string;
         description: string;
         action: string;
@@ -31,12 +28,30 @@
     } = $props();
 
     const id = $props.id();
-    const form = useForm({ password: '' });
+    const status = useHttp<Record<string, never>, { confirmed: boolean }>({});
+    const form = useHttp({ password: '' });
+    let open = $state(false);
+    let running = false;
     let input = $state<HTMLInputElement | null>(null);
 
-    $effect(() => {
-        if (open) tick().then(() => input?.focus());
-    });
+    export async function start() {
+        if (running || status.processing) return;
+        const response = await status.get('/user/confirmed-password-status');
+        if (response?.confirmed) run();
+        else open = true;
+    }
+
+    function run() {
+        running = true;
+        router.visit(action, {
+            method,
+            preserveScroll: true,
+            onError: (errors) => {
+                if (errors.password) open = true;
+            },
+            onFinish: () => (running = false),
+        });
+    }
 
     function close() {
         if (form.processing) return;
@@ -47,15 +62,13 @@
 
     function submit(event: SubmitEvent) {
         event.preventDefault();
-        form.submit(method, action, {
-            preserveScroll: true,
-            // processing is still true here (Inertia clears it in onFinish),
-            // so close() would return early.
+        form.post('/user/confirm-password', {
             onSuccess: () => {
                 open = false;
-                form.clearErrors();
+                form.reset();
+                run();
             },
-            onFinish: () => form.reset('password'),
+            onError: () => form.reset('password'),
         });
     }
 </script>
@@ -66,7 +79,14 @@
         if (!next) close();
     }}
 >
-    <Dialog.Content showCloseButton={false} class="sm:max-w-md">
+    <Dialog.Content
+        showCloseButton={false}
+        class="sm:max-w-md"
+        onOpenAutoFocus={(event) => {
+            event.preventDefault();
+            input?.focus();
+        }}
+    >
         <form onsubmit={submit} class="grid gap-4">
             <Dialog.Header>
                 <Dialog.Title>{title}</Dialog.Title>
