@@ -5,6 +5,7 @@ import (
 	"strings"
 
 	"go.laravel.com/auth"
+	"go.laravel.com/db"
 	"go.laravel.com/hash"
 	"go.laravel.com/head"
 	"go.laravel.com/inertia"
@@ -70,18 +71,6 @@ func (f *ResetPasswordForm) Rules() validation.Rules {
 	return validation.For(f,
 		rule.Field(&f.Token, rule.Required),
 		rule.Field(&f.Email, rule.Required, rule.Email),
-		rule.Field(&f.Password, rule.Required, rule.Min(8), hash.Password, rule.Confirmed),
-	)
-}
-
-type ChangePasswordForm struct {
-	CurrentPassword string `json:"current_password"`
-	Password        string `json:"password"`
-}
-
-func (f *ChangePasswordForm) Rules() validation.Rules {
-	return validation.For(f,
-		rule.Field(&f.CurrentPassword, rule.Required, auth.CurrentPassword),
 		rule.Field(&f.Password, rule.Required, rule.Min(8), hash.Password, rule.Confirmed),
 	)
 }
@@ -165,6 +154,12 @@ func (h *AuthHandler) Register(r *web.Request) *web.Response {
 		return web.Fail(err)
 	}
 
+	// @lgs-if verification
+	if err := auth.SendVerificationLink(r, &user); err != nil {
+		return web.Fail(err)
+	}
+	// @lgs-end
+
 	inertia.Flash(r, "toast", "Welcome! Your account has been created.")
 
 	return web.RedirectRoute("dashboard")
@@ -229,32 +224,17 @@ func (h *AuthHandler) ResetPassword(r *web.Request) *web.Response {
 		return web.Fail(err)
 	}
 
-	if _, err := auth.ResetPassword[models.User](r, form.Email, form.Token, form.Password); err != nil {
+	user, err := auth.ResetPassword[models.User](r, form.Email, form.Token, form.Password)
+	if err != nil {
+		return web.Fail(err)
+	}
+	// The new password already ends every session; clearing the remember
+	// token also ends every "remember me" cookie, whatever key signed it.
+	if err := model.Update(r, user, db.Values{"remember_token": nil}); err != nil {
 		return web.Fail(err)
 	}
 
 	inertia.Flash(r, "status", "Your password has been reset. You can now sign in.")
 
 	return web.RedirectRoute("login")
-}
-
-func (h *AuthHandler) ShowChangePassword(r *web.Request) *web.Response {
-	head.Merge(r, head.Head{Title: "Change password"})
-
-	return inertia.Render("Auth/ChangePassword")
-}
-
-func (h *AuthHandler) ChangePassword(r *web.Request) *web.Response {
-	form, err := r.Validate[ChangePasswordForm]()
-	if err != nil {
-		return web.Fail(err)
-	}
-
-	if err := auth.UpdatePassword(r, form.Password); err != nil {
-		return web.Fail(err)
-	}
-
-	inertia.Flash(r, "toast", "Password updated successfully!")
-
-	return web.Back()
 }

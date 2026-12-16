@@ -2,6 +2,10 @@ package models
 
 import "time"
 
+// AdminLevel is the lowest access level that may open the admin screens:
+// users, access levels and sidebar menus.
+const AdminLevel = 50
+
 type UserAccessLevel struct {
 	ID          int64     `json:"id"`
 	Name        string    `json:"name"`

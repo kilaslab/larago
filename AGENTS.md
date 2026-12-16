@@ -41,6 +41,10 @@ This is an API-only Laravel for Go application. Clients authenticate with bearer
 <!-- @lgs-end -->
 <!-- @lgs-if dashboard -->
 - `usecases/` and `repositories/sql/` — Business logic and SQL queries used by the user, access level and sidebar menu handlers.
+- The admin screens (users, access levels, sidebar menus) sit behind `requireAdmin` in `routes/web.go`: only users whose access level is `models.AdminLevel` (50) or higher may open them. Hiding a sidebar link is not access control.
+<!-- @lgs-end -->
+<!-- @lgs-if ui -->
+- `handlers/profile_handler.go`, `password_handler.go`, `browser_sessions_handler.go`, `account_handler.go` — The account pages under `/user` (profile, photo, password, browser sessions, deleting the account). The page is `resources/js/pages/Profile/Show`, built from `resources/js/components/profile/`.
 <!-- @lgs-end -->
 - `docs/database.md` — Switching databases, Redis and local servers.
 - `tests/feature/` — Feature and direct component tests using `tests.New(t)`.
@@ -67,6 +71,18 @@ This is an API-only Laravel for Go application. Clients authenticate with bearer
 - Build the single binary: `CGO_ENABLED=0 go build -o app .`
 <!-- @lgs-end -->
 
+<!-- @lgs-if ui -->
+## Account
+
+- Every account route acts on `models.CurrentUser(r)` only, never on an ID from the request. Keep it that way for new account actions.
+- Actions that need the current password validate it with `auth.CurrentPassword` and share the `password-confirm` rate limit bucket in `routes/web.go`.
+- Profile photos go through `rule.Image` (checks the bytes; no SVG) and `rule.Max`, are stored under a random name on the `public` disk (`models.ProfilePhotoDisk`) and served at `/storage`. `User.WithPhotoURL` fills `profile_photo_url` for pages.
+- The browser sessions list needs `SESSION_DRIVER=database`; with other drivers the `sessions` prop is null and only "log out other browser sessions" shows.
+<!-- @lgs-if verification -->
+- Email verification is on: `auth.RequireVerifiedEmail` guards the app routes, `handlers/email_verification_handler.go` serves `/email/verify`, and registering or changing the email sends a link with `auth.SendVerificationLink`. Account routes stay outside it.
+<!-- @lgs-end -->
+
+<!-- @lgs-end -->
 ## Conventions
 
 - Check the installed framework docs first. Never guess Laravel for Go APIs from Laravel PHP or other Go frameworks—use the `writing-laravel-go-apps` skill to locate and read the exact Markdown docs for the installed `go.laravel.com` version.

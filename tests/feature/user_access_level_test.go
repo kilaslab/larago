@@ -66,7 +66,7 @@ func TestUserAccessLevelRelationship(t *testing.T) {
 func TestUserAccessLevelsCRUDAndSuperAdminDeleteProtection(t *testing.T) {
 	client := tests.New(t)
 	ctx := client.Context()
-	actor := client.Create(factories.User)
+	actor := adminUser(client)
 
 	superAdmin := client.Create(factories.UserAccessLevel.State(func(_ *factory.Faker, level *models.UserAccessLevel) {
 		level.Name = "Super Admin"

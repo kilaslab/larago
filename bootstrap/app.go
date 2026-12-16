@@ -92,10 +92,14 @@ func Options(public fs.FS) laravel.Options {
 
 // @lgs-if ui
 func share(r *web.Request) (inertia.Props, error) {
+	user, err := models.CurrentUser(r).WithPhotoURL(r)
+	if err != nil {
+		return nil, err
+	}
 	props := inertia.Props{
 		"name":   config.From(r).App.Name,
 		"status": r.Session().Get("status"),
-		"auth":   inertia.Props{"user": models.CurrentUser(r)},
+		"auth":   inertia.Props{"user": user},
 	}
 
 	// @lgs-if dashboard

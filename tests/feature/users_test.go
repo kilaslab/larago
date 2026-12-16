@@ -8,16 +8,56 @@ import (
 	"go.laravel.com/db"
 	"go.laravel.com/factory"
 	"go.laravel.com/hash"
+	"go.laravel.com/laraveltest"
 	"go.laravel.com/model"
+	"go.laravel.com/webtest"
 
 	"app/database/factories"
 	"app/models"
 	"app/tests"
 )
 
+// adminUser makes a user whose access level opens the admin screens.
+func adminUser(client *laraveltest.Client) models.User {
+	level := client.Create(factories.UserAccessLevel.State(func(_ *factory.Faker, level *models.UserAccessLevel) {
+		level.Level = models.AdminLevel
+	}))
+
+	return client.Create(factories.User.State(func(_ *factory.Faker, user *models.User) {
+		user.UserAccessLevelID = &level.ID
+	}))
+}
+
+func TestTheAdminScreensNeedAnAdminAccessLevel(t *testing.T) {
+	client := tests.New(t)
+	level := client.Create(factories.UserAccessLevel.State(func(_ *factory.Faker, level *models.UserAccessLevel) {
+		level.Level = models.AdminLevel - 1
+	}))
+	member := client.Create(factories.User.State(func(_ *factory.Faker, user *models.User) {
+		user.UserAccessLevelID = &level.ID
+	}))
+	unassigned := client.Create(factories.User)
+	admin := adminUser(client)
+
+	for _, user := range []*models.User{&member, &unassigned} {
+		client.ActingAs(user).Get("/dashboard").AssertOK()
+		client.ActingAs(user).Get("/users").AssertForbidden()
+		client.ActingAs(user).Get("/user-access-levels").AssertForbidden()
+		client.ActingAs(user).Get("/sidebar-menus").AssertForbidden()
+		client.ActingAs(user).Delete(fmt.Sprintf("/users/%d", admin.ID)).AssertForbidden()
+		client.ActingAs(user).Put(fmt.Sprintf("/users/%d", user.ID), url.Values{
+			"name":  {user.Name},
+			"email": {user.Email},
+		}).AssertForbidden()
+	}
+	client.AssertModelExists(&admin)
+
+	client.ActingAs(&admin).Get("/users").AssertOK()
+}
+
 func TestUsersIndexListsAndSearchesUsers(t *testing.T) {
 	client := tests.New(t)
-	actor := client.Create(factories.User)
+	actor := adminUser(client)
 	alice := client.Create(factories.User.State(func(_ *factory.Faker, u *models.User) {
 		u.Name = "Alice Anderson"
 		u.Email = "alice@example.com"
@@ -42,14 +82,14 @@ func TestUsersIndexListsAndSearchesUsers(t *testing.T) {
 
 func TestUsersCreatePageRenders(t *testing.T) {
 	client := tests.New(t)
-	actor := client.Create(factories.User)
+	actor := adminUser(client)
 
 	client.ActingAs(&actor).Get("/users/create").AssertOK().AssertInertia("Users/Create")
 }
 
 func TestUsersStoreCreatesUserAndValidatesInput(t *testing.T) {
 	client := tests.New(t)
-	actor := client.Create(factories.User)
+	actor := adminUser(client)
 
 	client.ActingAs(&actor).Post("/users", url.Values{
 		"name":     {""},
@@ -88,7 +128,7 @@ func TestUsersStoreCreatesUserAndValidatesInput(t *testing.T) {
 
 func TestUsersShowAndEditPagesRender(t *testing.T) {
 	client := tests.New(t)
-	user := client.Create(factories.User)
+	user := adminUser(client)
 
 	client.ActingAs(&user).Get(fmt.Sprintf("/users/%d", user.ID)).
 		AssertOK().
@@ -103,9 +143,13 @@ func TestUsersShowAndEditPagesRender(t *testing.T) {
 
 func TestUsersUpdateModifiesUserAndIgnoresOwnEmail(t *testing.T) {
 	client := tests.New(t)
+	level := client.Create(factories.UserAccessLevel.State(func(_ *factory.Faker, level *models.UserAccessLevel) {
+		level.Level = models.AdminLevel
+	}))
 	user := client.Create(factories.User.State(func(_ *factory.Faker, u *models.User) {
 		u.Name = "Original Name"
 		u.Email = "original@example.com"
+		u.UserAccessLevelID = &level.ID
 	}))
 	other := client.Create(factories.User.State(func(_ *factory.Faker, u *models.User) {
 		u.Email = "other@example.com"
@@ -130,9 +174,26 @@ func TestUsersUpdateModifiesUserAndIgnoresOwnEmail(t *testing.T) {
 
 func TestUsersDestroyDeletesUser(t *testing.T) {
 	client := tests.New(t)
-	actor := client.Create(factories.User)
+	actor := adminUser(client)
 	user := client.Create(factories.User)
 
 	client.ActingAs(&actor).Delete(fmt.Sprintf("/users/%d", user.ID)).AssertRedirect("/users")
 	client.AssertModelMissing(&user)
+}
+
+func TestUsersDestroyRemovesTheProfilePhoto(t *testing.T) {
+	client := tests.New(t, laraveltest.FakeDisk(models.ProfilePhotoDisk))
+	actor := adminUser(client)
+	user := client.Create(factories.User)
+
+	client.ActingAs(&user).From("/user/profile").
+		Upload("/user/profile-photo", nil, webtest.FakeImage("photo", "me.png", 16, 16)).
+		AssertRedirect("/user/profile")
+	fresh, err := model.Find[models.User](client.Context(), user.ID)
+	if err != nil || fresh.ProfilePhotoPath == nil {
+		t.Fatalf("expected a stored photo, got %+v (%v)", fresh, err)
+	}
+
+	client.ActingAs(&actor).Delete(fmt.Sprintf("/users/%d", user.ID)).AssertRedirect("/users")
+	client.Disk(models.ProfilePhotoDisk).AssertMissing(*fresh.ProfilePhotoPath)
 }

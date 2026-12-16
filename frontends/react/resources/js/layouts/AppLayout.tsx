@@ -4,7 +4,6 @@ import {
     ChevronDown,
     ChevronRight,
     ChevronsUpDown,
-    KeyRound,
     Layers,
     LogOut,
     Menu,
@@ -12,6 +11,7 @@ import {
     PanelLeftClose,
     PanelLeftOpen,
     Sun,
+    UserRound,
     X,
 } from 'lucide-react';
 import { Fragment, useState, type ReactNode } from 'react';
@@ -26,6 +26,7 @@ import {
     DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu';
 import { Toaster } from '@/components/ui/sonner';
+import UserAvatar from '@/components/UserAvatar';
 import { setAppearance, useAppearance } from '@/hooks/use-appearance';
 import { useFlashToast } from '@/hooks/use-flash-toast';
 import { getSidebarIcon } from '@/lib/sidebar-icons';
@@ -73,15 +74,6 @@ const fallbackNavItems: SidebarMenu[] = [
     },
     // @lgs-end
 ];
-
-function getInitials(name: string): string {
-    return name
-        .trim()
-        .split(/\s+/)
-        .slice(0, 2)
-        .map((part) => part[0]?.toUpperCase() ?? '')
-        .join('');
-}
 
 export default function AppLayout({ children }: { children: ReactNode }) {
     const page = usePage();
@@ -303,9 +295,7 @@ export default function AppLayout({ children }: { children: ReactNode }) {
                                     sidebarCollapsed && 'lg:justify-center',
                                 )}
                             >
-                                <div className="flex size-8 shrink-0 items-center justify-center rounded-full bg-fu-accent-soft text-xs font-medium text-fu-accent-text">
-                                    {getInitials(displayUser.name)}
-                                </div>
+                                <UserAvatar name={displayUser.name} photoUrl={currentUser?.profile_photo_url} />
                                 <div className={cn('min-w-0', sidebarCollapsed && 'lg:hidden')}>
                                     <p className="truncate text-[13px] font-medium text-fu-ink">{displayUser.name}</p>
                                     <p className="truncate text-[11px] text-fu-muted">{displayUser.email}</p>
@@ -352,11 +342,11 @@ export default function AppLayout({ children }: { children: ReactNode }) {
                                     <DropdownMenuItem
                                         onSelect={() => {
                                             setSidebarOpen(false);
-                                            router.visit('/change-password');
+                                            router.visit('/user/profile');
                                         }}
                                     >
-                                        <KeyRound className="size-4 text-fu-muted" />
-                                        Change password
+                                        <UserRound className="size-4 text-fu-muted" />
+                                        Profile
                                     </DropdownMenuItem>
                                     <DropdownMenuSeparator />
                                     <DropdownMenuItem variant="destructive" onSelect={() => router.post('/logout')}>

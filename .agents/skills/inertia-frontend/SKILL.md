@@ -14,7 +14,7 @@ Read `<docs>/inertia.md` and `<docs>/head.md` for the server side of Inertia: re
 - `resources/js/pages/Error.svelte` — Inertia error page.
 - `resources/js/layouts/` — `AppLayout.svelte` (sidebar, user menu, dark mode) and `AuthLayout.svelte`.
 - `resources/js/components/ui/` — shadcn-svelte components. Add more with `npx shadcn-svelte@latest add <name>`, then run `npm run check:fix`.
-- `resources/js/components/` — shared app components, such as `Pagination.svelte` and `ConfirmDeleteDialog.svelte`.
+- `resources/js/components/` — shared app components, such as `Pagination.svelte` and `ConfirmDeleteDialog.svelte`. `UserAvatar.svelte` shows a user's photo (`auth.user.profile_photo_url`) or their initials; `components/profile/` holds the cards of the profile page.
 - `resources/js/lib/utils.ts` — `cn()` (clsx + tailwind-merge). `resources/js/types/` — shared types.
 - `resources/views/app.html` — root HTML view. `resources/css/app.css` — Tailwind CSS v4 entry and theme tokens.
 - `bootstrap/app.go` — `inertia.Middleware`, shared props (`share`) and the error page.

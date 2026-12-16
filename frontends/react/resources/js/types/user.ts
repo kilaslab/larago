@@ -3,6 +3,7 @@ export interface User {
     name: string;
     email: string;
     email_verified_at: string | null;
+    profile_photo_url?: string;
     created_at: string;
     updated_at: string;
 }
@@ -22,4 +23,11 @@ export interface PaginatedUsers {
     total: number;
     from: number | null;
     to: number | null;
+}
+
+export interface BrowserSession {
+    agent: { browser: string; platform: string; is_desktop: boolean };
+    ip_address: string;
+    is_current_device: boolean;
+    last_active: string;
 }
