@@ -7,7 +7,7 @@ import * as p from '@clack/prompts';
 import { cleanup, generate } from './generate.js';
 import { parseCli, usage } from './args.js';
 import { dropNpmLockfile, installFrontend } from './install.js';
-import { DATABASES, DEFAULTS, normalize, PACKAGE_MANAGERS, TEMPLATES, THEMES } from './options.js';
+import { DATABASES, DEFAULTS, FRONTENDS, normalize, PACKAGE_MANAGERS, TEMPLATES, THEMES } from './options.js';
 import { commandsFor, detectPackageManager } from './pm.js';
 import { agentPrompt, commandFor } from './prompt.js';
 import { nextSteps, signIn, verifyCommands } from './steps.js';
@@ -48,6 +48,17 @@ async function ask(cli) {
                 options: Object.entries(TEMPLATES).map(([value, label]) => ({ value, label: label.split(': ')[0], hint: label.split(': ')[1] })),
             }),
         );
+    const frontend =
+        cli.frontend ??
+        (template === 'api'
+            ? DEFAULTS.frontend
+            : cancelled(
+                  await p.select({
+                      message: 'Frontend',
+                      initialValue: DEFAULTS.frontend,
+                      options: Object.entries(FRONTENDS).map(([value, label]) => ({ value, label })),
+                  }),
+              ));
     const databases =
         cli.databases ??
         cancelled(
@@ -80,7 +91,7 @@ async function ask(cli) {
                       options: Object.entries(PACKAGE_MANAGERS).map(([value, label]) => ({ value, label, hint: has(value) ? undefined : 'not installed' })),
                   }),
               ));
-    return { directory, template, databases, theme, packageManager };
+    return { directory, template, frontend, databases, theme, packageManager };
 }
 
 export async function main(argv) {
@@ -98,7 +109,7 @@ export async function main(argv) {
     // pnpm create and bun create pass themselves on in npm_config_user_agent.
     cli.detectedPackageManager = detectPackageManager(process.env.npm_config_user_agent);
     if (cli.printPrompt) {
-        const given = cli.template || cli.databases || cli.theme || cli.packageManager;
+        const given = cli.template || cli.frontend || cli.databases || cli.theme || cli.packageManager;
         console.log(agentPrompt(given ? normalize({ ...cli, packageManager: cli.packageManager ?? cli.detectedPackageManager }) : null, cli.directory));
         return 0;
     }
@@ -119,7 +130,7 @@ export async function main(argv) {
     }
     const target = resolve(choices.directory);
     const name = basename(target);
-    const summary = `${opts.template}, ${opts.databases.join(' + ')}${opts.template === 'api' ? '' : `, ${opts.theme}, ${opts.packageManager}`}`;
+    const summary = `${opts.template}, ${opts.databases.join(' + ')}${opts.template === 'api' ? '' : `, ${opts.frontend}, ${opts.theme}, ${opts.packageManager}`}`;
 
     if (cli.dryRun) return dryRun({ cli, opts, target, name, summary, directory: choices.directory, interactive });
 
@@ -216,7 +227,7 @@ function dryRun({ cli, opts, target, name, summary, directory, interactive }) {
 // so an agent can carry on without parsing prose.
 function report({ opts, target, name, files, steps, dryRun, done, top }) {
     const { notes, primary, ...options } = opts;
-    if (opts.template === 'api') for (const key of ['theme', 'packageManager']) delete options[key];
+    if (opts.template === 'api') for (const key of ['frontend', 'theme', 'packageManager']) delete options[key];
     return {
         dryRun,
         name,

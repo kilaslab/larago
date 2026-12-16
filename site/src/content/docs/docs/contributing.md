@@ -17,9 +17,9 @@ code kept for the dashboard or api template
 
 - A block runs from `@lgs-if EXPR` to `@lgs-end` and can nest. Any comment style works: `//`, `#`, `<!-- -->`, `/* */`.
 - A trailing `@lgs EXPR` keeps that one line when true and strips the comment.
-- Flags: `dashboard`, `barebone`, `api`, `ui` (dashboard or barebone), `sqlite`, `postgres`, `mysql`, `mongo`, `redis`. Combine with `!`, `&`, `|` and parentheses.
+- Flags: `dashboard`, `barebone`, `api`, `ui` (dashboard or barebone), `sqlite`, `postgres`, `mysql`, `mongo`, `redis`, `svelte`, `react`. Combine with `!`, `&`, `|` and parentheses.
 
-Whole files that belong to one choice are listed in `cli/src/plan.js`. Whole-file swaps live in `cli/overlays/<flag>/`, with `.tmpl` added to Go files so they do not compile in the repository.
+Whole files that belong to one choice are listed in `cli/src/plan.js`. The React frontend lives in `frontends/react/` with the same layout as the project root; for `--frontend react` the installer copies it over the Svelte files. Whole-file swaps live in `cli/overlays/<flag>/`, with `.tmpl` added to Go files so they do not compile in the repository.
 
 ## Checks
 
@@ -30,7 +30,7 @@ cd cli && npm test             # markers, options, generated files
 node test/smoke.js api-full    # generate, build and test one preset
 ```
 
-CI runs all seven smoke presets against live PostgreSQL, MySQL, MongoDB and Redis.
+CI runs every smoke preset (Svelte and React) against live PostgreSQL, MySQL, MongoDB and Redis, then server-renders each dashboard page with `cli/test/render-pages.sh`.
 
 ## Releasing the installer
 

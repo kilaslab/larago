@@ -1,7 +1,10 @@
 # Laravel for Go Application
 
-<!-- @lgs-if ui -->
+<!-- @lgs-if svelte -->
 This is a full-stack Laravel for Go application with an Inertia + Svelte 5 + TypeScript + shadcn-svelte + Tailwind CSS v4 frontend. `go build` makes one binary that holds the backend and the built frontend.
+<!-- @lgs-end -->
+<!-- @lgs-if react -->
+This is a full-stack Laravel for Go application with an Inertia + React 19 + TypeScript + shadcn/ui + Tailwind CSS v4 frontend. Forms use react-hook-form with zod schemas. `go build` makes one binary that holds the backend and the built frontend.
 <!-- @lgs-end -->
 <!-- @lgs-if api -->
 This is an API-only Laravel for Go application. Clients authenticate with bearer tokens from `POST /api/login` or `POST /api/register`. `go build` makes one binary.
@@ -24,8 +27,15 @@ This is an API-only Laravel for Go application. Clients authenticate with bearer
 - `events/` & `listeners/` — Application events and listeners.
 - `database/` — Migrations, seeders, and factories.
 <!-- @lgs-if ui -->
+<!-- @lgs-if svelte -->
 - `resources/js/pages/` — Inertia Svelte page components (`.svelte`).
 - `resources/js/components/ui/` — shadcn-svelte components, restyled to the Loopo tokens.
+<!-- @lgs-end -->
+<!-- @lgs-if react -->
+- `resources/js/pages/` — Inertia React page components (`.tsx`, default export).
+- `resources/js/components/ui/` — shadcn/ui components, restyled to the Loopo tokens.
+- `resources/js/lib/form.ts` — `useZodForm(schema)` (react-hook-form + zod) and `submitTo(form, method, url)`, which sends the form with Inertia and puts the Go validation errors back on the fields.
+<!-- @lgs-end -->
 - `resources/js/components/loopo/` — Loopo dashboard components (KPI cards, charts, badges). Import from `@/components/loopo`.
 - `resources/css/loopo/tokens.css` — Loopo design tokens (`--fu-*`); `resources/css/themes/*.css` — colour presets. Switch the preset by changing the import in `resources/css/app.css`. Use `fu-*` utilities (`bg-fu-surface`, `text-fu-muted`, `border-fu-line`) or the shadcn tokens, never raw colours.
 <!-- @lgs-end -->
@@ -42,8 +52,14 @@ This is an API-only Laravel for Go application. Clients authenticate with bearer
 - Vet Go: `go vet ./...`
 - Format Go: `gofmt -w .`
 <!-- @lgs-if ui -->
+<!-- @lgs-if svelte -->
 - Typecheck frontend: `npm run types:check` (svelte-check)
 - Check/format frontend: `npm run check` / `npm run check:fix`; lint only: `npm run lint` (svelte-check + ESLint + Prettier)
+<!-- @lgs-end -->
+<!-- @lgs-if react -->
+- Typecheck frontend: `npm run types:check` (tsc)
+- Check/format frontend: `npm run check` / `npm run check:fix`; lint only: `npm run lint` (tsc + ESLint + Prettier)
+<!-- @lgs-end -->
 - Build frontend assets: `npm run build`
 - Build the single binary: `npm run build && CGO_ENABLED=0 go build -o app .`
 <!-- @lgs-end -->
@@ -71,8 +87,14 @@ Load the relevant skill under `.agents/skills/` when working on these areas:
 - `testing-laravel-go-apps` — Writing feature tests, database/factory/seeder setup, faking subsystems, and testing jobs and scheduled code directly.
 - `upgrading-laravel-go` — Upgrading `go.laravel.com` to a newer release, migrating breaking changes, and verifying the app.
 <!-- @lgs-if ui -->
+<!-- @lgs-if svelte -->
 - `inertia-frontend` — Building Inertia v3 + Svelte 5 + TypeScript pages, forms, page titles, shared props, shadcn-svelte components, and Vite assets.
 - `svelte-core-bestpractices` — Svelte 5 reactivity, runes, events, and styling rules. Load it before you write or change a `.svelte` file.
 - `svelte-code-writer` — Svelte 5 docs lookup and the autofixer through `npx @sveltejs/mcp`. Run the autofixer on each `.svelte` file that you change.
 - `shadcn-svelte` — Adding, composing, and styling shadcn-svelte components. Use the aliases in `components.json` (`@/components/ui/...`), not `$lib`.
+<!-- @lgs-end -->
+<!-- @lgs-if react -->
+- `inertia-frontend` — Building Inertia v3 + React 19 + TypeScript pages, forms (react-hook-form + zod through `@/lib/form`), page titles, shared props and Vite assets.
+- `shadcn` — Adding, composing and styling shadcn/ui components and forms (Field + react-hook-form + zod). Use the aliases in `components.json` (`@/components/ui/...`).
+<!-- @lgs-end -->
 <!-- @lgs-end -->

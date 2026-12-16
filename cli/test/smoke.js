@@ -25,6 +25,11 @@ export const CASES = {
     'api-full': { template: 'api', databases: ['postgres', 'mysql', 'mongo', 'redis'] },
     'pnpm-dashboard-sqlite': { template: 'dashboard', databases: ['sqlite'], theme: 'loopo', packageManager: 'pnpm' },
     'bun-barebone-postgres-redis': { template: 'barebone', databases: ['postgres', 'redis'], theme: 'grape', packageManager: 'bun' },
+    'react-dashboard-sqlite': { template: 'dashboard', frontend: 'react', databases: ['sqlite'], theme: 'loopo' },
+    'react-dashboard-postgres-redis': { template: 'dashboard', frontend: 'react', databases: ['postgres', 'redis'], theme: 'ocean' },
+    'react-barebone-mysql-mongo': { template: 'barebone', frontend: 'react', databases: ['mysql', 'mongo'], theme: 'forest' },
+    'react-pnpm-dashboard-mysql': { template: 'dashboard', frontend: 'react', databases: ['mysql'], theme: 'grape', packageManager: 'pnpm' },
+    'react-bun-barebone-sqlite': { template: 'barebone', frontend: 'react', databases: ['sqlite'], theme: 'mono', packageManager: 'bun' },
 };
 
 // Root users, because tests create a database per test process.

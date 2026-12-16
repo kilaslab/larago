@@ -9,7 +9,7 @@ import ts from 'typescript-eslint';
 import svelteConfig from './svelte.config.js';
 
 export default ts.config(
-    { ignores: ['public/', 'bootstrap/ssr/', 'storage/', 'node_modules/', 'cli/', 'site/', '.agents/'] },
+    { ignores: ['public/', 'bootstrap/ssr/', 'storage/', 'node_modules/', 'cli/', 'site/', 'frontends/', '.agents/'] },
     js.configs.recommended,
     ...ts.configs.recommended,
     ...svelte.configs.recommended,

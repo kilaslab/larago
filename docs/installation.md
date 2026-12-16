@@ -85,7 +85,7 @@ This command starts three processes:
 
 - the Go server on http://localhost:8000, which restarts when a Go file changes
 - the queue worker
-- the Vite dev server, which updates the page when a Svelte or CSS file changes
+- the Vite dev server, which updates the page when a page, component or CSS file changes
 
 Open http://localhost:8000 and log in.
 

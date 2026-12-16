@@ -3,7 +3,7 @@
 # larago
 
 **A SaaS starter that compiles to one Go binary.**<br />
-Laravel for Go on the server, Inertia and Svelte 5 in the browser, the Loopo dashboard on top.<br />
+Laravel for Go on the server, Inertia with Svelte 5 or React 19 in the browser, the Loopo dashboard on top.<br />
 Pick what you need in one command, and skip the rest.
 
 [![CI](https://github.com/kilaslab/larago/actions/workflows/ci.yml/badge.svg)](https://github.com/kilaslab/larago/actions/workflows/ci.yml)
@@ -11,6 +11,7 @@ Pick what you need in one command, and skip the rest.
 [![Laravel for Go](https://img.shields.io/badge/Laravel%20for%20Go-v0.3.0-FF2D20?logo=laravel&logoColor=white)](https://go.laravel.com)
 [![Go](https://img.shields.io/badge/Go-1.27-00ADD8?logo=go&logoColor=white)](https://go.dev)
 [![Svelte](https://img.shields.io/badge/Svelte-5-FF3E00?logo=svelte&logoColor=white)](https://svelte.dev)
+[![React](https://img.shields.io/badge/React-19-61DAFB?logo=react&logoColor=black)](https://react.dev)
 [![License: MIT](https://img.shields.io/badge/License-MIT-green.svg)](LICENSE.md)
 
 </div>
@@ -24,11 +25,12 @@ npm create larago@latest my-saas   # or: pnpm create larago · bun create larago
 
 ## Why
 
-Starting a SaaS from a big boilerplate means deleting what you do not need, and your coding agent pays for every file it reads on the way. This starter asks four questions and copies only the answers:
+Starting a SaaS from a big boilerplate means deleting what you do not need, and your coding agent pays for every file it reads on the way. This starter asks five questions and copies only the answers:
 
 | Question | Choices |
 | :--- | :--- |
 | **Template** | `dashboard`: auth, analytics dashboard, users, access levels, sidebar menus · `barebone`: auth and an empty app shell · `api`: Go only, bearer tokens |
+| **Frontend** | `svelte` (Svelte 5, shadcn-svelte, the default) or `react` (React 19, shadcn/ui, react-hook-form + zod) |
 | **Databases** | any mix of SQLite, PostgreSQL, MySQL/MariaDB, MongoDB and Redis |
 | **Colour preset** | `loopo` (orange), `ocean`, `forest`, `grape`, `mono` |
 | **Package manager** | `npm`, `pnpm` or `bun`, picked up from the command you ran |
@@ -38,7 +40,7 @@ Every combination is generated, built and tested in CI against real PostgreSQL, 
 ## Features
 
 - **One binary.** `go build` embeds the views, the schema and the Vite build. Copy it and a `.env` to a server and run it.
-- **Loopo dashboard.** KPI cards, line, bar and donut charts, a cohort heatmap and tables from [Loopo](https://github.com/jubayer910/Loopo), ported to Svelte 5. Plain SVG, no chart library.
+- **Loopo dashboard.** KPI cards, line, bar and donut charts, a cohort heatmap and tables from [Loopo](https://github.com/jubayer910/Loopo), ported to Svelte 5 and React 19. Plain SVG, no chart library.
 - **Auth, both ways.** Session login, register, password reset and change for the web, plus bearer tokens at `/api/login` for mobile apps and CLIs.
 - **Admin panel.** Users, access levels and a database-driven sidebar you can reorder by drag and drop, each menu limited to the levels you choose.
 - **Any database mix.** The installer compiles in only the drivers you pick and writes `.env.example` and `compose.yaml` for them.
@@ -62,6 +64,7 @@ Skip the questions with flags:
 
 ```bash
 npx create-larago my-saas --template dashboard --db postgres,redis --theme ocean --yes
+npx create-larago my-app  --template dashboard --frontend react --db postgres --yes
 npx create-larago my-api  --template api --db mysql,mongo --yes
 pnpm dlx create-larago my-app --template barebone --db sqlite --pm pnpm --yes
 ```
@@ -81,10 +84,10 @@ Paste the output into your agent. It asks for your choices, runs the installer, 
 | Layer | Technology |
 | :--- | :--- |
 | Backend | [Laravel for Go](https://go.laravel.com) v0.3.0, Go 1.27 |
-| Frontend | [Svelte 5](https://svelte.dev) runes, [Inertia v3](https://inertiajs.com), TypeScript, [Vite 8](https://vite.dev) |
-| UI | [Loopo](https://github.com/jubayer910/Loopo) tokens and components, [shadcn-svelte](https://shadcn-svelte.com) on [Bits UI](https://bits-ui.com), [Tailwind CSS v4](https://tailwindcss.com), [Lucide](https://lucide.dev), Geist |
+| Frontend | [Svelte 5](https://svelte.dev) runes or [React 19](https://react.dev), [Inertia v3](https://inertiajs.com), TypeScript, [Vite 8](https://vite.dev) |
+| UI | [Loopo](https://github.com/jubayer910/Loopo) tokens and components, [shadcn-svelte](https://shadcn-svelte.com) on [Bits UI](https://bits-ui.com) or [shadcn/ui](https://ui.shadcn.com) on Radix with [react-hook-form](https://react-hook-form.com) + [zod](https://zod.dev), [Tailwind CSS v4](https://tailwindcss.com), [Lucide](https://lucide.dev), Geist |
 | Data | SQLite (pure Go), PostgreSQL, MySQL/MariaDB, MongoDB, Redis |
-| Tests | Go feature tests, `svelte-check`, Node tests and a preset smoke matrix for the installer |
+| Tests | Go feature tests, `svelte-check` or `tsc`, Node tests, a preset smoke matrix and server-side render checks of every page for the installer |
 
 ## Commands
 
@@ -94,7 +97,7 @@ Paste the output into your agent. It asks for your choices, runs the installer, 
 | `npm run build` | Builds the frontend into `public/build` |
 | `CGO_ENABLED=0 go build -o app .` | Builds the single binary (after `npm run build`) |
 | `go test ./...` | Runs the Go tests |
-| `npm run check` | `svelte-check`, ESLint and Prettier |
+| `npm run check` | `svelte-check` (or `tsc` in React projects), ESLint and Prettier |
 | `go run . <command>` | App commands: `migrate`, `db:seed`, `route:list`, `queue:work` |
 | `docker build -t my-app .` | Builds an Alpine image with the binary only |
 
@@ -119,8 +122,8 @@ cd cli && npm test && node test/smoke.js api-sqlite
 
 ## Credits
 
-- Dashboard design, tokens and components ported to Svelte from [Loopo](https://github.com/jubayer910/Loopo) by [Ingot UI](https://ingotui.com/systems/loopo) (MIT). Thanks to [@jubayer6910](https://x.com/jubayer6910) for open-sourcing it. See [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).
+- Dashboard design, tokens and components ported to Svelte and React from [Loopo](https://github.com/jubayer910/Loopo) by [Ingot UI](https://ingotui.com/systems/loopo) (MIT). Thanks to [@jubayer6910](https://x.com/jubayer6910) for open-sourcing it. See [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).
 - Based on [laravel-go-react-starter-kit](https://github.com/rahmatrdn/laravel-go-react-starter-kit) by [rahmatrdn](https://github.com/rahmatrdn).
-- Built on [Laravel for Go](https://go.laravel.com), with components from [shadcn-svelte](https://shadcn-svelte.com).
+- Built on [Laravel for Go](https://go.laravel.com), with components from [shadcn-svelte](https://shadcn-svelte.com) and [shadcn/ui](https://ui.shadcn.com).
 
 Released under the [MIT license](LICENSE.md).

@@ -78,7 +78,55 @@ test('the agent prompt carries the exact command', () => {
     assert.equal(commandFor(opts, 'acme'), 'npx create-larago@latest acme --template barebone --db postgres --theme mono --yes');
     assert.match(agentPrompt(opts, 'acme'), /--template barebone --db postgres --theme mono --yes/);
     assert.match(agentPrompt(opts, 'acme'), /npm run check and npm run build/);
-    assert.match(agentPrompt(null), /Ask me these four questions/);
+    assert.match(agentPrompt(null), /Ask me these five questions/);
+});
+
+test('the command carries --frontend react', () => {
+    const opts = normalize({ template: 'dashboard', frontend: 'react', databases: ['postgres'] });
+    assert.equal(commandFor(opts, 'acme'), 'npx create-larago@latest acme --template dashboard --db postgres --frontend react --theme loopo --yes');
+    assert.doesNotMatch(commandFor(normalize({ template: 'api', frontend: 'react' }), 'acme'), /frontend/);
+});
+
+test('react dashboard swaps the Svelte frontend for the React one', () => {
+    const app = make({ template: 'dashboard', frontend: 'react', databases: ['sqlite'], theme: 'grape' });
+    try {
+        for (const file of ['resources/js/app.tsx', 'resources/js/pages/Users/Index.tsx', 'resources/js/components/Pagination.tsx', 'resources/js/lib/form.ts']) {
+            assert.ok(app.has(file), file);
+        }
+        assert.ok(!app.has('resources/js/app.ts'));
+        assert.ok(!app.has('svelte.config.js'));
+        assert.ok(!app.has('frontends'));
+        assert.ok(!app.has('.agents/skills/svelte-code-writer'));
+        assert.ok(!app.has('.agents/skills/shadcn-svelte'));
+        assert.ok(app.has('.agents/skills/shadcn/SKILL.md'));
+        assert.match(app.read('.agents/skills/inertia-frontend/SKILL.md'), /React 19/);
+        assert.doesNotMatch(app.read('skills-lock.json'), /svelte/);
+        assert.match(app.read('package.json'), /"react":[\s\S]*"name": "acme"|"name": "acme"[\s\S]*"react":/);
+        assert.doesNotMatch(app.read('package.json'), /svelte/);
+        assert.doesNotMatch(app.read('resources/css/app.css'), /shadcn-svelte/);
+        assert.match(app.read('resources/css/app.css'), /themes\/grape\.css/);
+        assert.match(app.read('resources/views/app.html'), /viteReactRefresh/);
+        assert.match(app.read('tests/feature/assets_test.go'), /Auth\/Login\.tsx/);
+        assert.match(app.read('resources/js/layouts/AppLayout.tsx'), /Sidebar Menus/);
+        assert.match(app.read('AGENTS.md'), /React 19/);
+        assert.doesNotMatch(app.read('AGENTS.md'), /svelte/i);
+        assert.match(app.read('README.md'), /\| Frontend \| React 19/);
+    } finally {
+        app.done();
+    }
+});
+
+test('react barebone gets the React empty dashboard', () => {
+    const app = make({ template: 'barebone', frontend: 'react', databases: ['sqlite'] });
+    try {
+        assert.match(app.read('resources/js/pages/Dashboard.tsx'), /EmptyState/);
+        assert.ok(!app.has('resources/js/pages/Dashboard.svelte'));
+        assert.ok(!app.has('resources/js/pages/Users'));
+        assert.ok(!app.has('resources/js/components/ConfirmDeleteDialog.tsx'));
+        assert.doesNotMatch(app.read('resources/js/layouts/AppLayout.tsx'), /Sidebar Menus|@lgs/);
+    } finally {
+        app.done();
+    }
 });
 
 test('commands follow the picked package manager', () => {
@@ -94,6 +142,7 @@ test('commands follow the picked package manager', () => {
 
 // Files that mention the package manager in a generated UI project.
 const PM_FILES = ['package.json', 'README.md', 'AGENTS.md', 'docs/installation.md', 'Dockerfile', '.github/workflows/ci.yml', '.agents/skills/inertia-frontend/SKILL.md', '.agents/skills/svelte-code-writer/SKILL.md'];
+const REACT_PM_FILES = ['package.json', 'README.md', 'AGENTS.md', 'Dockerfile', '.agents/skills/inertia-frontend/SKILL.md', '.agents/skills/shadcn/SKILL.md'];
 
 for (const [pm, lockfile] of [['pnpm', 'pnpm-lock.yaml'], ['bun', 'bun.lock']]) {
     test(`${pm} projects use ${pm} everywhere`, () => {
@@ -121,6 +170,17 @@ for (const [pm, lockfile] of [['pnpm', 'pnpm-lock.yaml'], ['bun', 'bun.lock']]) 
         }
     });
 }
+
+test('react projects use pnpm everywhere too', () => {
+    const app = make({ template: 'dashboard', frontend: 'react', databases: ['sqlite'], packageManager: 'pnpm' });
+    try {
+        for (const file of REACT_PM_FILES) {
+            assert.doesNotMatch(app.read(file), /\bnpm (run|ci|create)\b|\bnpm install(?! -g pnpm)|\bnpx\b|package-lock/, file);
+        }
+    } finally {
+        app.done();
+    }
+});
 
 test('npm projects keep the template as it is', () => {
     const app = make({ template: 'barebone', databases: ['sqlite'] });

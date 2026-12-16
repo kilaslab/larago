@@ -1,6 +1,6 @@
 # create-larago
 
-Start a SaaS on [Laravel for Go](https://go.laravel.com) + Inertia + Svelte 5 in one command, and get only the parts you picked.
+Start a SaaS on [Laravel for Go](https://go.laravel.com) + Inertia + Svelte 5 or React 19 in one command, and get only the parts you picked.
 
 ```bash
 npm create larago@latest my-saas
@@ -8,13 +8,14 @@ pnpm create larago my-saas
 bun create larago my-saas
 ```
 
-With `bun create`, use the long options (`--template`, `--db`, `--yes`): Bun takes `-t`, `-d` and `-y` for itself. `bunx create-larago` accepts both.
+With `bun create`, use the long options (`--template`, `--frontend`, `--db`, `--yes`): Bun takes `-t`, `-d` and `-y` for itself. `bunx create-larago` accepts both.
 
-The installer asks four questions:
+The installer asks five questions:
 
 | Question | Choices |
 | --- | --- |
 | Template | `dashboard` (auth, Loopo analytics dashboard, users, access levels, sidebar menus), `barebone` (auth and an empty app shell), `api` (Go only, bearer token auth) |
+| Frontend | `svelte` (Svelte 5 + shadcn-svelte, default) or `react` (React 19 + shadcn/ui, react-hook-form and zod). Not asked for `api`. |
 | Databases | any mix of `sqlite`, `postgres`, `mysql`, `mongo`, `redis`. One SQL database is required. |
 | Colour preset | `loopo`, `ocean`, `forest`, `grape`, `mono` |
 | Package manager | `npm`, `pnpm`, `bun`. The default is the one that ran the installer; `--pm` overrides it. |
@@ -24,6 +25,7 @@ Skip the questions with flags:
 ```bash
 npx create-larago my-api --template api --db postgres,redis --yes
 npx create-larago my-app -t barebone -d mysql,mongo --theme forest --pm bun -y --no-install
+npx create-larago my-app --frontend react --db postgres --yes
 ```
 
 Then it runs `go mod tidy`, installs the packages, `key:generate` and, on SQLite, `migrate --seed`. Pass `--no-install` to skip those, or `--dry-run` to see what it would create without writing anything. `--json` prints the result (options, next steps, sign-in and verify commands) as JSON for scripts and agents. With pnpm or Bun, the template's `package-lock.json` becomes `pnpm-lock.yaml` or `bun.lock` with the same versions.

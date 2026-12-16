@@ -4,8 +4,14 @@ This project includes work from the following projects.
 
 ## Loopo (Ingot UI)
 
+<!-- @lgs-if svelte -->
 The dashboard design, the design tokens in `resources/css/loopo/tokens.css` and the components in
 `resources/js/components/loopo/` are a Svelte port of [Loopo](https://github.com/jubayer910/Loopo) by Ingot UI
+<!-- @lgs-end -->
+<!-- @lgs-if react -->
+The dashboard design, the design tokens in `resources/css/loopo/tokens.css` and the components in
+`resources/js/components/loopo/` are a React port of [Loopo](https://github.com/jubayer910/Loopo) by Ingot UI
+<!-- @lgs-end -->
 ([Figma file](https://www.figma.com/community/file/1707021146274870386),
 [preview](https://ingotui.com/systems/loopo)). Loopo is released under the MIT License:
 
