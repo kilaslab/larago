@@ -75,6 +75,12 @@ const features = [
             content="Start a SaaS on Laravel for Go, Inertia and Svelte 5 or React 19 with one command. Dashboard, barebone or API only, with the databases you pick."
         />
         <link rel="icon" href={`${base}favicon.svg`} type="image/svg+xml" />
+        <meta property="og:title" content="larago" />
+        <meta property="og:description" content="A SaaS starter on Laravel for Go that compiles to one Go binary." />
+        <meta property="og:image" content={new URL(`${base}og.png`, Astro.site).href} />
+        <meta property="og:image:width" content="1200" />
+        <meta property="og:image:height" content="630" />
+        <meta name="twitter:card" content="summary_large_image" />
         <script is:inline>
             document.documentElement.classList.toggle(
                 'dark',
@@ -97,6 +103,7 @@ const features = [
 
         <main>
             <section class="hero">
+                <img class="mascot" src={`${base}brand/larago-burrow.svg`} alt="" width="176" height="176" />
                 <p class="eyebrow">Open source SaaS starter</p>
                 <h1>Laravel for Go with Svelte or React,<br />set up your way in one command.</h1>
                 <p class="lede">

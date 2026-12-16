@@ -1,5 +1,7 @@
 <div align="center">
 
+<img src="site/public/brand/larago-burrow.svg" alt="" width="180" />
+
 # larago
 
 **A SaaS starter that compiles to one Go binary.**<br />
