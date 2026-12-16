@@ -179,103 +179,48 @@ button[data-copy-target] {
 .preview {
     margin: 24px auto 0;
 }
-.window {
-    display: grid;
-    grid-template-columns: 180px 1fr;
+.shot {
     overflow: hidden;
     border: 1px solid var(--line);
     border-radius: 20px;
     background: var(--surface);
     box-shadow: var(--shadow);
 }
-.window aside {
-    display: flex;
-    flex-direction: column;
-    gap: 6px;
-    padding: 18px 14px;
-    border-right: 1px solid var(--line);
-    background: var(--sunken);
-}
-.window .dot {
-    width: 26px;
-    height: 26px;
-    margin-bottom: 12px;
-    border-radius: 8px;
-    background: var(--accent-grad);
-}
-.window .item {
-    padding: 7px 10px;
-    border-radius: 10px;
-    color: var(--muted);
-    font-size: 13px;
-}
-.window .item.active {
-    border: 1px solid var(--line-strong);
-    background: var(--surface);
-    color: var(--ink);
-}
-.panel {
-    padding: 20px;
-}
-.kpis {
-    display: grid;
-    grid-template-columns: repeat(4, 1fr);
-    gap: 12px;
-}
-.kpi {
-    display: flex;
-    flex-direction: column;
-    gap: 2px;
-    padding: 14px;
-    border: 1px solid var(--line);
-    border-radius: 14px;
-}
-.kpi span {
-    color: var(--muted);
-    font-size: 12px;
-}
-.kpi strong {
-    font-size: 21px;
-    font-weight: 600;
-    letter-spacing: -0.03em;
-}
-.kpi em {
-    font-style: normal;
-    font-size: 12px;
-}
-.kpi .up {
-    color: var(--up);
-}
-.kpi .down {
-    color: var(--down);
-}
-.chart {
-    margin-top: 12px;
-    padding: 14px;
-    border: 1px solid var(--line);
-    border-radius: 14px;
-}
-.chart svg {
+.shot img {
     display: block;
     width: 100%;
-    height: 160px;
+    height: auto;
 }
-.chart .line {
-    fill: none;
-    stroke: var(--accent);
-    stroke-width: 2.5;
-    vector-effect: non-scaling-stroke;
+.shot .dark-only,
+.dark .shot .light-only {
+    display: none;
 }
-.chart .compare {
-    fill: none;
-    stroke: var(--line-strong);
-    stroke-width: 2;
-    stroke-dasharray: 4 4;
-    vector-effect: non-scaling-stroke;
+.dark .shot .dark-only {
+    display: block;
 }
-.chart .area {
-    fill: color-mix(in srgb, var(--accent) 12%, transparent);
+.themes {
+    display: grid;
+    grid-template-columns: repeat(5, 1fr);
+    gap: 12px;
+    margin: 16px 0 0;
+    padding: 0;
+    list-style: none;
 }
+.themes li {
+    display: grid;
+    gap: 6px;
+    color: var(--muted);
+    font-size: 13px;
+    text-align: center;
+}
+.themes img {
+    display: block;
+    width: 100%;
+    height: auto;
+    border: 1px solid var(--line);
+    border-radius: 10px;
+}
+
 .caption {
     margin: 10px 0 0;
     color: var(--muted);
@@ -451,14 +396,8 @@ footer {
     .features {
         grid-template-columns: 1fr;
     }
-    .window {
-        grid-template-columns: 1fr;
-    }
-    .window aside {
-        display: none;
-    }
-    .kpis {
-        grid-template-columns: repeat(2, 1fr);
+    .themes {
+        grid-template-columns: repeat(3, 1fr);
     }
     .configure {
         padding: 24px;

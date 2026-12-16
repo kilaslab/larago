@@ -64,10 +64,43 @@ const FRONTEND = [
     'THIRD_PARTY_NOTICES.md',
     'handlers/auth_handler.go',
     'handlers/dashboard_handler.go',
+    'handlers/profile_handler.go',
+    'handlers/password_handler.go',
+    'handlers/browser_sessions_handler.go',
+    'handlers/account_handler.go',
+    'database/migrations/2026_12_16_000000_add_profile_photo_path_to_users_table.go',
     'tests/feature/auth_test.go',
+    'tests/feature/profile_test.go',
+    'tests/integration/browser_sessions_test.go',
     'tests/feature/dashboard_test.go',
     'tests/feature/assets_test.go',
     ...FRONTEND_SKILLS.map((skill) => `.agents/skills/${skill}`),
+];
+
+// Files that exist only for an account feature (see FEATURES in options.js).
+// Code shared with other files uses @lgs-if markers instead.
+const VERIFICATION_ONLY = [
+    'handlers/email_verification_handler.go',
+    'tests/feature/email_verification_test.go',
+    'resources/js/pages/Auth/VerifyEmail.svelte',
+    'resources/js/pages/Auth/VerifyEmail.tsx',
+];
+
+const TWO_FACTOR_ONLY = [
+    'support/twofactor',
+    'handlers/two_factor_handler.go',
+    'database/migrations/2026_12_16_000001_add_two_factor_columns_to_users_table.go',
+    'tests/feature/two_factor_test.go',
+    'resources/js/pages/Auth/TwoFactorChallenge.svelte',
+    'resources/js/pages/Auth/TwoFactorChallenge.tsx',
+    'resources/js/components/profile/TwoFactorAuthenticationForm.svelte',
+    'resources/js/components/profile/TwoFactorAuthenticationForm.tsx',
+];
+
+const API_TOKENS_ONLY = [
+    'handlers/api_tokens_handler.go',
+    'tests/feature/api_tokens_test.go',
+    'resources/js/pages/ApiTokens',
 ];
 
 export function removals(flags) {
@@ -75,6 +108,9 @@ export function removals(flags) {
     if (!flags.dashboard) paths.push(...DASHBOARD_ONLY);
     if (flags.api) paths.push(...FRONTEND);
     if (flags.react) paths.push(...SVELTE_ONLY);
+    if (!flags.verification) paths.push(...VERIFICATION_ONLY);
+    if (!flags['two-factor']) paths.push(...TWO_FACTOR_ONLY);
+    if (!flags['api-tokens']) paths.push(...API_TOKENS_ONLY);
     if (!flags.mongo) paths.push('services/mongodb', 'tests/integration/mongo_test.go');
     if (!flags.redis) paths.push('tests/integration/redis_test.go');
     return paths;

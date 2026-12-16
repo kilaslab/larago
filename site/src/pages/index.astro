@@ -2,7 +2,7 @@
 import '@fontsource-variable/geist';
 import '@fontsource-variable/geist-mono';
 import '../styles/landing.css';
-import { DATABASES, FRONTENDS, PACKAGE_MANAGERS, TEMPLATES, THEMES } from '../../../cli/src/options.js';
+import { DATABASES, FEATURES, FRONTENDS, PACKAGE_MANAGERS, TEMPLATES, THEMES } from '../../../cli/src/options.js';
 
 const base = import.meta.env.BASE_URL.replace(/\/?$/, '/');
 const repo = 'https://github.com/kilaslab/larago';
@@ -36,7 +36,8 @@ const tree = `my-saas/
 ├─ Dockerfile
 └─ .github/workflows/     CI against real databases`;
 const included = [
-    ['Auth', 'Session login, register, password reset and change, plus bearer tokens at /api/login.'],
+    ['Auth', 'Session login, register and password reset, rate limited, plus bearer tokens at /api/login.'],
+    ['Profile page', 'Name, email, photo, password, browser sessions and account deletion. Email verification, two-factor authentication and API tokens with permissions are one flag away.'],
     ['Admin screens', 'Users, access levels and a sidebar stored in the database, with menus chosen per access level.'],
     ['Dashboard', 'Loopo KPI cards and charts, wired to a typed Inertia page you can replace.'],
     ['Tests that run', 'Feature tests on every template; cache, queue and CRUD tests on each database you pick.'],
@@ -124,41 +125,20 @@ const features = [
             </section>
 
             <section class="preview" aria-label="Dashboard preview">
-                <div class="window">
-                    <aside>
-                        <span class="dot"></span>
-                        <span class="item active">Dashboard</span>
-                        <span class="item">Users</span>
-                        <span class="item">Access levels</span>
-                        <span class="item">Sidebar menus</span>
-                    </aside>
-                    <div class="panel">
-                        <div class="kpis">
-                            {[
-                                ['Revenue', '$482.1k', '+12.4%'],
-                                ['Active users', '24,318', '+8.2%'],
-                                ['Conversion', '3.42%', '-0.6%'],
-                                ['Avg. order', '$86.40', '+4.1%'],
-                            ].map(([label, value, delta]) => (
-                                <div class="kpi">
-                                    <span>{label}</span>
-                                    <strong>{value}</strong>
-                                    <em class={delta.startsWith('-') ? 'down' : 'up'}>{delta}</em>
-                                </div>
-                            ))}
-                        </div>
-                        <div class="chart">
-                            <svg viewBox="0 0 400 120" preserveAspectRatio="none" aria-hidden="true">
-                                <path
-                                    class="area"
-                                    d="M0 95 C40 90 60 70 100 72 S160 60 200 52 S260 58 300 36 S360 30 400 18 L400 120 L0 120 Z"
-                                ></path>
-                                <path class="line" d="M0 95 C40 90 60 70 100 72 S160 60 200 52 S260 58 300 36 S360 30 400 18"></path>
-                                <path class="compare" d="M0 100 C50 98 80 88 120 86 S200 80 240 74 S320 70 400 58"></path>
-                            </svg>
-                        </div>
-                    </div>
+                <div class="shot">
+                    <img class="light-only" src={`${base}screenshots/svelte-dashboard.png`} alt="The Loopo analytics dashboard in light mode" width="1440" height="900" />
+                    <img class="dark-only" src={`${base}screenshots/svelte-dashboard-dark.png`} alt="The Loopo analytics dashboard in dark mode" width="1440" height="900" loading="lazy" />
                 </div>
+                <ul class="themes" aria-label="Colour presets">
+                    {
+                        Object.entries(THEMES).map(([value, label]) => (
+                            <li>
+                                <img src={`${base}screenshots/theme-${value}.png`} alt={`The dashboard with the ${label} preset`} width="1440" height="900" loading="lazy" />
+                                <span>{label}</span>
+                            </li>
+                        ))
+                    }
+                </ul>
                 <p class="caption">
                     Design by <a href="https://github.com/jubayer910/Loopo">Loopo</a> from
                     <a href="https://ingotui.com/systems/loopo">Ingot UI</a>, ported to Svelte and React.
@@ -248,6 +228,17 @@ const features = [
                             ))
                         }
                     </fieldset>
+                    <fieldset data-features-field>
+                        <legend>Account features</legend>
+                        {
+                            Object.entries(FEATURES).map(([value, label]) => (
+                                <label class="chip" title={label.split(': ')[1]}>
+                                    <input type="checkbox" name="feature" value={value} />
+                                    <span>{label.split(': ')[0]}</span>
+                                </label>
+                            ))
+                        }
+                    </fieldset>
                     <fieldset data-pm-field>
                         <legend>Package manager</legend>
                         {
@@ -314,6 +305,7 @@ const features = [
             const themeField = document.querySelector<HTMLFieldSetElement>('[data-theme-field]')!;
             const frontendField = document.querySelector<HTMLFieldSetElement>('[data-frontend-field]')!;
             const pmField = document.querySelector<HTMLFieldSetElement>('[data-pm-field]')!;
+            const featuresField = document.querySelector<HTMLFieldSetElement>('[data-features-field]')!;
 
             function render() {
                 const data = new FormData(form);
@@ -324,11 +316,13 @@ const features = [
                     frontend: template === 'api' ? undefined : String(data.get('frontend')),
                     databases: data.getAll('db').map(String),
                     theme: String(data.get('theme')),
+                    features: template === 'api' ? [] : data.getAll('feature').map(String),
                     packageManager: String(data.get('pm')),
                 });
                 themeField.disabled = template === 'api';
                 frontendField.disabled = template === 'api';
                 pmField.disabled = template === 'api';
+                featuresField.disabled = template === 'api';
                 out('command').textContent = commandFor(opts, name);
                 out('prompt').textContent = agentPrompt(opts, name);
                 note.hidden = !opts.notes.length;

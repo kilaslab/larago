@@ -10,7 +10,7 @@ npm run build                      # skip for the api template
 CGO_ENABLED=0 go build -o app .
 ```
 
-The binary embeds `public/` and the Vite build. On a server, set `APP_ENV=production`, `APP_KEY`, `APP_URL` and `DATABASE_URL`, run `./app migrate --force`, then start `./app`. It creates `storage/` on first start.
+The binary embeds `public/` and the Vite build. On a server, set `APP_ENV=production`, `APP_KEY`, `APP_URL` and `DATABASE_URL`, run `./app migrate --force`, then start `./app`. It creates `storage/` on first start. Uploaded profile photos live in `storage/app/public` and the binary serves them at `/storage`, so keep `storage/` across deploys.
 
 ## Docker
 

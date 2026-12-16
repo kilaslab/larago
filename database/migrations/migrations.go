@@ -11,4 +11,7 @@ var All = []db.Migration{
 	{Name: "2026_12_03_125228_create_sidebar_menus_table", Run: createSidebarMenusTable},                                // @lgs dashboard
 	{Name: "2026_12_03_125237_create_sidebar_menu_user_access_level_table", Run: createSidebarMenuUserAccessLevelTable}, // @lgs dashboard
 	{Name: "2026_12_15_000000_create_personal_access_tokens_table", Run: createPersonalAccessTokensTable},
+	{Name: "2026_12_16_000000_add_profile_photo_path_to_users_table", Run: addProfilePhotoPathToUsersTable}, // @lgs ui
+	{Name: "2026_12_16_000001_add_two_factor_columns_to_users_table", Run: addTwoFactorColumnsToUsersTable}, // @lgs two-factor
+	{Name: "2026_12_16_000002_add_abilities_to_personal_access_tokens_table", Run: addAbilitiesToPersonalAccessTokensTable},
 }

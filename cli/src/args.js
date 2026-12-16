@@ -1,6 +1,6 @@
 import { parseArgs } from 'node:util';
 
-import { DATABASES, FRONTENDS, PACKAGE_MANAGERS, TEMPLATES, THEMES } from './options.js';
+import { DATABASES, FEATURES, FRONTENDS, PACKAGE_MANAGERS, TEMPLATES, THEMES } from './options.js';
 
 const USAGE = `Run it with no options for the interactive setup. Options skip those questions,
 and --yes or --json skips them all (for CI and AI agents).
@@ -13,6 +13,7 @@ Options:
   -t, --template <name>   ${Object.keys(TEMPLATES).join(' | ')} (default: dashboard)
   -f, --frontend <name>   ${Object.keys(FRONTENDS).join(' | ')} (default: svelte; ignored for api)
   -d, --db <list>         comma list of ${Object.keys(DATABASES).join(', ')} (default: sqlite)
+      --features <list>   comma list of ${Object.keys(FEATURES).join(', ')}, or none (default: none; ignored for api)
       --theme <name>      ${Object.keys(THEMES).join(' | ')} (default: loopo)
       --pm <name>         ${Object.keys(PACKAGE_MANAGERS).join(' | ')} (default: the one running this command)
   -y, --yes               accept defaults for anything not given, no questions
@@ -27,7 +28,7 @@ Options:
 Examples:
   npm create larago@latest my-saas
   pnpm create larago my-saas --template barebone --db postgres,redis
-  npm create larago@latest my-saas -- --frontend react --db postgres
+  npm create larago@latest my-saas -- --frontend react --db postgres --features verification
   bun create larago my-api --template api --db postgres,redis --yes   (long options only)
   npx create-larago my-app -t barebone -d mysql,mongo --theme forest --pm pnpm -y
   npx create-larago my-app -t api -d postgres --dry-run --json`;
@@ -44,6 +45,7 @@ export function parseCli(argv) {
             template: { type: 'string', short: 't' },
             frontend: { type: 'string', short: 'f' },
             db: { type: 'string', short: 'd' },
+            features: { type: 'string' },
             theme: { type: 'string' },
             pm: { type: 'string' },
             'package-manager': { type: 'string' },
@@ -66,6 +68,7 @@ export function parseCli(argv) {
         template: values.template,
         frontend: values.frontend?.trim().toLowerCase(),
         databases: values.db === undefined ? undefined : splitList(values.db),
+        features: values.features === undefined ? undefined : splitFeatures(values.features),
         theme: values.theme,
         packageManager: (values.pm ?? values['package-manager'])?.trim().toLowerCase(),
         yes: values.yes,
@@ -78,6 +81,15 @@ export function parseCli(argv) {
         source: values.source,
         help: values.help,
     };
+}
+
+// splitFeatures reads --features; "none" (or an empty list) picks none.
+function splitFeatures(value) {
+    const items = value
+        .split(/[\s,]+/)
+        .map((item) => item.trim().toLowerCase())
+        .filter(Boolean);
+    return items.length === 1 && items[0] === 'none' ? [] : items;
 }
 
 function splitList(value) {

@@ -5,7 +5,7 @@
         ChevronDown,
         ChevronRight,
         ChevronsUpDown,
-        KeyRound,
+        KeyRound, // @lgs api-tokens
         Layers,
         LogOut,
         Menu,
@@ -13,12 +13,14 @@
         PanelLeftClose,
         PanelLeftOpen,
         Sun,
+        UserRound,
         X,
     } from '@lucide/svelte';
     import { ModeWatcher, mode, setMode } from 'mode-watcher';
     import type { Snippet } from 'svelte';
 
     import { SearchField } from '@/components/loopo';
+    import UserAvatar from '@/components/UserAvatar.svelte';
     import * as DropdownMenu from '@/components/ui/dropdown-menu';
     import { Toaster } from '@/components/ui/sonner';
     import { useFlashToast } from '@/lib/flash-toast.svelte';
@@ -81,15 +83,6 @@
     let openSubmenus = $state<Record<number, boolean>>({});
 
     useFlashToast();
-
-    function getInitials(name: string): string {
-        return name
-            .trim()
-            .split(/\s+/)
-            .slice(0, 2)
-            .map((part) => part[0]?.toUpperCase() ?? '')
-            .join('');
-    }
 
     function isActivePrefix(prefix: string): boolean {
         return prefix !== '#' && prefix !== '' && page.url.startsWith(prefix);
@@ -272,11 +265,7 @@
                 aria-label="User menu"
             >
                 <div class={cn('flex min-w-0 items-center gap-2.5', sidebarCollapsed && 'lg:justify-center')}>
-                    <div
-                        class="flex size-8 shrink-0 items-center justify-center rounded-full bg-fu-accent-soft text-xs font-medium text-fu-accent-text"
-                    >
-                        {getInitials(displayUser.name)}
-                    </div>
+                    <UserAvatar name={displayUser.name} photoUrl={currentUser?.profile_photo_url} />
                     <div class={cn('min-w-0', sidebarCollapsed && 'lg:hidden')}>
                         <p class="truncate text-[13px] font-medium text-fu-ink">{displayUser.name}</p>
                         <p class="truncate text-[11px] text-fu-muted">{displayUser.email}</p>
@@ -320,12 +309,23 @@
                     <DropdownMenu.Item
                         onSelect={() => {
                             sidebarOpen = false;
-                            router.visit('/change-password');
+                            router.visit('/user/profile');
+                        }}
+                    >
+                        <UserRound class="size-4 text-fu-muted" />
+                        Profile
+                    </DropdownMenu.Item>
+                    <!-- @lgs-if api-tokens -->
+                    <DropdownMenu.Item
+                        onSelect={() => {
+                            sidebarOpen = false;
+                            router.visit('/user/api-tokens');
                         }}
                     >
                         <KeyRound class="size-4 text-fu-muted" />
-                        Change password
+                        API tokens
                     </DropdownMenu.Item>
+                    <!-- @lgs-end -->
                     <DropdownMenu.Separator />
                     <DropdownMenu.Item variant="destructive" onSelect={() => router.post('/logout')}>
                         <LogOut class="size-4" />

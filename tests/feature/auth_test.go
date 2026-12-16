@@ -13,6 +13,7 @@ import (
 	"go.laravel.com/model"
 
 	"app/database/factories"
+	"app/handlers/apitokens"
 	"app/models"
 	"app/tests"
 )
@@ -22,6 +23,7 @@ func TestGuestsAreRedirectedToLogin(t *testing.T) {
 
 	client.Get("/").AssertRedirect("/login")
 	client.Get("/dashboard").AssertRedirect("/login")
+	client.Get("/user/profile").AssertRedirect("/login")
 	client.Get("/users").AssertRedirect("/login")              // @lgs dashboard
 	client.Get("/sidebar-menus").AssertRedirect("/login")      // @lgs dashboard
 	client.Get("/user-access-levels").AssertRedirect("/login") // @lgs dashboard
@@ -134,6 +136,12 @@ func TestUsersCanResetTheirPassword(t *testing.T) {
 	client := tests.New(t)
 	emails := mailtest.New(client)
 	user := client.Create(factories.User)
+	if err := model.Update(client.Context(), &user, db.Values{"remember_token": "stolen-remember-token"}); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := apitokens.Issue(client.Context(), &user, "stolen"); err != nil {
+		t.Fatal(err)
+	}
 
 	client.Get("/forgot-password").AssertOK().AssertInertia("Auth/ForgotPassword")
 
@@ -164,45 +172,12 @@ func TestUsersCanResetTheirPassword(t *testing.T) {
 		"password":              {"new-password-123"},
 		"password_confirmation": {"new-password-123"},
 	}).AssertRedirect("/login")
+	// A remember cookie made before the reset no longer signs anyone in.
+	client.AssertDatabaseHas("users", db.Values{"id": user.ID, "remember_token": nil})
+	client.AssertDatabaseMissing("personal_access_tokens", db.Values{"user_id": user.ID})
 
 	client.Post("/login", url.Values{
 		"email":    {user.Email},
 		"password": {"new-password-123"},
 	}).AssertRedirect("/dashboard").AssertAuthenticatedAs(&user)
-}
-
-func TestUsersCanChangeTheirPassword(t *testing.T) {
-	client := tests.New(t)
-	user := client.Create(factories.User)
-
-	client.Get("/change-password").AssertRedirect("/login")
-
-	client.Post("/login", url.Values{
-		"email":    {user.Email},
-		"password": {"password"},
-	}).AssertRedirect("/change-password").AssertAuthenticatedAs(&user)
-
-	client.Get("/change-password").
-		AssertOK().
-		AssertInertia("Auth/ChangePassword")
-
-	client.Put("/change-password", url.Values{
-		"current_password":      {"wrong-password"},
-		"password":              {"new-secret-123"},
-		"password_confirmation": {"mismatch"},
-	}).AssertInvalid("current_password", "password")
-
-	client.Put("/change-password", url.Values{
-		"current_password":      {"password"},
-		"password":              {"new-secret-123"},
-		"password_confirmation": {"new-secret-123"},
-	}).AssertRedirect("/change-password").AssertAuthenticatedAs(&user)
-
-	updated, err := model.Query[models.User]().WhereEq("id", user.ID).First(client.Context())
-	if err != nil {
-		t.Fatalf("reload user: %v", err)
-	}
-	if !hash.Check("new-secret-123", updated.Password) {
-		t.Fatalf("expected password to be updated")
-	}
 }

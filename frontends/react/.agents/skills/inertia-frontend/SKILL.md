@@ -15,7 +15,7 @@ Read `<docs>/inertia.md` and `<docs>/head.md` for the server side of Inertia: re
 - `resources/js/layouts/` — `AppLayout.tsx` (sidebar, user menu, dark mode) and `AuthLayout.tsx`. Pages wrap their content in one of them.
 - `resources/js/components/ui/` — shadcn/ui components restyled to the Loopo tokens. See the `shadcn` skill.
 - `resources/js/components/loopo/` — Loopo dashboard components (KPI cards, charts, badges). Import from `@/components/loopo`.
-- `resources/js/components/` — shared app components, such as `Pagination.tsx` and `ConfirmDeleteDialog.tsx`.
+- `resources/js/components/` — shared app components, such as `Pagination.tsx` and `ConfirmDeleteDialog.tsx`. `UserAvatar.tsx` shows a user's photo (`auth.user.profile_photo_url`) or their initials; `components/profile/` holds the cards of the profile page.
 - `resources/js/lib/form.ts` — `useZodForm` and `submitTo` for forms (below). `resources/js/lib/utils.ts` — `cn()`.
 - `resources/js/hooks/` — `useAppearance` (light/dark), `useFlashToast`. `resources/js/types/` — shared types.
 - `resources/views/app.html` — root HTML view (`{{viteReactRefresh}}` and `{{vite ...}}`). `resources/css/app.css` — Tailwind CSS v4 entry and theme tokens.

@@ -5,6 +5,7 @@ import (
 	"strings"
 
 	"go.laravel.com/auth"
+	"go.laravel.com/db"
 	"go.laravel.com/hash"
 	"go.laravel.com/head"
 	"go.laravel.com/inertia"
@@ -74,18 +75,6 @@ func (f *ResetPasswordForm) Rules() validation.Rules {
 	)
 }
 
-type ChangePasswordForm struct {
-	CurrentPassword string `json:"current_password"`
-	Password        string `json:"password"`
-}
-
-func (f *ChangePasswordForm) Rules() validation.Rules {
-	return validation.For(f,
-		rule.Field(&f.CurrentPassword, rule.Required, auth.CurrentPassword),
-		rule.Field(&f.Password, rule.Required, rule.Min(8), hash.Password, rule.Confirmed),
-	)
-}
-
 func (h *AuthHandler) ShowLogin(r *web.Request) *web.Response {
 	head.Merge(r, head.Head{Title: "Sign in"})
 
@@ -119,11 +108,17 @@ func (h *AuthHandler) Login(r *web.Request) *web.Response {
 		return web.Invalid("credentials", "Invalid email or password.")
 	}
 
+	_ = rate.Clear(r, key)
+
+	// @lgs-if two-factor
+	if user.HasTwoFactor() {
+		return startTwoFactorLogin(r, user, form.Remember)
+	}
+	// @lgs-end
+
 	if err := auth.Login(r, user, form.Remember); err != nil {
 		return web.Fail(err)
 	}
-
-	_ = rate.Clear(r, key)
 
 	return auth.RedirectIntendedRoute("dashboard")
 }
@@ -164,6 +159,12 @@ func (h *AuthHandler) Register(r *web.Request) *web.Response {
 	if err := auth.Login(r, &user, false); err != nil {
 		return web.Fail(err)
 	}
+
+	// @lgs-if verification
+	if err := auth.SendVerificationLink(r, &user); err != nil {
+		return web.Fail(err)
+	}
+	// @lgs-end
 
 	inertia.Flash(r, "toast", "Welcome! Your account has been created.")
 
@@ -229,32 +230,22 @@ func (h *AuthHandler) ResetPassword(r *web.Request) *web.Response {
 		return web.Fail(err)
 	}
 
-	if _, err := auth.ResetPassword[models.User](r, form.Email, form.Token, form.Password); err != nil {
+	user, err := auth.ResetPassword[models.User](r, form.Email, form.Token, form.Password)
+	if err != nil {
+		return web.Fail(err)
+	}
+	// The new password already ends every session; clearing the remember
+	// token also ends every "remember me" cookie, whatever key signed it.
+	if err := model.Update(r, user, db.Values{"remember_token": nil}); err != nil {
+		return web.Fail(err)
+	}
+	// Someone who reset the password may be locking an intruder out, so API
+	// tokens go too.
+	if err := revokeAPITokens(r, user.ID); err != nil {
 		return web.Fail(err)
 	}
 
 	inertia.Flash(r, "status", "Your password has been reset. You can now sign in.")
 
 	return web.RedirectRoute("login")
-}
-
-func (h *AuthHandler) ShowChangePassword(r *web.Request) *web.Response {
-	head.Merge(r, head.Head{Title: "Change password"})
-
-	return inertia.Render("Auth/ChangePassword")
-}
-
-func (h *AuthHandler) ChangePassword(r *web.Request) *web.Response {
-	form, err := r.Validate[ChangePasswordForm]()
-	if err != nil {
-		return web.Fail(err)
-	}
-
-	if err := auth.UpdatePassword(r, form.Password); err != nil {
-		return web.Fail(err)
-	}
-
-	inertia.Flash(r, "toast", "Password updated successfully!")
-
-	return web.Back()
 }

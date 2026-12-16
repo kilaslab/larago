@@ -20,12 +20,11 @@ Pick what you need in one command, and skip the rest.
 npm create larago@latest my-saas   # or: pnpm create larago · bun create larago
 ```
 
-<!-- Screenshot: save docs/images/dashboard.png, then replace this comment with
-![The Loopo dashboard](docs/images/dashboard.png) -->
+![The Loopo analytics dashboard](site/public/screenshots/svelte-dashboard.png)
 
 ## Why
 
-Starting a SaaS from a big boilerplate means deleting what you do not need, and your coding agent pays for every file it reads on the way. Run the installer and it walks you through five questions, then copies only what you picked:
+Starting a SaaS from a big boilerplate means deleting what you do not need, and your coding agent pays for every file it reads on the way. Run the installer and it walks you through six questions, then copies only what you picked:
 
 | Question | Choices |
 | :--- | :--- |
@@ -33,17 +32,34 @@ Starting a SaaS from a big boilerplate means deleting what you do not need, and 
 | **Frontend** | `svelte` (Svelte 5, shadcn-svelte, zod + Inertia forms, the default) or `react` (React 19, shadcn/ui, react-hook-form + zod) |
 | **Databases** | any mix of SQLite, PostgreSQL, MySQL/MariaDB, MongoDB and Redis |
 | **Colour preset** | `loopo` (orange), `ocean`, `forest`, `grape`, `mono` |
+| **Account features** | `verification` (email verification), `two-factor` (two-factor authentication), `api-tokens` (API tokens page with permissions), or none (the default) |
 | **Package manager** | `npm`, `pnpm` or `bun`, picked up from the command you ran |
 
 It also asks whether to install dependencies and make the first git commit, and shows a summary to confirm or change before it writes anything.
 
 Every combination is generated, built and tested in CI against real PostgreSQL, MySQL, MongoDB and Redis servers.
 
+## Screenshots
+
+| Light | Dark |
+| :---: | :---: |
+| ![Dashboard, light](site/public/screenshots/svelte-dashboard.png) | ![Dashboard, dark](site/public/screenshots/svelte-dashboard-dark.png) |
+| ![Sign in](site/public/screenshots/svelte-login.png) | ![Users](site/public/screenshots/svelte-users.png) |
+
+Colour presets, picked in the installer:
+
+| Loopo | Ocean | Forest | Grape | Mono |
+| :---: | :---: | :---: | :---: | :---: |
+| ![Loopo](site/public/screenshots/theme-loopo.png) | ![Ocean](site/public/screenshots/theme-ocean.png) | ![Forest](site/public/screenshots/theme-forest.png) | ![Grape](site/public/screenshots/theme-grape.png) | ![Mono](site/public/screenshots/theme-mono.png) |
+
+Svelte and React render the same pages; the screenshots are retaken in CI by the Screenshots workflow.
+
 ## Features
 
 - **One binary.** `go build` embeds the views, the schema and the Vite build. Copy it and a `.env` to a server and run it.
 - **Loopo dashboard.** KPI cards, line, bar and donut charts, a cohort heatmap and tables from [Loopo](https://github.com/jubayer910/Loopo), ported to Svelte 5 and React 19. Plain SVG, no chart library.
-- **Auth, both ways.** Session login, register, password reset and change for the web, plus bearer tokens at `/api/login` for mobile apps and CLIs.
+- **Auth, both ways.** Session login, register and password reset for the web, rate limited, plus bearer tokens at `/api/login` for mobile apps and CLIs.
+- **Profile page.** Users update their name, email, profile photo and password, see and sign out their other browser sessions, and delete their account. Email verification, two-factor authentication with an authenticator app, and an API tokens page with permissions are one flag away (`--features verification,two-factor,api-tokens`).
 - **Admin panel.** Users, access levels and a database-driven sidebar you can reorder by drag and drop, each menu limited to the levels you choose.
 - **Any database mix.** The installer compiles in only the drivers you pick and writes `.env.example` and `compose.yaml` for them.
 - **Made for agents.** `AGENTS.md` and version-matched skills in `.agents/skills/` describe exactly the template you picked. `npx create-larago --print-prompt` gives you a prompt for Claude Code, Codex, Cursor or Gemini CLI.
@@ -68,7 +84,7 @@ Every question has a flag, and `--yes` takes the defaults for the rest, so scrip
 
 ```bash
 npx create-larago my-saas --template dashboard --db postgres,redis --theme ocean --yes
-npx create-larago my-app  --template dashboard --frontend react --db postgres --yes
+npx create-larago my-app  --template dashboard --frontend react --db postgres --features verification --yes
 npx create-larago my-api  --template api --db mysql,mongo --yes
 pnpm dlx create-larago my-app --template barebone --db sqlite --pm pnpm --yes
 ```

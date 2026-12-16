@@ -84,12 +84,13 @@ func TestSidebarMenuRelationships(t *testing.T) {
 func TestSidebarMenusCRUD(t *testing.T) {
 	client := tests.New(t)
 	ctx := client.Context()
-	actor := client.Create(factories.User)
-
 	adminLevel := client.Create(factories.UserAccessLevel.State(func(_ *factory.Faker, level *models.UserAccessLevel) {
 		level.Name = "Admin"
 		level.Slug = "admin"
 		level.Level = 50
+	}))
+	actor := client.Create(factories.User.State(func(_ *factory.Faker, user *models.User) {
+		user.UserAccessLevelID = &adminLevel.ID
 	}))
 
 	client.ActingAs(&actor).Get("/sidebar-menus").
@@ -179,7 +180,7 @@ func TestSidebarMenusCRUD(t *testing.T) {
 func TestSidebarMenusReorder(t *testing.T) {
 	client := tests.New(t)
 	ctx := client.Context()
-	actor := client.Create(factories.User)
+	actor := adminUser(client)
 
 	first := client.Create(factories.SidebarMenu.State(func(_ *factory.Faker, menu *models.SidebarMenu) {
 		menu.Label = "First"
@@ -212,11 +213,13 @@ func TestSidebarMenusReorder(t *testing.T) {
 
 func TestUserAccessLevelsPageRenders(t *testing.T) {
 	client := tests.New(t)
-	actor := client.Create(factories.User)
-	client.Create(factories.UserAccessLevel.State(func(_ *factory.Faker, level *models.UserAccessLevel) {
+	adminLevel := client.Create(factories.UserAccessLevel.State(func(_ *factory.Faker, level *models.UserAccessLevel) {
 		level.Name = "Admin"
 		level.Slug = "admin"
 		level.Level = 50
+	}))
+	actor := client.Create(factories.User.State(func(_ *factory.Faker, user *models.User) {
+		user.UserAccessLevelID = &adminLevel.ID
 	}))
 
 	client.ActingAs(&actor).Get("/user-access-levels").

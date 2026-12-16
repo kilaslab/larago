@@ -14,7 +14,7 @@ Read `<docs>/inertia.md` and `<docs>/head.md` for the server side of Inertia: re
 - `resources/js/pages/Error.svelte` — Inertia error page.
 - `resources/js/layouts/` — `AppLayout.svelte` (sidebar, user menu, dark mode) and `AuthLayout.svelte`.
 - `resources/js/components/ui/` — shadcn-svelte components. Add more with `npx shadcn-svelte@latest add <name>`, then run `npm run check:fix`.
-- `resources/js/components/` — shared app components, such as `Pagination.svelte` and `ConfirmDeleteDialog.svelte`.
+- `resources/js/components/` — shared app components, such as `Pagination.svelte` and `ConfirmDeleteDialog.svelte`. `UserAvatar.svelte` shows a user's photo (`auth.user.profile_photo_url`) or their initials; `components/profile/` holds the cards of the profile page.
 - `resources/js/lib/form.svelte.ts` — `useZodForm(schema, data)` for forms (below). `resources/js/lib/utils.ts` — `cn()` (clsx + tailwind-merge). `resources/js/types/` — shared types.
 - `resources/views/app.html` — root HTML view. `resources/css/app.css` — Tailwind CSS v4 entry and theme tokens.
 - `bootstrap/app.go` — `inertia.Middleware`, shared props (`share`) and the error page.
@@ -69,7 +69,7 @@ Every form uses a zod schema that mirrors the Go `validation.For` rules and thei
 - Type each page's `$props()` to match the Go `inertia.Props{...}`.
 - `page` from `@inertiajs/svelte` is a reactive object (`page.props`, `page.url`, `page.flash`). Do not write `$page`.
 - Use Inertia's `<Link>` for internal links, not `<a>`.
-- Build forms with `useZodForm` from `@/lib/form.svelte` (see Forms below), not `<Form>` or a bare `useForm`.
+- Build new forms with `useZodForm` from `@/lib/form.svelte` (see Forms below), not `<Form>` or a bare `useForm`. The account pages (profile cards, two-factor, API tokens, email verification) still use `<Form>`; move one over when you change it.
 - Handle the first `undefined` value of a deferred prop with a loading state.
 - Put Tailwind CSS v4 tokens in `resources/css/app.css` with `@theme`. Do not add a `tailwind.config.js`.
 - Dark mode uses `mode-watcher` (`setMode`, `mode.current`). The script in `app.html` sets the `dark` class before the first paint.

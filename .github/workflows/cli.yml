@@ -53,6 +53,10 @@ jobs:
           - react-barebone-mysql-mongo
           - react-pnpm-dashboard-mysql
           - react-bun-barebone-sqlite
+          - dashboard-sqlite-postgres-verification
+          - react-barebone-sqlite-verification
+          - dashboard-sqlite-two-factor
+          - react-dashboard-sqlite-all-features
     services:
       postgres:
         image: postgres:17-alpine
@@ -147,12 +151,13 @@ jobs:
   # Server-side render every page of a generated dashboard, signed in, so a
   # page that throws while rendering fails here, not in someone's browser.
   render:
-    name: render (${{ matrix.frontend }})
+    name: render (${{ matrix.frontend }}, features ${{ matrix.features }})
     runs-on: ubuntu-latest
     strategy:
       fail-fast: false
       matrix:
         frontend: [svelte, react]
+        features: [none, 'verification,two-factor,api-tokens']
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -164,7 +169,7 @@ jobs:
       - run: npm ci
         working-directory: cli
       - name: Create a dashboard project
-        run: node cli/bin/create-larago.js "$RUNNER_TEMP/app" --template dashboard --frontend ${{ matrix.frontend }} --db sqlite --yes --source .
+        run: node cli/bin/create-larago.js "$RUNNER_TEMP/app" --template dashboard --frontend ${{ matrix.frontend }} --features ${{ matrix.features }} --db sqlite --yes --source .
       - name: Render every page
         run: cli/test/render-pages.sh "$RUNNER_TEMP/app"
 

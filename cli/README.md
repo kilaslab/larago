@@ -10,7 +10,7 @@ bun create larago my-saas
 
 With `bun create`, use the long options (`--template`, `--frontend`, `--db`, `--yes`): Bun takes `-t`, `-d` and `-y` for itself. `bunx create-larago` accepts both.
 
-Run it with no options and a wizard asks five questions, with the defaults selected:
+Run it with no options and a wizard asks six questions, with the defaults selected:
 
 | Question | Choices |
 | --- | --- |
@@ -18,6 +18,7 @@ Run it with no options and a wizard asks five questions, with the defaults selec
 | Frontend | `svelte` (Svelte 5 + shadcn-svelte, default) or `react` (React 19 + shadcn/ui, react-hook-form and zod). Not asked for `api`. |
 | Databases | any mix of `sqlite`, `postgres`, `mysql`, `mongo`, `redis`. One SQL database is required. |
 | Colour preset | `loopo`, `ocean`, `forest`, `grape`, `mono` |
+| Account features | `verification` (email verification), `two-factor` (two-factor authentication), `api-tokens` (API tokens page), or none (the default). Every UI project has the profile page; `--features` adds to it. Not asked for `api`. |
 | Package manager | `npm`, `pnpm`, `bun`. The default is the one that ran the installer; `--pm` overrides it. |
 
 Then it asks whether to install dependencies and make a git repository, and shows a summary where you create the project, change an answer or cancel.
@@ -27,7 +28,7 @@ For CI and AI agents, skip the wizard with flags (`--yes` takes the defaults for
 ```bash
 npx create-larago my-api --template api --db postgres,redis --yes
 npx create-larago my-app -t barebone -d mysql,mongo --theme forest --pm bun -y --no-install
-npx create-larago my-app --frontend react --db postgres --yes
+npx create-larago my-app --frontend react --db postgres --features verification --yes
 ```
 
 Then it runs `go mod tidy`, installs the packages, `key:generate` and, on SQLite, `migrate --seed`, and makes the first git commit (not inside an existing repository). Pass `--no-install` or `--no-git` to skip those, or `--dry-run` to see what it would create without writing anything. `--json` prints the result (options, next steps, sign-in and verify commands) as JSON for scripts and agents. With pnpm or Bun, the template's `package-lock.json` becomes `pnpm-lock.yaml` or `bun.lock` with the same versions.
