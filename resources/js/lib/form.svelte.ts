@@ -1,9 +1,11 @@
-import type { FormDataType, Method, UseFormSubmitOptions } from '@inertiajs/core';
-import { useForm } from '@inertiajs/svelte';
+import { type InertiaForm, useForm } from '@inertiajs/svelte';
 import { untrack } from 'svelte';
 import type { z } from 'zod';
 
 type Data = Record<string, unknown>;
+type Method = 'get' | 'post' | 'put' | 'patch' | 'delete';
+// Taken from @inertiajs/svelte: @inertiajs/core is not a direct dependency, and pnpm hides it.
+type UseFormSubmitOptions = NonNullable<Parameters<InertiaForm<Data>['post']>[1]>;
 
 type SubmitOptions<Output> = UseFormSubmitOptions & {
     /** Reshape the parsed data before it is sent, e.g. drop an empty optional password. */
@@ -38,7 +40,7 @@ export function useZodForm<Schema extends z.ZodType<Data, Data>>(
 
     // Pass a function when the initial values come from props, like useForm(() => ({ ... })).
     const initial = typeof data === 'function' ? (data as () => Input)() : data;
-    const form = useForm(() => initial as FormDataType<Input>);
+    const form = useForm(() => initial as never) as unknown as InertiaForm<Input>;
     const fields = Object.keys(initial);
     let submitted = $state(false);
 
