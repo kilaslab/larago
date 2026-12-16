@@ -319,7 +319,7 @@ test('the two-factor feature adds its pages, routes, columns and tests', () => {
         assert.ok(!app.has('resources/js/pages/Auth/TwoFactorChallenge.tsx'));
         assert.match(app.read('routes/web.go'), /two-factor-challenge/);
         assert.match(app.read('handlers/auth_handler.go'), /startTwoFactorLogin/);
-        assert.match(app.read('handlers/api_auth_handler.go'), /checkTwoFactorCode/);
+        assert.match(app.read('handlers/api_auth_handler.go'), /verifySecondFactor/);
         assert.match(app.read('models/user.go'), /TwoFactorSecret/);
         assert.match(app.read('resources/js/pages/Profile/Show.svelte'), /<TwoFactorAuthenticationForm twoFactor=\{props\.twoFactor\} \/>/);
         assert.match(app.read('README.md'), /Two-factor authentication is on/);

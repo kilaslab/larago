@@ -1,6 +1,7 @@
 package handlers
 
 import (
+	"context"
 	"crypto/rand"
 
 	"go.laravel.com/auth"
@@ -78,4 +79,12 @@ func rotateRememberToken(r *web.Request) error {
 	_, err := r.Cookie("remember_web")
 
 	return auth.Login(r, user, err == nil)
+}
+
+// revokeAPITokens deletes every API token of the user, for the actions that
+// promise to sign them out everywhere.
+func revokeAPITokens(ctx context.Context, userID int64) error {
+	_, err := db.Table("personal_access_tokens").WhereEq("user_id", userID).Delete(ctx)
+
+	return err
 }

@@ -1,6 +1,10 @@
 package handlers
 
 import (
+	"context"
+	"crypto/sha256"
+	"crypto/subtle"
+	"encoding/hex"
 	"errors"
 	"strconv"
 	"time"
@@ -170,39 +174,25 @@ func (h *TwoFactorHandler) Challenge(r *web.Request) *web.Response {
 		return web.RedirectRoute("login")
 	}
 
-	key := "two-factor:" + user.AuthIdentifier()
-	if _, err := rate.Check(r, key, twoFactorLimit); err != nil {
-		if tooMany, ok := errors.AsType[*rate.TooManyAttemptsError](err); ok {
-			return web.Fail(tooMany.On("code", "Too many attempts. Please try again later."))
-		}
-
-		return web.Fail(err)
+	field := "code"
+	if form.RecoveryCode != "" {
+		field = "recovery_code"
 	}
-
-	ok, err := checkTwoFactorCode(r, user, form.Code, form.RecoveryCode)
-	if err != nil {
-		return web.Fail(err)
-	}
-	if !ok {
-		_ = rate.Hit(r, key, twoFactorLimit)
-		if form.RecoveryCode != "" {
-			return web.Invalid("recovery_code", "That recovery code is not valid.")
-		}
-
-		return web.Invalid("code", "That code is not valid.")
+	if failed := verifySecondFactor(r, user, form.Code, form.RecoveryCode, field); failed != nil {
+		return failed
 	}
 
 	remember, _ := r.Session().Value[bool]("login.remember")
-	r.Session().Forget("login.id", "login.remember", "login.at")
+	r.Session().Forget(pendingLoginKeys...)
 
 	if err := auth.Login(r, user, remember); err != nil {
 		return web.Fail(err)
 	}
 
-	_ = rate.Clear(r, key)
-
 	return auth.RedirectIntendedRoute("dashboard")
 }
+
+var pendingLoginKeys = []string{"login.id", "login.remember", "login.at", "login.password"}
 
 // startTwoFactorLogin parks a user who passed the password check until they
 // enter their second factor. They are not logged in yet.
@@ -211,6 +201,7 @@ func startTwoFactorLogin(r *web.Request, user *models.User, remember bool) *web.
 	r.Session().Put("login.id", user.ID)
 	r.Session().Put("login.remember", remember)
 	r.Session().Put("login.at", date.Now(r).Unix())
+	r.Session().Put("login.password", passwordFingerprint(user))
 
 	return web.RedirectRoute("two-factor.login")
 }
@@ -224,7 +215,7 @@ func pendingTwoFactorUser(r *web.Request) (*models.User, error) {
 	}
 	at, ok := r.Session().Value[int64]("login.at")
 	if !ok || date.Now(r).Sub(time.Unix(at, 0)) > twoFactorLoginTimeout {
-		r.Session().Forget("login.id", "login.remember", "login.at")
+		r.Session().Forget(pendingLoginKeys...)
 
 		return nil, errNoPendingLogin
 	}
@@ -234,7 +225,54 @@ func pendingTwoFactorUser(r *web.Request) (*models.User, error) {
 		return nil, errNoPendingLogin
 	}
 
+	// A password reset or change since the first step ends the waiting sign-in.
+	fingerprint, _ := r.Session().Value[string]("login.password")
+	if subtle.ConstantTimeCompare([]byte(fingerprint), []byte(passwordFingerprint(&user))) != 1 {
+		r.Session().Forget(pendingLoginKeys...)
+
+		return nil, errNoPendingLogin
+	}
+
 	return &user, nil
+}
+
+// passwordFingerprint stands for the user's current password hash, so a
+// waiting sign-in can tell when the password changed under it.
+func passwordFingerprint(user *models.User) string {
+	sum := sha256.Sum256([]byte(user.Password))
+
+	return hex.EncodeToString(sum[:])
+}
+
+// verifySecondFactor checks a code or recovery code for a user who already
+// passed the password check, and returns nil when it is valid. Every attempt
+// counts against the user, whichever browser, IP address or endpoint it
+// comes from, so the web and API sign-ins share one budget of guesses.
+func verifySecondFactor(r *web.Request, user *models.User, code, recoveryCode, field string) *web.Response {
+	key := "two-factor:" + user.AuthIdentifier()
+	if _, err := rate.Attempt(r, key, twoFactorLimit); err != nil {
+		if tooMany, ok := errors.AsType[*rate.TooManyAttemptsError](err); ok {
+			return web.Fail(tooMany.On(field, "Too many attempts. Please try again later."))
+		}
+
+		return web.Fail(err)
+	}
+
+	ok, err := checkTwoFactorCode(r, user, code, recoveryCode)
+	if err != nil {
+		return web.Fail(err)
+	}
+	if !ok {
+		if recoveryCode != "" {
+			return web.Invalid(field, "That recovery code is not valid.")
+		}
+
+		return web.Invalid(field, "That code is not valid.")
+	}
+
+	_ = rate.Clear(r, key)
+
+	return nil
 }
 
 // checkTwoFactorCode accepts either a code from the authenticator app or one
@@ -256,20 +294,28 @@ func checkTwoFactorCode(r *web.Request, user *models.User, code, recoveryCode st
 		return cache.Add(r, "two-factor:used:"+user.AuthIdentifier()+":"+strconv.FormatInt(step, 10), true, 2*time.Minute)
 	}
 
-	if recoveryCode == "" || user.TwoFactorRecoveryCodes == nil {
+	if recoveryCode == "" {
 		return false, nil
 	}
 
-	rest, ok := twofactor.UseRecoveryCode(user.TwoFactorRecoveryCodes.Value, recoveryCode)
-	if !ok {
-		return false, nil
-	}
-	first, err := cache.Add(r, "two-factor:recovery:"+user.AuthIdentifier()+":"+twofactor.HashRecoveryCode(recoveryCode), true, time.Hour)
-	if err != nil || !first {
-		return false, err
-	}
+	// Read, remove and write back under a lock, so two sign-ins at once
+	// can't each put back the code the other one used.
+	used := false
+	err := cache.Lock("two-factor:recovery:"+user.AuthIdentifier(), 10*time.Second).BlockRun(r, 5*time.Second, func(ctx context.Context) error {
+		fresh, err := model.Query[models.User]().WhereEq("id", user.ID).First(ctx)
+		if err != nil || fresh.TwoFactorRecoveryCodes == nil {
+			return err
+		}
+		rest, ok := twofactor.UseRecoveryCode(fresh.TwoFactorRecoveryCodes.Value, recoveryCode)
+		if !ok {
+			return nil
+		}
+		used = true
 
-	return true, model.Update(r, user, db.Values{"two_factor_recovery_codes": rest})
+		return model.Update(ctx, user, db.Values{"two_factor_recovery_codes": rest})
+	})
+
+	return used, err
 }
 
 // twoFactorSetup is what the profile page needs while the user scans the QR

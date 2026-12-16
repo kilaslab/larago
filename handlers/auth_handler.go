@@ -239,6 +239,11 @@ func (h *AuthHandler) ResetPassword(r *web.Request) *web.Response {
 	if err := model.Update(r, user, db.Values{"remember_token": nil}); err != nil {
 		return web.Fail(err)
 	}
+	// Someone who reset the password may be locking an intruder out, so API
+	// tokens go too.
+	if err := revokeAPITokens(r, user.ID); err != nil {
+		return web.Fail(err)
+	}
 
 	inertia.Flash(r, "status", "Your password has been reset. You can now sign in.")
 

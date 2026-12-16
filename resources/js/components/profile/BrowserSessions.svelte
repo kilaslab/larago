@@ -71,7 +71,7 @@
 <ConfirmPasswordDialog
     bind:open={confirming}
     title="Log out other browser sessions"
-    description="Enter your password to sign out of every other browser and device. This one stays signed in."
+    description="Enter your password to sign out of every other browser and device, and of apps signed in with an API token. This one stays signed in."
     action="/user/other-browser-sessions"
     confirmLabel="Log out other sessions"
     processingLabel="Logging out..."

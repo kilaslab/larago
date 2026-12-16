@@ -8,6 +8,7 @@ import (
 
 	"go.laravel.com/date"
 	"go.laravel.com/db"
+	"go.laravel.com/hash"
 	"go.laravel.com/laraveltest"
 	"go.laravel.com/model"
 
@@ -192,4 +193,41 @@ func TestAPILoginNeedsTheSecondFactor(t *testing.T) {
 	client.PostJSON("/api/login", map[string]string{
 		"email": user.Email, "password": "password", "code": codeFor(t, client, secret, 0),
 	}).AssertOK().AssertJSONPath("user.id", user.ID)
+}
+
+func TestWrongCodesCountAgainstTheUserOnTheWebAndTheAPI(t *testing.T) {
+	client := tests.New(t)
+	user := client.Create(factories.User)
+	secret, _ := withTwoFactor(t, client, &user)
+
+	// Guesses through the API use up the same budget as the sign-in page.
+	for range 5 {
+		client.PostJSON("/api/login", map[string]string{"email": user.Email, "password": "password", "code": "000000"}).
+			AssertInvalid("code")
+	}
+
+	client.Post("/login", url.Values{"email": {user.Email}, "password": {"password"}}).AssertRedirect("/two-factor-challenge")
+	client.Post("/two-factor-challenge", url.Values{"code": {codeFor(t, client, secret, 0)}}).
+		AssertInvalid("code").
+		AssertGuest()
+}
+
+func TestAPasswordChangeEndsAWaitingSignIn(t *testing.T) {
+	client := tests.New(t)
+	user := client.Create(factories.User)
+	secret, _ := withTwoFactor(t, client, &user)
+
+	client.Post("/login", url.Values{"email": {user.Email}, "password": {"password"}}).AssertRedirect("/two-factor-challenge")
+
+	hashed, err := hash.Make(client.Context(), "a-new-password-123")
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := model.Update(client.Context(), &user, db.Values{"password": hashed}); err != nil {
+		t.Fatal(err)
+	}
+
+	client.Post("/two-factor-challenge", url.Values{"code": {codeFor(t, client, secret, 0)}}).
+		AssertRedirect("/login").
+		AssertGuest()
 }

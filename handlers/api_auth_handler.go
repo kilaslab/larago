@@ -128,14 +128,8 @@ func (h *APIAuthHandler) Login(r *web.Request) *web.Response {
 		if form.Code == "" && form.RecoveryCode == "" {
 			return web.Invalid("code", "Enter the code from your authenticator app.")
 		}
-		ok, err := checkTwoFactorCode(r, user, form.Code, form.RecoveryCode)
-		if err != nil {
-			return web.Fail(err)
-		}
-		if !ok {
-			_ = rate.Hit(r, key, limit)
-
-			return web.Invalid("code", "That code is not valid.")
+		if failed := verifySecondFactor(r, user, form.Code, form.RecoveryCode, "code"); failed != nil {
+			return failed
 		}
 	}
 	// @lgs-end

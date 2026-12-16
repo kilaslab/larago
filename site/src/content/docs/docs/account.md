@@ -12,7 +12,7 @@ The `dashboard` and `barebone` templates come with a profile page at `/user/prof
 | Profile information | Changes the name and the email address. |
 | Profile photo | Uploads a JPEG, PNG, GIF or WebP of at most 1 MB, replaces it or removes it. The user menu shows it, or the initials when there is none. |
 | Update password | Needs the current password. Signs out every other browser and makes old "remember me" cookies stop working. |
-| Browser sessions | Lists where the user is signed in (browser, system, IP address, last activity, this device) and signs out all the others after the password is entered. |
+| Browser sessions | Lists where the user is signed in (browser, system, IP address, last activity, this device) and, after the password is entered, signs out all the others and revokes the user's API tokens. |
 | Delete account | After the password is entered, deletes the user, their sessions, API tokens and photo, signs them out and goes to the login page. |
 
 The routes all act on the signed-in user, never on an ID from the request:
@@ -39,6 +39,8 @@ Uploads are checked by their bytes with `rule.Image`, so an SVG or an HTML file 
 
 The list needs the database session driver (`SESSION_DRIVER=database`, the default in `.env.example`). With `redis`, `cookie` or another driver the list is hidden and the "Log out other browser sessions" button still works, because the password change behind it signs out every other session whatever the driver.
 
+Resetting the password also revokes every API token of the user, as "Log out other browser sessions" does. Changing the password on the profile page keeps them.
+
 ## Rate limits
 
 | Routes | Limit |
@@ -50,7 +52,7 @@ The list needs the database session driver (`SESSION_DRIVER=database`, the defau
 | Profile photo upload | 10 a minute per user |
 | Verification email, verification link | 6 a minute each |
 | Turning two-factor on, confirming it, turning it off, new recovery codes | 6 a minute per user, shared with the password routes |
-| `POST /two-factor-challenge` | 10 a minute per IP, and 5 wrong codes a minute per user |
+| `POST /two-factor-challenge` | 10 a minute per IP, and 5 codes a minute per user, shared with `POST /api/login` |
 
 ## Email verification
 
@@ -110,7 +112,9 @@ How it is kept safe:
 - Each app code works once: the time step it matched is kept in the cache for two minutes, so a code someone saw being typed can't be used again.
 - The secret is stored encrypted with `APP_KEY` (`crypt.Encrypted`). Recovery codes are stored only as SHA-256 hashes, inside an encrypted column, and each one is deleted when it is used.
 - New recovery codes reach the page through the session once. `SESSION_ENCRYPT=true` in `.env.example` keeps them encrypted in the sessions table; leave it on.
-- A wrong code counts against the user, not the browser, so starting the sign-in again doesn't reset the count.
+- A wrong code counts against the user, not the browser, and the sign-in page and `POST /api/login` share the count, so starting the sign-in again or switching endpoints or IP addresses doesn't reset it.
+- Recovery codes are used up under a lock, so two sign-ins at once can't both use the same code.
+- A waiting sign-in remembers a fingerprint of the password hash. If the password is reset or changed in those 10 minutes, the sign-in ends.
 - The secret and recovery codes never leave the server in `auth.user`: the columns are left out of the user's JSON.
 
 The code lives in `support/twofactor` (TOTP, recovery codes, QR code) and `handlers/two_factor_handler.go`. Without the flag, the installer leaves out both, the migration that adds the `two_factor_*` columns, the challenge page, the profile card and the tests.
