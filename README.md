@@ -20,8 +20,7 @@ Pick what you need in one command, and skip the rest.
 npm create larago@latest my-saas   # or: pnpm create larago · bun create larago
 ```
 
-<!-- Screenshot: save docs/images/dashboard.png, then replace this comment with
-![The Loopo dashboard](docs/images/dashboard.png) -->
+![The Loopo analytics dashboard](site/public/screenshots/svelte-dashboard.png)
 
 ## Why
 
@@ -38,6 +37,21 @@ Starting a SaaS from a big boilerplate means deleting what you do not need, and 
 It also asks whether to install dependencies and make the first git commit, and shows a summary to confirm or change before it writes anything.
 
 Every combination is generated, built and tested in CI against real PostgreSQL, MySQL, MongoDB and Redis servers.
+
+## Screenshots
+
+| Light | Dark |
+| :---: | :---: |
+| ![Dashboard, light](site/public/screenshots/svelte-dashboard.png) | ![Dashboard, dark](site/public/screenshots/svelte-dashboard-dark.png) |
+| ![Sign in](site/public/screenshots/svelte-login.png) | ![Users](site/public/screenshots/svelte-users.png) |
+
+Colour presets, picked in the installer:
+
+| Loopo | Ocean | Forest | Grape | Mono |
+| :---: | :---: | :---: | :---: | :---: |
+| ![Loopo](site/public/screenshots/theme-loopo.png) | ![Ocean](site/public/screenshots/theme-ocean.png) | ![Forest](site/public/screenshots/theme-forest.png) | ![Grape](site/public/screenshots/theme-grape.png) | ![Mono](site/public/screenshots/theme-mono.png) |
+
+Svelte and React render the same pages; the screenshots are retaken in CI by the Screenshots workflow.
 
 ## Features
 

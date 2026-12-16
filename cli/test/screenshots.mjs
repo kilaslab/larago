@@ -24,8 +24,9 @@ async function shot(name) {
     console.log(`saved ${name}.png`);
 }
 
+// Both frontends follow the system colour scheme until someone picks one.
 async function appearance(mode) {
-    await page.evaluate((value) => localStorage.setItem('appearance', value), mode);
+    await page.emulateMedia({ colorScheme: mode });
     await page.reload();
 }
 

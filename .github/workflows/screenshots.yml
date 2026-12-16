@@ -37,7 +37,7 @@ jobs:
           set -euo pipefail
           out="$PWD/site/public/screenshots"
           for frontend in svelte react; do
-            app="$RUNNER_TEMP/$frontend"
+            app="$RUNNER_TEMP/$frontend/acme"
             node cli/bin/create-larago.js "$app" --template dashboard --frontend "$frontend" --db sqlite --yes --no-git --source .
             (
               cd "$app"
