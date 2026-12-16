@@ -69,6 +69,7 @@ export default function Create() {
                     <form
                         onSubmit={form.handleSubmit(submitTo(form, 'post', '/user-access-levels'))}
                         className="mt-6 flex flex-col gap-5"
+                        noValidate
                     >
                         <div className="grid gap-5 sm:grid-cols-2">
                             <div className="flex flex-col gap-1.5">
