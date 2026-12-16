@@ -1,7 +1,10 @@
 name: Screenshots
 
-# Retakes the README and landing page screenshots and commits them to the
-# pull request's branch. Runs when the screenshot script changes, or by hand.
+# Retakes the README and landing page screenshots. On a pull request that
+# changes the script it only uploads them as an artifact to look at; run it by
+# hand (Actions > Screenshots > Run workflow) on a branch to commit them there.
+# Charts never render byte for byte the same, so committing on every pull
+# request run would push a new commit each time.
 on:
   pull_request:
     paths:
@@ -56,7 +59,12 @@ jobs:
             sleep 1
           done
           ls -la "$out"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: screenshots
+          path: site/public/screenshots
       - name: Commit
+        if: github.event_name == 'workflow_dispatch'
         run: |
           git config user.name 'github-actions[bot]'
           git config user.email '41898283+github-actions[bot]@users.noreply.github.com'
