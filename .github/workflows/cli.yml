@@ -55,6 +55,8 @@ jobs:
           - react-bun-barebone-sqlite
           - dashboard-sqlite-postgres-verification
           - react-barebone-sqlite-verification
+          - dashboard-sqlite-two-factor
+          - react-dashboard-sqlite-all-features
     services:
       postgres:
         image: postgres:17-alpine
@@ -155,7 +157,7 @@ jobs:
       fail-fast: false
       matrix:
         frontend: [svelte, react]
-        features: [none, verification]
+        features: [none, 'verification,two-factor']
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4

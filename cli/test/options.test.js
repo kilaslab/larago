@@ -39,6 +39,11 @@ test('reads and checks account features', () => {
     assert.equal(flagsFor(normalize({ template: 'barebone', frontend: 'react', features: ['verification'] })).verification, true);
     assert.equal(flagsFor(normalize({})).verification, false);
 
+    assert.deepEqual(parseCli(['--features', 'two-factor,verification']).features, ['two-factor', 'verification']);
+    assert.deepEqual(normalize({ features: ['two-factor', 'verification'] }).features, ['verification', 'two-factor']);
+    assert.equal(flagsFor(normalize({ features: ['two-factor'] }))['two-factor'], true);
+    assert.equal(flagsFor(normalize({ features: ['two-factor'] })).verification, false);
+
     const api = normalize({ template: 'api', features: ['verification'] });
     assert.deepEqual(api.features, []);
     assert.match(api.notes[0], /Ignored --features verification: the api template has no account pages/);
@@ -91,6 +96,7 @@ test('derives marker flags', () => {
         mongo: false,
         redis: true,
         verification: false,
+        'two-factor': false,
     });
 });
 

@@ -7,13 +7,16 @@
     import { Input } from '@/components/ui/input';
     import { Label } from '@/components/ui/label';
 
-    // Asks for the current password, then sends it with a DELETE request to
-    // action. The server checks the password again; this only collects it.
+    // Asks for the current password, then sends it to action with method
+    // (DELETE by default). The server checks the password again; this only
+    // collects it.
     let {
         open = $bindable(false),
         title,
         description,
         action,
+        method = 'delete',
+        destructive = true,
         confirmLabel,
         processingLabel,
     }: {
@@ -21,6 +24,8 @@
         title: string;
         description: string;
         action: string;
+        method?: 'post' | 'delete';
+        destructive?: boolean;
         confirmLabel: string;
         processingLabel: string;
     } = $props();
@@ -42,7 +47,7 @@
 
     function submit(event: SubmitEvent) {
         event.preventDefault();
-        form.delete(action, {
+        form.submit(method, action, {
             preserveScroll: true,
             onSuccess: () => close(),
             onFinish: () => form.reset('password'),
@@ -81,7 +86,7 @@
 
             <Dialog.Footer>
                 <Button type="button" variant="outline" onclick={close} disabled={form.processing}>Cancel</Button>
-                <Button type="submit" variant="destructive" disabled={form.processing}>
+                <Button type="submit" variant={destructive ? 'destructive' : 'default'} disabled={form.processing}>
                     {form.processing ? processingLabel : confirmLabel}
                 </Button>
             </Dialog.Footer>

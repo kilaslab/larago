@@ -23,6 +23,7 @@ func Web(route *routing.Router, cfg *config.Config) {
 	browserSessionHandler := handlers.NewBrowserSessionHandler()
 	accountHandler := handlers.NewAccountHandler()
 	emailVerificationHandler := handlers.NewEmailVerificationHandler()                                 // @lgs verification
+	twoFactorHandler := handlers.NewTwoFactorHandler()                                                 // @lgs two-factor
 	userHandler := handlers.NewUserHandler(usecases.DefaultUserUsecase())                              // @lgs dashboard
 	sidebarMenuHandler := handlers.NewSidebarMenuHandler(usecases.DefaultSidebarMenuUsecase())         // @lgs dashboard
 	userAccessLevelHandler := handlers.NewUserAccessLevelHandler(usecases.DefaultSidebarMenuUsecase()) // @lgs dashboard
@@ -42,6 +43,11 @@ func Web(route *routing.Router, cfg *config.Config) {
 		route.Post("/forgot-password", authHandler.SendResetLink).Name("password.email").Middleware(throttle(6, "password-email"))
 		route.Get("/reset-password/{token}", authHandler.ShowResetPassword).Name("password.reset")
 		route.Post("/reset-password", authHandler.ResetPassword).Name("password.update").Middleware(throttle(6, "password-reset"))
+
+		// @lgs-if two-factor
+		route.Get("/two-factor-challenge", twoFactorHandler.ShowChallenge).Name("two-factor.login")
+		route.Post("/two-factor-challenge", twoFactorHandler.Challenge).Middleware(throttle(10, "two-factor-challenge"))
+		// @lgs-end
 	})
 
 	// Account pages need only a login.
@@ -62,6 +68,13 @@ func Web(route *routing.Router, cfg *config.Config) {
 		route.Put("/user/password", passwordHandler.Update).Name("user-password.update").Middleware(throttle(6, "password-confirm"))
 		route.Delete("/user/other-browser-sessions", browserSessionHandler.Destroy).Name("other-browser-sessions.destroy").Middleware(throttle(6, "password-confirm"))
 		route.Delete("/user", accountHandler.Destroy).Name("current-user.destroy").Middleware(throttle(6, "password-confirm"))
+
+		// @lgs-if two-factor
+		route.Post("/user/two-factor-authentication", twoFactorHandler.Enable).Name("two-factor.enable").Middleware(throttle(6, "password-confirm"))
+		route.Post("/user/confirmed-two-factor-authentication", twoFactorHandler.Confirm).Name("two-factor.confirm").Middleware(throttle(6, "password-confirm"))
+		route.Delete("/user/two-factor-authentication", twoFactorHandler.Disable).Name("two-factor.disable").Middleware(throttle(6, "password-confirm"))
+		route.Post("/user/two-factor-recovery-codes", twoFactorHandler.RegenerateRecoveryCodes).Name("two-factor.recovery-codes").Middleware(throttle(6, "password-confirm"))
+		// @lgs-end
 
 		// @lgs-if verification
 		route.Get("/email/verify", emailVerificationHandler.Show).Name("verification.notice")

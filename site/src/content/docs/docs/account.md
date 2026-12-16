@@ -1,6 +1,6 @@
 ---
 title: Account pages
-description: The profile page, browser sessions, account deletion and optional email verification.
+description: The profile page, browser sessions, account deletion, and optional email verification and two-factor authentication.
 ---
 
 The `dashboard` and `barebone` templates come with a profile page at `/user/profile`, linked from the user menu. The `api` template has none.
@@ -49,6 +49,8 @@ The list needs the database session driver (`SESSION_DRIVER=database`, the defau
 | Password, other sessions, delete account | 6 a minute per user, shared |
 | Profile photo upload | 10 a minute per user |
 | Verification email, verification link | 6 a minute each |
+| Turning two-factor on, confirming it, turning it off, new recovery codes | 6 a minute per user, shared with the password routes |
+| `POST /two-factor-challenge` | 10 a minute per IP, and 5 wrong codes a minute per user |
 
 ## Email verification
 
@@ -72,3 +74,45 @@ npx create-larago my-saas --template dashboard --features verification --yes
 `MAIL_MAILER=log` is the default, so in development the link is in the log. Set a real mailer before you go live.
 
 Without the flag, the installer leaves out the handler, the page, the tests and the `RequireVerifiedEmail` middleware. The `email_verified_at` column stays, as part of the users table.
+
+## Two-factor authentication
+
+Pass `--features two-factor` (or tick it in the wizard) to let users protect their account with an authenticator app such as 1Password, Google Authenticator or Authy:
+
+```bash
+npx create-larago my-saas --template dashboard --features two-factor,verification --yes
+```
+
+How a user turns it on, from the "Two-factor authentication" card on the profile page:
+
+1. **Turn on** asks for their password, makes a new secret and shows a QR code (and the key, to type by hand). It also shows 8 recovery codes once.
+2. They scan the code and enter the 6-digit code from the app. Only then is two-factor on, so a half-finished setup never locks anyone out.
+3. **New recovery codes** (password again) replaces all the old codes. **Turn off** (password again) removes the secret and the codes.
+
+From then on, signing in takes two steps:
+
+- The password check sends the browser to `/two-factor-challenge` without signing it in. The page asks for the app's code, or one recovery code.
+- The waiting sign-in lasts 10 minutes and remembers the "Remember me" box. After that the user enters the password again.
+- `POST /api/login` asks for the same thing: send `code` (or `recovery_code`) with the email and password, or the answer is a 422 on `code`.
+
+| Method | Path | Name |
+| --- | --- | --- |
+| `GET` | `/two-factor-challenge` | `two-factor.login` |
+| `POST` | `/two-factor-challenge` | |
+| `POST` | `/user/two-factor-authentication` | `two-factor.enable` |
+| `POST` | `/user/confirmed-two-factor-authentication` | `two-factor.confirm` |
+| `DELETE` | `/user/two-factor-authentication` | `two-factor.disable` |
+| `POST` | `/user/two-factor-recovery-codes` | `two-factor.recovery-codes` |
+
+How it is kept safe:
+
+- Codes follow RFC 6238 (SHA-1, 6 digits, 30 seconds) and accept one step of clock drift either way. Codes are compared in constant time.
+- Each app code works once: the time step it matched is kept in the cache for two minutes, so a code someone saw being typed can't be used again.
+- The secret is stored encrypted with `APP_KEY` (`crypt.Encrypted`). Recovery codes are stored only as SHA-256 hashes, inside an encrypted column, and each one is deleted when it is used.
+- New recovery codes reach the page through the session once. `SESSION_ENCRYPT=true` in `.env.example` keeps them encrypted in the sessions table; leave it on.
+- A wrong code counts against the user, not the browser, so starting the sign-in again doesn't reset the count.
+- The secret and recovery codes never leave the server in `auth.user`: the columns are left out of the user's JSON.
+
+The code lives in `support/twofactor` (TOTP, recovery codes, QR code) and `handlers/two_factor_handler.go`. Without the flag, the installer leaves out both, the migration that adds the `two_factor_*` columns, the challenge page, the profile card and the tests.
+
+Turning two-factor on doesn't sign out other browsers. Users who think someone else has their session should also use "Log out other browser sessions".

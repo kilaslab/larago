@@ -6,6 +6,7 @@ import (
 	"time"
 
 	"go.laravel.com/auth"
+	"go.laravel.com/crypt" // @lgs two-factor
 	"go.laravel.com/mail"
 	"go.laravel.com/model"   // @lgs dashboard
 	"go.laravel.com/storage" // @lgs ui
@@ -28,8 +29,13 @@ type User struct {
 	RememberToken     *string    `json:"-"`
 	ProfilePhotoPath  *string    `json:"-"`                                 // @lgs ui
 	ProfilePhotoURL   string     `json:"profile_photo_url,omitzero" db:"-"` // @lgs ui
-	CreatedAt         time.Time  `json:"created_at"`
-	UpdatedAt         time.Time  `json:"updated_at"`
+	// @lgs-if two-factor
+	TwoFactorSecret        *crypt.Encrypted[string]   `json:"-"`
+	TwoFactorRecoveryCodes *crypt.Encrypted[[]string] `json:"-"`
+	TwoFactorConfirmedAt   *time.Time                 `json:"-"`
+	// @lgs-end
+	CreatedAt time.Time `json:"created_at"`
+	UpdatedAt time.Time `json:"updated_at"`
 
 	UserAccessLevel *UserAccessLevel `json:"user_access_level,omitzero" model:"belongs_to"` // @lgs dashboard
 }
@@ -100,6 +106,16 @@ func (u User) HasVerifiedEmail() bool {
 
 func (u User) EmailForVerification() string {
 	return u.Email
+}
+
+// @lgs-end
+
+// @lgs-if two-factor
+
+// HasTwoFactor reports whether the user finished setting up two-factor
+// authentication, so logins must ask for a code.
+func (u User) HasTwoFactor() bool {
+	return u.TwoFactorConfirmedAt != nil && u.TwoFactorSecret != nil && u.TwoFactorSecret.Value != ""
 }
 
 // @lgs-end

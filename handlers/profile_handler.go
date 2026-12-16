@@ -47,9 +47,22 @@ func (h *ProfileHandler) Show(r *web.Request) *web.Response {
 		sessions = list
 	}
 
-	return inertia.Render("Profile/Show", inertia.Props{
-		"sessions": sessions,
-	})
+	props := inertia.Props{"sessions": sessions}
+
+	// @lgs-if two-factor
+	user := models.CurrentUser(r)
+	setup, err := twoFactorSetup(r, user)
+	if err != nil {
+		return web.Fail(err)
+	}
+	props["twoFactor"] = inertia.Props{
+		"enabled": user.HasTwoFactor(),
+		"pending": setup != nil,
+		"setup":   setup,
+	}
+	// @lgs-end
+
+	return inertia.Render("Profile/Show", props)
 }
 
 func (h *ProfileHandler) Update(r *web.Request) *web.Response {

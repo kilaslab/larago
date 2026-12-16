@@ -81,6 +81,9 @@ This is an API-only Laravel for Go application. Clients authenticate with bearer
 <!-- @lgs-if verification -->
 - Email verification is on: `auth.RequireVerifiedEmail` guards the app routes, `handlers/email_verification_handler.go` serves `/email/verify`, and registering or changing the email sends a link with `auth.SendVerificationLink`. Account routes stay outside it.
 <!-- @lgs-end -->
+<!-- @lgs-if two-factor -->
+- Two-factor authentication is on: `support/twofactor` has the TOTP and recovery-code helpers, and `handlers/two_factor_handler.go` the profile actions and the `/two-factor-challenge` step. `AuthHandler.Login` and `APIAuthHandler.Login` must call it for users with `HasTwoFactor()`; any new way to sign in must too. Never put the secret or recovery codes in JSON or logs.
+<!-- @lgs-end -->
 
 <!-- @lgs-end -->
 ## Conventions

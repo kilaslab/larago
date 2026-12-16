@@ -31,3 +31,11 @@ export interface BrowserSession {
     is_current_device: boolean;
     last_active: string;
 }
+
+// @lgs-if two-factor
+export interface TwoFactorState {
+    enabled: boolean;
+    pending: boolean;
+    setup: { qrCode: string; secret: string } | null;
+}
+// @lgs-end

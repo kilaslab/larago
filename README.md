@@ -33,7 +33,7 @@ Starting a SaaS from a big boilerplate means deleting what you do not need, and 
 | **Frontend** | `svelte` (Svelte 5, shadcn-svelte, the default) or `react` (React 19, shadcn/ui, react-hook-form + zod) |
 | **Databases** | any mix of SQLite, PostgreSQL, MySQL/MariaDB, MongoDB and Redis |
 | **Colour preset** | `loopo` (orange), `ocean`, `forest`, `grape`, `mono` |
-| **Account features** | `verification` (email verification), or none (the default) |
+| **Account features** | `verification` (email verification), `two-factor` (two-factor authentication), or none (the default) |
 | **Package manager** | `npm`, `pnpm` or `bun`, picked up from the command you ran |
 
 It also asks whether to install dependencies and make the first git commit, and shows a summary to confirm or change before it writes anything.
@@ -45,7 +45,7 @@ Every combination is generated, built and tested in CI against real PostgreSQL, 
 - **One binary.** `go build` embeds the views, the schema and the Vite build. Copy it and a `.env` to a server and run it.
 - **Loopo dashboard.** KPI cards, line, bar and donut charts, a cohort heatmap and tables from [Loopo](https://github.com/jubayer910/Loopo), ported to Svelte 5 and React 19. Plain SVG, no chart library.
 - **Auth, both ways.** Session login, register and password reset for the web, rate limited, plus bearer tokens at `/api/login` for mobile apps and CLIs.
-- **Profile page.** Users update their name, email, profile photo and password, see and sign out their other browser sessions, and delete their account. Email verification is one flag away (`--features verification`).
+- **Profile page.** Users update their name, email, profile photo and password, see and sign out their other browser sessions, and delete their account. Email verification and two-factor authentication with an authenticator app are one flag away (`--features verification,two-factor`).
 - **Admin panel.** Users, access levels and a database-driven sidebar you can reorder by drag and drop, each menu limited to the levels you choose.
 - **Any database mix.** The installer compiles in only the drivers you pick and writes `.env.example` and `compose.yaml` for them.
 - **Made for agents.** `AGENTS.md` and version-matched skills in `.agents/skills/` describe exactly the template you picked. `npx create-larago --print-prompt` gives you a prompt for Claude Code, Codex, Cursor or Gemini CLI.

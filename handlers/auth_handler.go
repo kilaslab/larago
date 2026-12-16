@@ -108,11 +108,17 @@ func (h *AuthHandler) Login(r *web.Request) *web.Response {
 		return web.Invalid("credentials", "Invalid email or password.")
 	}
 
+	_ = rate.Clear(r, key)
+
+	// @lgs-if two-factor
+	if user.HasTwoFactor() {
+		return startTwoFactorLogin(r, user, form.Remember)
+	}
+	// @lgs-end
+
 	if err := auth.Login(r, user, form.Remember); err != nil {
 		return web.Fail(err)
 	}
-
-	_ = rate.Clear(r, key)
 
 	return auth.RedirectIntendedRoute("dashboard")
 }

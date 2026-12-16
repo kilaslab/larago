@@ -8,6 +8,7 @@ description: What dashboard, barebone and api each include.
 | Session login, register, password reset | ✓ | ✓ | |
 | [Profile page](../account/): name, email, photo, password, browser sessions, delete account | ✓ | ✓ | |
 | Email verification (`--features verification`) | optional | optional | |
+| Two-factor authentication (`--features two-factor`) | optional | optional | |
 | Bearer token API auth (`/api/login`) | ✓ | ✓ | ✓ |
 | Loopo app shell (sidebar, header, dark mode) | ✓ | ✓ | |
 | Analytics dashboard with charts | ✓ | | |

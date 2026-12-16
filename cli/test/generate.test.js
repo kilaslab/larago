@@ -303,6 +303,45 @@ test('react barebone gets the React profile and verification pages', () => {
     }
 });
 
+test('the two-factor feature adds its pages, routes, columns and tests', () => {
+    const app = make({ template: 'dashboard', features: ['two-factor'] });
+    try {
+        for (const file of [
+            'support/twofactor/twofactor.go',
+            'handlers/two_factor_handler.go',
+            'tests/feature/two_factor_test.go',
+            'database/migrations/2026_12_16_000001_add_two_factor_columns_to_users_table.go',
+            'resources/js/pages/Auth/TwoFactorChallenge.svelte',
+            'resources/js/components/profile/TwoFactorAuthenticationForm.svelte',
+        ]) {
+            assert.ok(app.has(file), file);
+        }
+        assert.ok(!app.has('resources/js/pages/Auth/TwoFactorChallenge.tsx'));
+        assert.match(app.read('routes/web.go'), /two-factor-challenge/);
+        assert.match(app.read('handlers/auth_handler.go'), /startTwoFactorLogin/);
+        assert.match(app.read('handlers/api_auth_handler.go'), /checkTwoFactorCode/);
+        assert.match(app.read('models/user.go'), /TwoFactorSecret/);
+        assert.match(app.read('resources/js/pages/Profile/Show.svelte'), /<TwoFactorAuthenticationForm twoFactor=\{props\.twoFactor\} \/>/);
+        assert.match(app.read('README.md'), /Two-factor authentication is on/);
+    } finally {
+        app.done();
+    }
+
+    for (const frontend of ['svelte', 'react']) {
+        const off = make({ template: 'dashboard', frontend });
+        try {
+            assert.ok(!off.has('support/twofactor'));
+            assert.ok(!off.has('handlers/two_factor_handler.go'));
+            assert.doesNotMatch(off.read('database/migrations/migrations.go'), /TwoFactor/);
+            for (const file of allFiles(off.root)) {
+                assert.doesNotMatch(off.read(file), /two-factor|TwoFactor|twoFactor|twofactor/i, file);
+            }
+        } finally {
+            off.done();
+        }
+    }
+});
+
 test('the api template has no account pages', () => {
     const app = make({ template: 'api', features: ['verification'] });
     try {
@@ -311,7 +350,9 @@ test('the api template has no account pages', () => {
         }
         assert.ok(!app.has('database/migrations/2026_12_16_000000_add_profile_photo_path_to_users_table.go'));
         assert.doesNotMatch(app.read('database/migrations/migrations.go'), /ProfilePhoto/);
-        assert.doesNotMatch(app.read('models/user.go'), /ProfilePhoto|storage|HasVerifiedEmail/);
+        assert.doesNotMatch(app.read('models/user.go'), /ProfilePhoto|storage|HasVerifiedEmail|TwoFactor/);
+        assert.doesNotMatch(app.read('handlers/api_auth_handler.go'), /TwoFactor|@lgs/);
+        assert.ok(!app.has('support/twofactor'));
     } finally {
         app.done();
     }
