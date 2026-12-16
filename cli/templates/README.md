@@ -15,6 +15,7 @@ Inertia, React 19 and Tailwind v4 on the frontend, with the [Loopo](https://gith
 <!-- @lgs-if ui -->
 | Frontend | {{frontend}} |
 | Colour preset | {{theme}} |
+| Account features | {{features}} |
 <!-- @lgs-end -->
 
 ## Requirements
@@ -87,6 +88,15 @@ curl localhost:8000/api/user -H 'Authorization: Bearer <token>'
 - Switch the colour preset by changing the theme import in `resources/css/app.css` (loopo, ocean, forest, grape or mono).
 <!-- @lgs-end -->
 
+<!-- @lgs-if ui -->
+## Account
+
+Signed-in users manage their account at `/user/profile` (the user menu links to it): name and email, a profile photo, the password, their browser sessions, and deleting the account.
+<!-- @lgs-if verification -->
+Email verification is on: new users, and users who change their email address, get a signed link by mail and are sent to `/email/verify` until they open it. With `MAIL_MAILER=log` (the default in `.env.example`) the link is written to the log.
+<!-- @lgs-end -->
+
+<!-- @lgs-end -->
 ## Working with AI agents
 
 `AGENTS.md` (also read by Claude Code through `CLAUDE.md`) explains the layout and conventions. Point your agent at it before it writes code.

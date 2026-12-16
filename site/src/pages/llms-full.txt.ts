@@ -7,6 +7,7 @@ const ORDER = [
     'cli',
     'ai-agents',
     'templates',
+    'account',
     'databases',
     'theming',
     'api-auth',

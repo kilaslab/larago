@@ -1,8 +1,8 @@
 # larago
 
-> A SaaS starter on Laravel for Go (go.laravel.com), Inertia and Svelte 5 or React 19 that compiles to one Go binary. The create-larago installer copies only the template, frontend, databases and colour preset you pick.
+> A SaaS starter on Laravel for Go (go.laravel.com), Inertia and Svelte 5 or React 19 that compiles to one Go binary. The create-larago installer copies only the template, frontend, databases, colour preset and account features you pick.
 
-Install: `npm create larago@latest my-saas` (or `pnpm create larago`, `bun create larago`), or non-interactive `npx create-larago my-saas --template dashboard|barebone|api --frontend svelte|react --db sqlite,postgres,mysql,mongo,redis --theme loopo|ocean|forest|grape|mono --pm npm|pnpm|bun --yes`.
+Install: `npm create larago@latest my-saas` (or `pnpm create larago`, `bun create larago`), or non-interactive `npx create-larago my-saas --template dashboard|barebone|api --frontend svelte|react --db sqlite,postgres,mysql,mongo,redis --theme loopo|ocean|forest|grape|mono --features verification|none --pm npm|pnpm|bun --yes`.
 Agent prompt: `npx create-larago --print-prompt`. Preview without writing: add `--dry-run`; machine-readable output: add `--json`.
 All docs in one file: [llms-full.txt](llms-full.txt).
 In a generated project, read AGENTS.md and .agents/skills/ before writing code.
@@ -13,6 +13,7 @@ In a generated project, read AGENTS.md and .agents/skills/ before writing code.
 - [Installer options](docs/cli/): every flag and the rules for database picks
 - [AI agents](docs/ai-agents/): the agent prompt, AGENTS.md and skills
 - [Templates](docs/templates/): what dashboard, barebone and api include
+- [Account pages](docs/account/): profile, photo, password, browser sessions, account deletion, optional email verification
 - [Databases](docs/databases/): SQLite, PostgreSQL, MySQL, MongoDB, Redis, compose.yaml
 - [Theming](docs/theming/): colour presets, Loopo tokens, components
 - [API auth](docs/api-auth/): bearer token endpoints

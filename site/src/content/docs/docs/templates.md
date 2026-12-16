@@ -6,6 +6,8 @@ description: What dashboard, barebone and api each include.
 | | dashboard | barebone | api |
 | --- | :---: | :---: | :---: |
 | Session login, register, password reset | ✓ | ✓ | |
+| [Profile page](../account/): name, email, photo, password, browser sessions, delete account | ✓ | ✓ | |
+| Email verification (`--features verification`) | optional | optional | |
 | Bearer token API auth (`/api/login`) | ✓ | ✓ | ✓ |
 | Loopo app shell (sidebar, header, dark mode) | ✓ | ✓ | |
 | Analytics dashboard with charts | ✓ | | |
@@ -29,7 +31,7 @@ There is no TanStack Query: Inertia props and partial reloads already load the d
 
 ## dashboard
 
-Everything. The sidebar comes from the database and each access level sees its own menu. The analytics page is demo data built from the [Loopo components](../theming/#components), ready to swap for yours.
+Everything. The sidebar comes from the database and each access level sees its own menu. The admin screens (users, access levels, sidebar menus) open only for access levels of 50 (`models.AdminLevel`) and up; new sign-ups get the `user` level. The analytics page is demo data built from the [Loopo components](../theming/#components), ready to swap for yours.
 
 ## barebone
 
