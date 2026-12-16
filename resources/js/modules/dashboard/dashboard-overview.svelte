@@ -1,7 +1,7 @@
 <script lang="ts" module>
     import type { BadgeTone, Cohort, DonutSlice, RankedRow } from '@/components/loopo';
 
-    // Demo data. Swap these for props from handlers/dashboard_handler.go when you wire real metrics.
+    // Demo data. Swap these for props from handlers/dashboard/dashboard.go when you wire real metrics.
     const weeks = 52;
     const months = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
 

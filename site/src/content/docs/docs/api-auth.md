@@ -19,7 +19,7 @@ curl -X POST localhost:8000/api/login -H 'Content-Type: application/json' \
 curl localhost:8000/api/user -H 'Authorization: Bearer 1|...'
 ```
 
-Protect your own routes with the same guard in `routes/api.go`:
+Protect your own routes with the same guard in `routes/api.go`. The `apitokens` package is `app/support/apitokens`:
 
 ```go
 route.Middleware(auth.Via(apitokens.User)).Group(func(route *routing.Router) {

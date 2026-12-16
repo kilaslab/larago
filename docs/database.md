@@ -69,7 +69,8 @@ The client connects on first use. Get a collection anywhere you have a request o
 ```go
 import "app/services"
 
-func (h *PostHandler) Index(r *web.Request) *web.Response {
+// handlers/posts/posts.go
+func Index(r *web.Request) *web.Response {
     posts := services.From(r).Mongo.Collection("posts")
     cursor, err := posts.Find(r, bson.D{})
     // ...

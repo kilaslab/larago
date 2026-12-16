@@ -22,7 +22,9 @@ test('dashboard keeps the admin screens and drops maintainer files', () => {
     const app = make({ template: 'dashboard', databases: ['sqlite'], theme: 'ocean' });
     try {
         assert.ok(app.has('resources/js/pages/users/index.svelte'));
-        assert.ok(app.has('usecases/user_usecase.go'));
+        for (const dir of ['handlers/users', 'handlers/useraccesslevels', 'handlers/sidebarmenus', 'handlers/sidebarmenuorder']) assert.ok(app.has(dir), dir);
+        assert.ok(app.has('actions/sidebarmenus.go'));
+        assert.match(app.read('bootstrap/app.go'), /actions\.ActiveSidebarMenus/);
         assert.ok(!app.has('cli'));
         assert.ok(app.has('.github/workflows/ci.yml'));
         for (const workflow of ['cli.yml', 'cli-publish.yml', 'site.yml', 'screenshots.yml']) assert.ok(!app.has(`.github/workflows/${workflow}`), workflow);
@@ -42,7 +44,10 @@ test('barebone drops the admin screens and swaps the dashboard page', () => {
     try {
         assert.ok(!app.has('resources/js/pages/users'));
         assert.ok(!app.has('resources/js/modules/users'));
-        assert.ok(!app.has('usecases'));
+        for (const dir of ['handlers/users', 'handlers/useraccesslevels', 'handlers/sidebarmenus', 'handlers/sidebarmenuorder']) assert.ok(!app.has(dir), dir);
+        assert.ok(!app.has('actions/sidebarmenus.go'));
+        assert.ok(app.has('actions/users.go'));
+        assert.doesNotMatch(app.read('bootstrap/app.go'), /actions/);
         assert.ok(!app.has('models/user_access_level.go'));
         assert.match(app.read('resources/js/modules/dashboard/dashboard-overview.svelte'), /EmptyState/);
         assert.doesNotMatch(app.read('models/user.go'), /UserAccessLevel/);
@@ -61,8 +66,9 @@ test('api drops the frontend and keeps token auth', () => {
         assert.ok(!app.has('package.json'));
         assert.ok(!app.has('resources/js'));
         assert.ok(!app.has('.agents/skills/svelte-code-writer'));
-        assert.ok(!app.has('handlers/auth_handler.go'));
-        assert.ok(app.has('handlers/apitokens/apitokens.go'));
+        assert.deepEqual(readdirSync(join(app.root, 'handlers')).sort(), ['apiregistrations', 'apisessions', 'currentuser']);
+        assert.ok(app.has('support/apitokens/apitokens.go'));
+        assert.ok(!app.has('actions'));
         assert.match(app.read('routes/web.go'), /"api": "\/api"/);
         assert.doesNotMatch(app.read('skills-lock.json'), /svelte/);
         assert.doesNotMatch(app.read('Dockerfile'), /npm/);
@@ -240,8 +246,10 @@ test('UI templates get the profile page, without verification by default', () =>
             'resources/js/pages/profile/show.svelte',
             'resources/js/modules/profile/browser-sessions.svelte',
             'resources/js/components/user-avatar.svelte',
-            'handlers/profile_handler.go',
-            'handlers/browser_sessions_handler.go',
+            'handlers/profile/profile.go',
+            'handlers/profilephotos/profilephotos.go',
+            'handlers/browsersessions/browsersessions.go',
+            'handlers/passwordconfirmations/passwordconfirmations.go',
             'tests/feature/profile_test.go',
             'tests/integration/browser_sessions_test.go',
         ]) {
@@ -249,7 +257,8 @@ test('UI templates get the profile page, without verification by default', () =>
         }
         assert.ok(!app.has('resources/js/pages/auth/change-password.svelte'));
         assert.ok(!app.has('resources/js/pages/auth/verify-email.svelte'));
-        assert.ok(!app.has('handlers/email_verification_handler.go'));
+        assert.ok(!app.has('handlers/emailverification'));
+        assert.ok(!app.has('handlers/verifiedemails'));
         assert.ok(!app.has('tests/feature/email_verification_test.go'));
         assert.match(app.read('routes/web.go'), /"\/user\/profile"/);
         assert.match(app.read('resources/js/layouts/app-layout.svelte'), /\/user\/profile/);
@@ -275,12 +284,13 @@ test('the verification feature adds its pages, routes and tests', () => {
     try {
         assert.ok(app.has('resources/js/pages/auth/verify-email.svelte'));
         assert.ok(!app.has('resources/js/pages/auth/verify-email.tsx'));
-        assert.ok(app.has('handlers/email_verification_handler.go'));
+        assert.ok(app.has('handlers/emailverification/emailverification.go'));
+        assert.ok(app.has('handlers/verifiedemails/verifiedemails.go'));
         assert.ok(app.has('tests/feature/email_verification_test.go'));
         assert.match(app.read('routes/web.go'), /auth\.RequireVerifiedEmail\{\}/);
         assert.match(app.read('routes/web.go'), /verification\.verify/);
         assert.match(app.read('models/user.go'), /func \(u User\) HasVerifiedEmail\(\) bool/);
-        assert.match(app.read('handlers/auth_handler.go'), /auth\.SendVerificationLink/);
+        assert.match(app.read('handlers/registrations/registrations.go'), /auth\.SendVerificationLink/);
         assert.match(app.read('resources/js/modules/profile/update-profile-information-form.svelte'), /verification-notification/);
         assert.match(app.read('README.md'), /\| Account features \| Email verification \|/);
     } finally {
@@ -316,7 +326,11 @@ test('the two-factor feature adds its pages, routes, columns and tests', () => {
     try {
         for (const file of [
             'support/twofactor/twofactor.go',
-            'handlers/two_factor_handler.go',
+            'support/twofactor/login.go',
+            'handlers/twofactor/twofactor.go',
+            'handlers/confirmedtwofactor/confirmedtwofactor.go',
+            'handlers/recoverycodes/recoverycodes.go',
+            'handlers/twofactorchallenges/twofactorchallenges.go',
             'tests/feature/two_factor_test.go',
             'database/migrations/2026_12_16_000001_add_two_factor_columns_to_users_table.go',
             'resources/js/pages/auth/two-factor-challenge.svelte',
@@ -326,8 +340,8 @@ test('the two-factor feature adds its pages, routes, columns and tests', () => {
         }
         assert.ok(!app.has('resources/js/pages/auth/two-factor-challenge.tsx'));
         assert.match(app.read('routes/web.go'), /two-factor-challenge/);
-        assert.match(app.read('handlers/auth_handler.go'), /startTwoFactorLogin/);
-        assert.match(app.read('handlers/api_auth_handler.go'), /verifySecondFactor/);
+        assert.match(app.read('handlers/sessions/sessions.go'), /twofactor\.StartLogin/);
+        assert.match(app.read('handlers/apisessions/apisessions.go'), /twofactor\.VerifySecondFactor/);
         assert.match(app.read('models/user.go'), /TwoFactorSecret/);
         assert.match(app.read('resources/js/pages/profile/show.svelte'), /twoFactor=\{props\.twoFactor\}/);
         assert.match(app.read('README.md'), /Two-factor authentication is on/);
@@ -339,7 +353,7 @@ test('the two-factor feature adds its pages, routes, columns and tests', () => {
         const off = make({ template: 'dashboard', frontend });
         try {
             assert.ok(!off.has('support/twofactor'));
-            assert.ok(!off.has('handlers/two_factor_handler.go'));
+            for (const dir of ['handlers/twofactor', 'handlers/confirmedtwofactor', 'handlers/recoverycodes', 'handlers/twofactorchallenges']) assert.ok(!off.has(dir), dir);
             assert.doesNotMatch(off.read('database/migrations/migrations.go'), /TwoFactor/);
             for (const file of allFiles(off.root)) {
                 assert.doesNotMatch(off.read(file), /two-factor|TwoFactor|twoFactor|twofactor/i, file);
@@ -354,7 +368,7 @@ test('the api-tokens feature adds the tokens page, and abilities work without it
     for (const frontend of ['svelte', 'react']) {
         const app = make({ template: 'dashboard', frontend, features: ['api-tokens'] });
         try {
-            assert.ok(app.has('handlers/api_tokens_handler.go'));
+            assert.ok(app.has('handlers/apitokens/apitokens.go'));
             assert.ok(app.has('tests/feature/api_tokens_test.go'));
             assert.ok(app.has(`resources/js/pages/api-tokens/index.${frontend === 'react' ? 'tsx' : 'svelte'}`));
             assert.match(app.read('routes/web.go'), /api-tokens\.store/);
@@ -365,7 +379,8 @@ test('the api-tokens feature adds the tokens page, and abilities work without it
 
         const off = make({ template: 'dashboard', frontend });
         try {
-            assert.ok(!off.has('handlers/api_tokens_handler.go'));
+            assert.ok(!off.has('handlers/apitokens'));
+            assert.ok(off.has('support/apitokens/apitokens.go'));
             assert.ok(!off.has('resources/js/pages/api-tokens'));
             assert.ok(!off.has('resources/js/modules/api-tokens'));
             assert.doesNotMatch(off.read('routes/web.go'), /apiToken|api-tokens/);
@@ -384,12 +399,13 @@ test('the terms feature adds the legal pages and the sign-up checkbox', () => {
         const ext = frontend === 'react' ? 'tsx' : 'svelte';
         const app = make({ template: 'barebone', frontend, features: ['terms'] });
         try {
-            for (const file of ['handlers/legal_handler.go', 'resources/markdown/terms.md', 'resources/markdown/policy.md', `resources/js/pages/legal/show.${ext}`, `resources/js/modules/legal/legal-document.${ext}`]) {
+            for (const file of ['handlers/terms/terms.go', 'handlers/privacypolicy/privacypolicy.go', 'resources/markdown/terms.md', 'resources/markdown/policy.md', `resources/js/pages/legal/show.${ext}`, `resources/js/modules/legal/legal-document.${ext}`]) {
                 assert.ok(app.has(file), file);
             }
             assert.match(app.read('routes/web.go'), /terms\.show/);
             assert.match(app.read('resources/resources.go'), /go:embed markdown/);
-            assert.match(app.read('handlers/api_auth_handler.go'), /rule\.Accepted/);
+            assert.match(app.read('handlers/registrations/registrations.go'), /rule\.Accepted/);
+            assert.match(app.read('handlers/apiregistrations/apiregistrations.go'), /rule\.Accepted/);
             assert.match(app.read(`resources/js/modules/auth/register-form.${ext}`), /terms-of-service/);
             assert.match(app.read('resources/js/modules/auth/register.schema.ts'), /terms:/);
             assert.match(app.read('README.md'), /Terms and privacy are on/);
@@ -400,6 +416,8 @@ test('the terms feature adds the legal pages and the sign-up checkbox', () => {
         const off = make({ template: 'barebone', frontend });
         try {
             assert.ok(!off.has('resources/markdown'));
+            assert.ok(!off.has('handlers/terms'));
+            assert.ok(!off.has('handlers/privacypolicy'));
             assert.ok(!off.has('resources/js/modules/legal'));
             for (const file of allFiles(off.root)) {
                 assert.doesNotMatch(off.read(file), /terms-of-service|termsMessage|Controller|go:embed markdown/, file);
@@ -413,13 +431,13 @@ test('the terms feature adds the legal pages and the sign-up checkbox', () => {
 test('the api template has no account pages', () => {
     const app = make({ template: 'api', features: ['verification'] });
     try {
-        for (const file of ['handlers/profile_handler.go', 'handlers/email_verification_handler.go', 'tests/feature/profile_test.go', 'tests/integration/browser_sessions_test.go']) {
+        for (const file of ['handlers/profile', 'handlers/passwordconfirmations', 'handlers/emailverification', 'actions/users.go', 'tests/feature/profile_test.go', 'tests/integration/browser_sessions_test.go']) {
             assert.ok(!app.has(file), file);
         }
         assert.ok(!app.has('database/migrations/2026_12_16_000000_add_profile_photo_path_to_users_table.go'));
         assert.doesNotMatch(app.read('database/migrations/migrations.go'), /ProfilePhoto/);
         assert.doesNotMatch(app.read('models/user.go'), /ProfilePhoto|storage|HasVerifiedEmail|TwoFactor/);
-        assert.doesNotMatch(app.read('handlers/api_auth_handler.go'), /TwoFactor|@lgs/);
+        assert.doesNotMatch(app.read('handlers/apisessions/apisessions.go'), /twofactor|TwoFactor|@lgs/);
         assert.ok(!app.has('support/twofactor'));
     } finally {
         app.done();

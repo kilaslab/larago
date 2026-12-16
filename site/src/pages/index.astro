@@ -23,9 +23,9 @@ const tree = `my-saas/
 ├─ .agents/skills/        version-matched how-tos
 ├─ main.go                one binary: API + built UI
 ├─ routes/                web.go, api.go
-├─ handlers/              thin HTTP layer
-├─ usecases/              business logic
-├─ repositories/sql/      queries behind interfaces
+├─ handlers/              one package per resource
+├─ actions/               shared domain operations
+├─ models/                models, queries and scopes
 ├─ database/              migrations, seeders, factories
 ├─ resources/js/
 │  ├─ pages/              Inertia pages (Svelte 5 or React 19)

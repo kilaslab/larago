@@ -25,8 +25,8 @@ import (
 	"go.laravel.com/webtest"
 
 	"app/database/factories"
-	"app/handlers/apitokens"
 	"app/models"
+	"app/support/apitokens"
 	"app/tests"
 )
 

@@ -1,6 +1,6 @@
 import { z } from 'zod';
 
-// Mirrors StoreSidebarMenu and UpdateSidebarMenu in handlers/sidebar_menus_handler.go.
+// Mirrors StoreSidebarMenu and UpdateSidebarMenu in handlers/sidebarmenus/sidebarmenus.go.
 export const sidebarMenuSchema = z.object({
     parent_id: z.number().int().nullable(),
     label: z.string().trim().min(1, 'Enter a label.').max(255, 'The label may not be greater than 255 characters.'),

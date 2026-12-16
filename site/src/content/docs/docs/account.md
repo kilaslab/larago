@@ -15,17 +15,17 @@ The `dashboard` and `barebone` templates come with a profile page at `/user/prof
 | Browser sessions | Lists where the user is signed in (browser, system, IP address, last activity, this device) and, after the password is entered, signs out all the others and revokes the user's API tokens. |
 | Delete account | After the password is entered, deletes the user, their sessions, API tokens and photo, signs them out and goes to the login page. |
 
-The routes all act on the signed-in user, never on an ID from the request:
+The routes all act on the signed-in user, never on an ID from the request. Each handler is a function in its own package under `handlers/`:
 
 | Method | Path | Handler |
 | --- | --- | --- |
-| `GET` | `/user/profile` | `ProfileHandler.Show` |
-| `PUT` | `/user/profile-information` | `ProfileHandler.Update` |
-| `POST` | `/user/profile-photo` | `ProfilePhotoHandler.Update` |
-| `DELETE` | `/user/profile-photo` | `ProfilePhotoHandler.Destroy` |
-| `PUT` | `/user/password` | `PasswordHandler.Update` |
-| `DELETE` | `/user/other-browser-sessions` | `BrowserSessionHandler.Destroy` |
-| `DELETE` | `/user` | `AccountHandler.Destroy` |
+| `GET` | `/user/profile` | `profile.Show` |
+| `PUT` | `/user/profile-information` | `profile.Update` |
+| `POST` | `/user/profile-photo` | `profilephotos.Update` |
+| `DELETE` | `/user/profile-photo` | `profilephotos.Destroy` |
+| `PUT` | `/user/password` | `passwords.Update` |
+| `DELETE` | `/user/other-browser-sessions` | `browsersessions.Destroy` |
+| `DELETE` | `/user` | `account.Destroy` |
 
 `/change-password` from earlier versions redirects to `/user/profile`.
 
@@ -35,10 +35,10 @@ Some sensitive actions need a recent password confirmation, as in Jetstream. One
 
 | Method | Path | Handler |
 | --- | --- | --- |
-| `GET` | `/user/confirmed-password-status` | `PasswordConfirmationHandler.Show` returns `{"confirmed": true}` or `false` |
-| `POST` | `/user/confirm-password` | `PasswordConfirmationHandler.Store` checks `password` and stores the time in the session (`auth.password_confirmed_at`) |
+| `GET` | `/user/confirmed-password-status` | `passwordconfirmations.Show` returns `{"confirmed": true}` or `false` |
+| `POST` | `/user/confirm-password` | `passwordconfirmations.Store` checks `password` and stores the time in the session (`auth.password_confirmed_at`) |
 
-- Put `handlers.RequireConfirmedPassword` on a route to guard it. After 3 hours, the route answers with a validation error on `password`.
+- Put `passwordconfirmations.Required` on a route to guard it. After 3 hours, the route answers with a validation error on `password`.
 - In the frontend, `components/confirm-password-dialog` reads the status. It asks for the password only when the confirmation ran out, then runs the action.
 - Turning two-factor on or off and new recovery codes use this window.
 - Deleting the account and logging out other browser sessions ask for the password every time, as in Jetstream. Logging out other sessions also needs the plain password to make a new password hash.
@@ -133,7 +133,7 @@ How it is kept safe:
 - A waiting sign-in remembers a fingerprint of the password hash. If the password is reset or changed in those 10 minutes, the sign-in ends.
 - The secret and recovery codes never leave the server in `auth.user`: the columns are left out of the user's JSON.
 
-The code lives in `support/twofactor` (TOTP, recovery codes, QR code) and `handlers/two_factor_handler.go`. Without the flag, the installer leaves out both, the migration that adds the `two_factor_*` columns, the challenge page, the profile card and the tests.
+The code lives in `support/twofactor` (TOTP, recovery codes, QR code and the sign-in steps) and in four handler packages: `handlers/twofactor`, `confirmedtwofactor`, `recoverycodes` and `twofactorchallenges`. Without the flag, the installer leaves out all of them, the migration that adds the `two_factor_*` columns, the challenge page, the profile card and the tests.
 
 Turning two-factor on doesn't sign out other browsers. Users who think someone else has their session should also use "Log out other browser sessions".
 
@@ -170,7 +170,7 @@ npx create-larago my-saas --template dashboard --features terms --yes
 
 - The register form gets a required "I agree to the Terms of Service and Privacy Policy" box. The Go handler checks it with `rule.Accepted`, so a request without it gets a validation error on `terms`.
 - `POST /api/register` also needs `terms` (`true`, `"1"`, `"yes"` or `"on"`).
-- Write your text in `resources/markdown/terms.md` and `resources/markdown/policy.md`. The binary embeds them, and `handlers/legal_handler.go` renders them to HTML with goldmark.
+- Write your text in `resources/markdown/terms.md` and `resources/markdown/policy.md`. The binary embeds them. `resources.MarkdownHTML` converts them to HTML with goldmark, and `handlers/terms` and `handlers/privacypolicy` show them.
 - The pages are public, so guests can read them before they sign up.
 
 | Method | Path | Name |

@@ -4,13 +4,13 @@
 const MAINTAINER_ONLY = ['cli', 'site', 'frontends', '.github/workflows/cli.yml', '.github/workflows/cli-publish.yml', '.github/workflows/site.yml', '.github/workflows/screenshots.yml'];
 
 const DASHBOARD_ONLY = [
-    'handlers/users_handler.go',
-    'handlers/user_access_levels_handler.go',
-    'handlers/sidebar_menus_handler.go',
+    'handlers/users',
+    'handlers/useraccesslevels',
+    'handlers/sidebarmenus',
+    'handlers/sidebarmenuorder',
+    'actions/sidebarmenus.go',
     'models/sidebar_menu.go',
     'models/user_access_level.go',
-    'repositories',
-    'usecases',
     'database/factories/sidebar_menu.go',
     'database/factories/user_access_level.go',
     'database/migrations/2026_12_03_123220_create_user_access_levels_table.go',
@@ -66,12 +66,18 @@ const FRONTEND = [
     '.prettierrc.json',
     'eslint.config.js',
     'THIRD_PARTY_NOTICES.md',
-    'handlers/auth_handler.go',
-    'handlers/dashboard_handler.go',
-    'handlers/profile_handler.go',
-    'handlers/password_handler.go',
-    'handlers/browser_sessions_handler.go',
-    'handlers/account_handler.go',
+    'handlers/sessions',
+    'handlers/registrations',
+    'handlers/passwordresetlinks',
+    'handlers/passwordresets',
+    'handlers/dashboard',
+    'handlers/profile',
+    'handlers/profilephotos',
+    'handlers/passwords',
+    'handlers/passwordconfirmations',
+    'handlers/browsersessions',
+    'handlers/account',
+    'actions/users.go',
     'database/migrations/2026_12_16_000000_add_profile_photo_path_to_users_table.go',
     'tests/feature/auth_test.go',
     'tests/feature/profile_test.go',
@@ -84,7 +90,8 @@ const FRONTEND = [
 // Files that exist only for an account feature (see FEATURES in options.js).
 // Code shared with other files uses @lgs-if markers instead.
 const VERIFICATION_ONLY = [
-    'handlers/email_verification_handler.go',
+    'handlers/emailverification',
+    'handlers/verifiedemails',
     'tests/feature/email_verification_test.go',
     'resources/js/pages/auth/verify-email.svelte',
     'resources/js/pages/auth/verify-email.tsx',
@@ -93,7 +100,10 @@ const VERIFICATION_ONLY = [
 
 const TWO_FACTOR_ONLY = [
     'support/twofactor',
-    'handlers/two_factor_handler.go',
+    'handlers/twofactor',
+    'handlers/confirmedtwofactor',
+    'handlers/recoverycodes',
+    'handlers/twofactorchallenges',
     'database/migrations/2026_12_16_000001_add_two_factor_columns_to_users_table.go',
     'tests/feature/two_factor_test.go',
     'resources/js/pages/auth/two-factor-challenge.svelte',
@@ -102,14 +112,15 @@ const TWO_FACTOR_ONLY = [
 ];
 
 const API_TOKENS_ONLY = [
-    'handlers/api_tokens_handler.go',
+    'handlers/apitokens',
     'tests/feature/api_tokens_test.go',
     'resources/js/pages/api-tokens',
     'resources/js/modules/api-tokens',
 ];
 
 const TERMS_ONLY = [
-    'handlers/legal_handler.go',
+    'handlers/terms',
+    'handlers/privacypolicy',
     'resources/markdown',
     'resources/js/pages/legal',
     'resources/js/modules/legal',

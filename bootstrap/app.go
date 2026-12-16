@@ -14,6 +14,7 @@ import (
 	"go.laravel.com/inertia"     // @lgs ui
 	"go.laravel.com/web"         // @lgs ui
 
+	"app/actions" // @lgs dashboard
 	"app/commands"
 	"app/database/migrations"
 	"app/database/schema"
@@ -24,7 +25,6 @@ import (
 	"app/resources"
 	"app/routes"
 	"app/services"
-	"app/usecases" // @lgs dashboard
 )
 
 // Options builds the application. public is the embedded public directory
@@ -103,7 +103,7 @@ func share(r *web.Request) (inertia.Props, error) {
 	}
 
 	// @lgs-if dashboard
-	sidebarMenus, err := usecases.DefaultSidebarMenuUsecase().ListActiveForUser(r, models.CurrentUser(r))
+	sidebarMenus, err := actions.ActiveSidebarMenus(r, models.CurrentUser(r))
 	if err != nil {
 		return nil, err
 	}

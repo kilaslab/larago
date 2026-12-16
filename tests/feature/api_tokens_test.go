@@ -9,8 +9,8 @@ import (
 	"go.laravel.com/model"
 
 	"app/database/factories"
-	"app/handlers/apitokens"
 	"app/models"
+	"app/support/apitokens"
 	"app/tests"
 )
 

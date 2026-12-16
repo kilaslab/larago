@@ -14,8 +14,8 @@ import (
 	"go.laravel.com/webtest" // @lgs terms
 
 	"app/database/factories"
-	"app/handlers/apitokens"
 	"app/models"
+	"app/support/apitokens"
 	"app/tests"
 )
 

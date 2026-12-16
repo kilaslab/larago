@@ -8,21 +8,21 @@ import (
 	"go.laravel.com/routing"
 	"go.laravel.com/web"
 
-	"app/handlers"
-	"app/handlers/apitokens"
+	"app/handlers/apiregistrations"
+	"app/handlers/apisessions"
+	"app/handlers/currentuser"
+	"app/support/apitokens"
 )
 
 // API routes are served under /api and authenticate with bearer tokens.
 func API(route *routing.Router, cfg *config.Config) {
-	authHandler := handlers.NewAPIAuthHandler()
-
 	route.Get("/version", version)
-	route.Post("/register", authHandler.Register).Middleware(middleware.ThrottlePerMinute(10).WithBucket("api-register"))
-	route.Post("/login", authHandler.Login).Middleware(middleware.ThrottlePerMinute(20).WithBucket("api-login"))
+	route.Post("/register", apiregistrations.Store).Middleware(middleware.ThrottlePerMinute(10).WithBucket("api-register"))
+	route.Post("/login", apisessions.Store).Middleware(middleware.ThrottlePerMinute(20).WithBucket("api-login"))
 
 	route.Middleware(auth.Via(apitokens.User)).Group(func(route *routing.Router) {
-		route.Get("/user", authHandler.Me).Middleware(apitokens.Require("read"))
-		route.Post("/logout", authHandler.Logout)
+		route.Get("/user", currentuser.Show).Middleware(apitokens.Require("read"))
+		route.Post("/logout", apisessions.Destroy)
 	})
 }
 

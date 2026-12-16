@@ -54,12 +54,12 @@ check /user-access-levels/1/edit 'Edit access level'
 check /sidebar-menus 'Sidebar menus'
 check /sidebar-menus/create 'New sidebar menu'
 check /sidebar-menus/1/edit 'Edit sidebar menu'
-if [ -f handlers/api_tokens_handler.go ]; then
+if [ -d handlers/apitokens ]; then
     check /user/api-tokens 'Create API token'
 fi
 
 # A new account starts unverified, so it lands on the notice page.
-if [ -f handlers/email_verification_handler.go ]; then
+if [ -d handlers/emailverification ]; then
     : >"$jar"
     check /register 'Create an account'
     token="$(awk '$6 == "XSRF-TOKEN" { print $7 }' "$jar" | python3 -c 'import sys, urllib.parse; print(urllib.parse.unquote(sys.stdin.read().strip()))')"
@@ -73,12 +73,12 @@ if [ -f handlers/email_verification_handler.go ]; then
     check /user/profile 'Your email address is not verified'
 fi
 
-if [ -f handlers/legal_handler.go ]; then
+if [ -d handlers/terms ]; then
     check /terms-of-service 'Terms of Service'
     check /privacy-policy 'Privacy Policy'
 fi
 
-if [ -f handlers/two_factor_handler.go ]; then
+if [ -d handlers/twofactor ]; then
     check /user/profile 'Two-factor authentication'
 fi
 

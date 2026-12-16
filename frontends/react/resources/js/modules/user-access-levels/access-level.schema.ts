@@ -1,6 +1,6 @@
 import { z } from 'zod';
 
-// Mirrors StoreUserAccessLevel and UpdateUserAccessLevel in handlers/user_access_levels_handler.go.
+// Mirrors StoreUserAccessLevel and UpdateUserAccessLevel in handlers/useraccesslevels/useraccesslevels.go.
 export const accessLevelSchema = z.object({
     name: z.string().trim().min(1, 'Enter a name.').max(255, 'The name may not be greater than 255 characters.'),
     slug: z
