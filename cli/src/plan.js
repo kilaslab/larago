@@ -44,6 +44,7 @@ const SVELTE_ONLY = [
     'package.json',
     'package-lock.json',
     'vite.config.ts',
+    'vitest.config.ts',
     'svelte.config.js',
     'tsconfig.json',
     'components.json',
@@ -107,6 +108,18 @@ const API_TOKENS_ONLY = [
     'resources/js/modules/api-tokens',
 ];
 
+// Files that exist only for a test tool (see TESTING in options.js). Its npm
+// scripts and packages go in generate.js.
+const VITEST_ONLY = [
+    'vitest.config.ts',
+    'resources/js/lib/form.svelte.test.ts',
+    'resources/js/lib/form.test.ts',
+    'resources/js/modules/auth/login-form.test.ts',
+    'resources/js/modules/auth/login-form.test.tsx',
+];
+
+const PLAYWRIGHT_ONLY = ['playwright.config.ts', 'tests/e2e'];
+
 export function removals(flags) {
     const paths = [...MAINTAINER_ONLY];
     if (!flags.dashboard) paths.push(...DASHBOARD_ONLY);
@@ -115,6 +128,8 @@ export function removals(flags) {
     if (!flags.verification) paths.push(...VERIFICATION_ONLY);
     if (!flags['two-factor']) paths.push(...TWO_FACTOR_ONLY);
     if (!flags['api-tokens']) paths.push(...API_TOKENS_ONLY);
+    if (!flags.vitest) paths.push(...VITEST_ONLY);
+    if (!flags.playwright) paths.push(...PLAYWRIGHT_ONLY);
     if (!flags.mongo) paths.push('services/mongodb', 'tests/integration/mongo_test.go');
     if (!flags.redis) paths.push('tests/integration/redis_test.go');
     return paths;

@@ -4,6 +4,7 @@ import { existsSync, mkdtempSync, readdirSync, readFileSync, rmSync } from 'node
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 
+import { pruneLockfile } from '../src/files.js';
 import { generate } from '../src/generate.js';
 import { normalize } from '../src/options.js';
 import { agentPrompt, commandFor } from '../src/prompt.js';
@@ -79,7 +80,7 @@ test('the agent prompt carries the exact command', () => {
     assert.equal(commandFor(opts, 'acme'), 'npx create-larago@latest acme --template barebone --db postgres --theme mono --yes');
     assert.match(agentPrompt(opts, 'acme'), /--template barebone --db postgres --theme mono --yes/);
     assert.match(agentPrompt(opts, 'acme'), /npm run check and npm run build/);
-    assert.match(agentPrompt(null), /Ask me these six questions/);
+    assert.match(agentPrompt(null), /Ask me these seven questions/);
 });
 
 test('the command carries --frontend react', () => {
@@ -142,7 +143,7 @@ test('commands follow the picked package manager', () => {
 });
 
 // Files that mention the package manager in a generated UI project.
-const PM_FILES = ['package.json', 'eslint.config.js', 'README.md', 'AGENTS.md', 'docs/installation.md', 'Dockerfile', '.github/workflows/ci.yml', '.agents/skills/inertia-frontend/SKILL.md', '.agents/skills/svelte-code-writer/SKILL.md'];
+const PM_FILES = ['package.json', 'eslint.config.js', 'README.md', 'AGENTS.md', 'docs/installation.md', 'Dockerfile', '.github/workflows/ci.yml', 'playwright.config.ts', '.agents/skills/inertia-frontend/SKILL.md', '.agents/skills/svelte-code-writer/SKILL.md'];
 const REACT_PM_FILES = ['package.json', 'README.md', 'AGENTS.md', 'Dockerfile', '.agents/skills/inertia-frontend/SKILL.md', '.agents/skills/shadcn/SKILL.md'];
 
 for (const [pm, lockfile] of [['pnpm', 'pnpm-lock.yaml'], ['bun', 'bun.lock']]) {
@@ -163,6 +164,12 @@ for (const [pm, lockfile] of [['pnpm', 'pnpm-lock.yaml'], ['bun', 'bun.lock']]) 
             assert.match(ci, new RegExp(`- run: ${pm} install --frozen-lockfile`));
             assert.match(ci, new RegExp(`- run: ${pm} run check`));
             assert.match(ci, pm === 'pnpm' ? /pnpm\/action-setup@v4[\s\S]*cache: pnpm/ : /oven-sh\/setup-bun@v2/);
+            assert.match(ci, new RegExp(`- run: ${pm} run test\n`));
+            assert.match(ci, new RegExp(`- run: ${pm === 'pnpm' ? 'pnpm exec' : 'bunx'} playwright install --with-deps chromium`));
+            // Both jobs set up the package manager.
+            assert.equal(ci.match(pm === 'pnpm' ? /pnpm\/action-setup@v4/g : /oven-sh\/setup-bun@v2/g).length, 2);
+            assert.doesNotMatch(ci, /npm test|cache: npm/);
+            assert.match(app.read('playwright.config.ts'), new RegExp(`command: \`${pm} run build && go run`));
             assert.match(app.read('docs/installation.md'), new RegExp(`\\| ${pm === 'pnpm' ? 'pnpm' : 'Bun'} \\|`));
             // The lockfile is converted at install time, so the template's npm one is still here.
             assert.ok(app.has('package-lock.json'));
@@ -396,4 +403,134 @@ test('the command and prompt carry the features', () => {
     assert.doesNotMatch(commandFor(normalize({ template: 'api', features: ['verification'] }), 'acme'), /features/);
     assert.match(agentPrompt(null), /5\. Account features for the UI, any mix or none: verification \(/);
     assert.match(agentPrompt(null), /--features <list>/);
+});
+
+test('the command and prompt carry the testing tools', () => {
+    assert.doesNotMatch(commandFor(normalize({}), 'acme'), /testing/);
+    assert.match(commandFor(normalize({ testing: ['vitest'] }), 'acme'), / --testing vitest --yes$/);
+    assert.match(commandFor(normalize({ features: ['verification'], testing: [] }), 'acme'), / --features verification --testing none --yes$/);
+    assert.doesNotMatch(commandFor(normalize({ template: 'api', testing: ['vitest'] }), 'acme'), /testing/);
+    assert.match(agentPrompt(null), /6\. Testing for the UI, any mix or none: vitest \(/);
+    assert.match(agentPrompt(null), /7\. Package manager/);
+    assert.match(agentPrompt(null), /--testing <list>/);
+});
+
+// Lockfile package names, for checks on what pruning kept.
+const lockNames = (lock) => Object.keys(JSON.parse(lock).packages);
+
+test('the testing tools come with their files, scripts, packages and CI steps', () => {
+    for (const frontend of ['svelte', 'react']) {
+        const app = make({ template: 'dashboard', frontend });
+        try {
+            const pkg = JSON.parse(app.read('package.json'));
+            assert.equal(pkg.scripts.test, 'vitest run');
+            assert.equal(pkg.scripts['test:e2e'], 'playwright test');
+            assert.ok(pkg.devDependencies.vitest && pkg.devDependencies['@playwright/test'] && pkg.devDependencies[`@testing-library/${frontend}`]);
+            const ext = frontend === 'react' ? 'tsx' : 'ts';
+            for (const file of ['vitest.config.ts', `resources/js/modules/auth/login-form.test.${ext}`, 'playwright.config.ts', 'tests/e2e/auth.spec.ts']) {
+                assert.ok(app.has(file), file);
+            }
+            assert.ok(app.has(frontend === 'react' ? 'resources/js/lib/form.test.ts' : 'resources/js/lib/form.svelte.test.ts'));
+            if (frontend === 'react') assert.match(app.read('vitest.config.ts'), /plugin-react/);
+            const ci = app.read('.github/workflows/ci.yml');
+            assert.match(ci, /- run: npm test\n/);
+            assert.match(ci, /e2e:[\s\S]*npx playwright install --with-deps chromium[\s\S]*npm run test:e2e/);
+            assert.match(app.read('.gitignore'), /^\/test-results\/$/m);
+            assert.match(app.read('AGENTS.md'), /`npm test`[\s\S]*`npm run test:e2e`/);
+            assert.match(app.read('README.md'), /\| Testing \| Vitest, Playwright \|/);
+            // Sign-up ends on the dashboard without email verification.
+            const spec = app.read('tests/e2e/auth.spec.ts');
+            assert.match(spec, /reaches the dashboard/);
+            assert.doesNotMatch(spec, /test\.skip|verif/i);
+        } finally {
+            app.done();
+        }
+    }
+
+    const verifying = make({ template: 'barebone', features: ['verification'], testing: ['playwright'] });
+    try {
+        const spec = verifying.read('tests/e2e/auth.spec.ts');
+        assert.match(spec, /verify-email notice/);
+        assert.doesNotMatch(spec, /reaches the dashboard|test\.skip/);
+        assert.ok(!verifying.has('vitest.config.ts'));
+    } finally {
+        verifying.done();
+    }
+
+    const none = make({ template: 'barebone', testing: [] });
+    try {
+        const pkg = JSON.parse(none.read('package.json'));
+        assert.equal(pkg.scripts.test, undefined);
+        assert.equal(pkg.scripts['test:e2e'], undefined);
+        for (const name of ['vitest', 'jsdom', '@testing-library/svelte', '@playwright/test']) assert.equal(pkg.devDependencies[name], undefined, name);
+        for (const file of ['vitest.config.ts', 'playwright.config.ts', 'tests/e2e', 'resources/js/lib/form.svelte.test.ts', 'resources/js/modules/auth/login-form.test.ts']) {
+            assert.ok(!none.has(file), file);
+        }
+        const names = lockNames(none.read('package-lock.json'));
+        for (const name of ['vitest', 'jsdom', '@testing-library/dom', 'playwright', '@playwright/test']) assert.ok(!names.includes(`node_modules/${name}`), name);
+        assert.ok(names.includes('node_modules/vite'));
+        for (const file of allFiles(none.root)) assert.doesNotMatch(none.read(file), /vitest|playwright|test:e2e|test-results/i, file);
+    } finally {
+        none.done();
+    }
+
+    const vitest = make({ template: 'barebone', frontend: 'react', testing: ['vitest'] });
+    try {
+        const pkg = JSON.parse(vitest.read('package.json'));
+        assert.equal(pkg.scripts['test:e2e'], undefined);
+        assert.equal(pkg.devDependencies['@playwright/test'], undefined);
+        assert.ok(pkg.devDependencies['@testing-library/dom']);
+        assert.ok(!lockNames(vitest.read('package-lock.json')).includes('node_modules/playwright'));
+        assert.ok(vitest.has('resources/js/modules/auth/login-form.test.tsx'));
+        assert.match(vitest.read('bootstrap/app.go'), /sqlite\.Driver/);
+    } finally {
+        vitest.done();
+    }
+
+    // The e2e tests run on SQLite, so Playwright keeps its driver in a PostgreSQL-only project.
+    const postgres = make({ template: 'barebone', databases: ['postgres'], testing: ['playwright'] });
+    try {
+        assert.match(postgres.read('bootstrap/app.go'), /sqlite\.Driver/);
+        assert.match(postgres.read('.env.example'), /^DATABASE_URL=postgres:/m);
+    } finally {
+        postgres.done();
+    }
+    const postgresNoE2e = make({ template: 'barebone', databases: ['postgres'], testing: ['vitest'] });
+    try {
+        assert.doesNotMatch(postgresNoE2e.read('bootstrap/app.go'), /sqlite\.Driver|db\/sqlite/);
+    } finally {
+        postgresNoE2e.done();
+    }
+
+    const api = make({ template: 'api', testing: ['vitest', 'playwright'] });
+    try {
+        for (const file of ['vitest.config.ts', 'playwright.config.ts', 'tests/e2e']) assert.ok(!api.has(file), file);
+        assert.doesNotMatch(api.read('.github/workflows/ci.yml'), /e2e|npm/);
+        assert.doesNotMatch(api.read('.gitignore'), /test-results/);
+    } finally {
+        api.done();
+    }
+});
+
+test('pruneLockfile drops packages that nothing else needs', () => {
+    const lock = {
+        name: 'app',
+        lockfileVersion: 3,
+        packages: {
+            '': { devDependencies: { vite: '^8', vitest: '^5' } },
+            'node_modules/vite': { version: '8.0.0', dependencies: { shared: '^1' }, peerDependencies: { yaml: '*' }, peerDependenciesMeta: { yaml: { optional: true } } },
+            'node_modules/vitest': { version: '5.0.0', dependencies: { shared: '^1', '@scope/only': '^1', nested: '^2' } },
+            'node_modules/shared': { version: '1.0.0' },
+            'node_modules/@scope/only': { version: '1.0.0', optionalDependencies: { deep: '^1' } },
+            'node_modules/deep': { version: '1.0.0' },
+            // vitest's own copy of nested; vite's needs come from the root copy.
+            'node_modules/vitest/node_modules/nested': { version: '2.0.0' },
+            'node_modules/nested': { version: '1.0.0' },
+        },
+    };
+    const pruned = JSON.parse(pruneLockfile(JSON.stringify(lock, null, 4), ['vitest']));
+    assert.deepEqual(pruned.packages[''].devDependencies, { vite: '^8' });
+    // The optional peer yaml is not installed, so it resolves to nothing; nested was only vitest's.
+    assert.deepEqual(Object.keys(pruned.packages), ['', 'node_modules/vite', 'node_modules/shared']);
+    assert.equal(pruneLockfile(JSON.stringify(lock, null, 4), []).split('\n')[1], '    "name": "app",');
 });

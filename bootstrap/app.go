@@ -10,7 +10,7 @@ import (
 	"go.laravel.com/db"
 	"go.laravel.com/db/mysql"    // @lgs mysql
 	"go.laravel.com/db/postgres" // @lgs postgres
-	"go.laravel.com/db/sqlite"   // @lgs sqlite
+	"go.laravel.com/db/sqlite"   // @lgs sqlite | playwright
 	"go.laravel.com/inertia"     // @lgs ui
 	"go.laravel.com/web"         // @lgs ui
 
@@ -68,7 +68,7 @@ func Options(public fs.FS) laravel.Options {
 		// Every listed driver is compiled in, so DATABASE_URL alone picks the
 		// database: sqlite:, postgres://, mysql:// or mariadb://.
 		Drivers: []db.Driver{
-			sqlite.Driver,   // @lgs sqlite
+			sqlite.Driver,   // @lgs sqlite | playwright
 			postgres.Driver, // @lgs postgres
 			mysql.Driver,    // @lgs mysql
 		},

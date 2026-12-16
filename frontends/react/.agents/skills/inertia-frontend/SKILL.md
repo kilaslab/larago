@@ -81,11 +81,29 @@ export function CreatePostForm() {
 - Dark mode uses `useAppearance` / `setAppearance` from `@/hooks/use-appearance`. The script in `app.html` sets the `dark` class before the first paint.
 - If a change does not show or you get a Vite manifest error, run `npm run build` or start `npm run dev`.
 
+<!-- @lgs-if vitest | playwright -->
+## Tests
+
+<!-- @lgs-if vitest -->
+- Vitest runs the unit and component tests in jsdom (`vitest.config.ts`). Put each test next to its code.
+- Name a component test `<name>.test.tsx`, such as `modules/auth/login-form.test.tsx`. Render the component with `render` from `@testing-library/react`, act with `fireEvent`, then find text with `screen`.
+- Name a test of a hook or function `<name>.test.ts`, such as `lib/form.test.ts`. Run a hook with `renderHook`, and wrap updates in `act`.
+- Call `afterEach(cleanup)` in each test file: the tests import from `vitest` and do not use globals, so Testing Library does not clean up by itself.
+- Do not put a test in `pages/`: the Vite plugin loads every `.tsx` file there as a page. Test the module components instead.
+<!-- @lgs-end -->
+<!-- @lgs-if playwright -->
+- Playwright runs the end-to-end tests in `tests/e2e/*.spec.ts` against the real Go app. `playwright.config.ts` builds the frontend and starts the app on a fresh SQLite database.
+- Find elements by role and label (`getByRole`, `getByLabel`), as a user sees them.
+<!-- @lgs-end -->
+
+<!-- @lgs-end -->
 ## Verification commands
 
 ```sh
 npm run types:check   # tsc --noEmit
 npm run check         # tsc, ESLint and Prettier check
 npm run check:fix     # ESLint fix and Prettier write
+npm test              # Vitest unit and component tests # @lgs vitest
+npm run test:e2e      # Playwright end-to-end tests # @lgs playwright
 npm run build         # production build into public/build
 ```

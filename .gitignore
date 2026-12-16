@@ -8,3 +8,7 @@ node_modules/
 /storage/framework/air
 /storage/framework/air-queue
 /storage/*.sqlite*
+# @lgs-if playwright
+/test-results/
+/playwright-report/
+# @lgs-end

@@ -83,11 +83,28 @@ export const postSchema = z.object({
 - If SSR is on, keep the first server and client renders the same.
 - If a change does not show or you get a Vite manifest error, run `npm run build` or start `npm run dev`.
 
+<!-- @lgs-if vitest | playwright -->
+## Tests
+
+<!-- @lgs-if vitest -->
+- Vitest runs the unit and component tests in jsdom (`vitest.config.ts`). Put each test next to its code.
+- Name a component test `<name>.test.ts`, such as `modules/auth/login-form.test.ts`. Render the component with `render` from `@testing-library/svelte`, act with `fireEvent`, then find text with `screen`.
+- Name a test of code that uses runes `<name>.svelte.test.ts`, such as `lib/form.svelte.test.ts`. Run code with `$effect` inside `$effect.root`, and call `flushSync()` before you check the result.
+- Test the module components, not the thin pages in `pages/`.
+<!-- @lgs-end -->
+<!-- @lgs-if playwright -->
+- Playwright runs the end-to-end tests in `tests/e2e/*.spec.ts` against the real Go app. `playwright.config.ts` builds the frontend and starts the app on a fresh SQLite database.
+- Find elements by role and label (`getByRole`, `getByLabel`), as a user sees them.
+<!-- @lgs-end -->
+
+<!-- @lgs-end -->
 ## Verification commands
 
 ```sh
 npm run types:check   # svelte-check, fails on warnings
 npm run check         # svelte-check, ESLint and Prettier check
 npm run check:fix     # ESLint fix and Prettier write
+npm test              # Vitest unit and component tests # @lgs vitest
+npm run test:e2e      # Playwright end-to-end tests # @lgs playwright
 npm run build         # production build into public/build
 ```

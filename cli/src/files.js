@@ -1,6 +1,6 @@
 // Edits that are easier as code than as markers: .env.example, compose.yaml,
-// the colour preset, package.json, the agent skills lock and the package
-// manager's commands.
+// the colour preset, package.json and its lockfile, the agent skills lock and
+// the package manager's commands.
 
 import { commandsFor, rewriteCommands } from './pm.js';
 
@@ -92,6 +92,65 @@ export function setPackageName(json, name) {
     return `${JSON.stringify({ name: slug(name), ...pkg }, null, 4)}\n`;
 }
 
+// dropPackages removes devDependencies and scripts from package.json.
+export function dropPackages(json, packages, scripts) {
+    const pkg = JSON.parse(json);
+    for (const name of packages) delete pkg.devDependencies?.[name];
+    for (const name of scripts) delete pkg.scripts?.[name];
+    return `${JSON.stringify(pkg, null, 4)}\n`;
+}
+
+// pruneLockfile removes packages from npm's package-lock.json (version 2 or
+// 3), so npm ci still matches the package.json that dropPackages wrote. The
+// names leave the root's dependency lists, then every entry that the
+// remaining root dependencies no longer reach goes too.
+export function pruneLockfile(json, names) {
+    const lock = JSON.parse(json);
+    const { packages } = lock;
+    for (const field of DEPENDENCY_FIELDS) for (const name of names) delete packages[''][field]?.[name];
+
+    const reached = new Set(['']);
+    const queue = [''];
+    while (queue.length) {
+        const from = queue.pop();
+        const entry = packages[from];
+        const fields = from === '' ? DEPENDENCY_FIELDS : DEPENDENCY_FIELDS.filter((field) => field !== 'devDependencies');
+        for (const field of fields) {
+            for (const name of Object.keys(entry[field] ?? {})) {
+                const path = resolvePackage(packages, from, name);
+                if (path !== undefined && !reached.has(path)) {
+                    reached.add(path);
+                    queue.push(path);
+                }
+            }
+        }
+    }
+    for (const path of Object.keys(packages)) if (!reached.has(path)) delete packages[path];
+
+    const indent = json.match(/^\{\n( +)/)?.[1].length ?? 2;
+    return `${JSON.stringify(lock, null, indent)}\n`;
+}
+
+const DEPENDENCY_FIELDS = ['dependencies', 'devDependencies', 'optionalDependencies', 'peerDependencies'];
+
+// resolvePackage finds the entry that require(name) loads from the package at
+// from, like Node and npm do: the nearest node_modules folder up the tree.
+// An optional peer that is not installed resolves to nothing.
+function resolvePackage(packages, from, name) {
+    for (let dir = from; ; dir = parentPackage(dir)) {
+        const path = dir ? `${dir}/node_modules/${name}` : `node_modules/${name}`;
+        if (path in packages) return path;
+        if (!dir) return undefined;
+    }
+}
+
+// parentPackage turns node_modules/a/node_modules/@s/b into node_modules/a,
+// and node_modules/a into the root ('').
+function parentPackage(path) {
+    const at = path.lastIndexOf('/node_modules/');
+    return at === -1 ? '' : path.slice(0, at);
+}
+
 export function dropSkills(json, skills) {
     const lock = JSON.parse(json);
     for (const skill of skills) delete lock.skills?.[skill];
@@ -132,17 +191,19 @@ export function ciFor(text, pm) {
     let out = text;
     if (pm === 'pnpm') {
         out = out.replace(
-            /^( *)- uses: actions\/setup-node@v4\n/m,
+            /^( *)- uses: actions\/setup-node@v4\n/gm,
             '$1- uses: pnpm/action-setup@v4\n$1  with:\n$1    version: 10\n$1- uses: actions/setup-node@v4\n',
         );
-        out = out.replace(/^( *)cache: npm$/m, '$1cache: pnpm');
+        out = out.replace(/^( *)cache: npm$/gm, '$1cache: pnpm');
     } else {
-        out = out.replace(/^( *)cache: npm\n/m, '');
-        out = out.replace(/^( *)- uses: actions\/setup-node@v4\n((?:\1 {2}.*\n)*)/m, '$1- uses: actions/setup-node@v4\n$2$1- uses: oven-sh/setup-bun@v2\n');
+        out = out.replace(/^( *)cache: npm\n/gm, '');
+        out = out.replace(/^( *)- uses: actions\/setup-node@v4\n((?:\1 {2}.*\n)*)/gm, '$1- uses: actions/setup-node@v4\n$2$1- uses: oven-sh/setup-bun@v2\n');
     }
     return out
-        .replace(/^( *- run: )npm ci$/m, `$1${c.ci}`)
-        .replace(/^( *- run: )npm run /gm, `$1${c.run} `);
+        .replace(/^( *- run: )npm ci$/gm, `$1${c.ci}`)
+        .replace(/^( *- run: )npm run /gm, `$1${c.run} `)
+        .replace(/^( *- run: )npm test$/gm, `$1${c.run} test`)
+        .replace(/^( *- run: )npx playwright /gm, `$1${c.local} playwright `);
 }
 
 const REQUIREMENT = {

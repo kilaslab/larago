@@ -19,14 +19,16 @@ test('install and git are left to the wizard unless a flag settles them', () => 
 });
 
 test('--print-prompt reports a bad option in one line', async () => {
-    const errors = [];
-    const original = console.error;
-    console.error = (message) => errors.push(message);
-    try {
-        assert.equal(await main(['--print-prompt', '--features', 'bogus']), 1);
-    } finally {
-        console.error = original;
+    for (const option of ['--features', '--testing']) {
+        const errors = [];
+        const original = console.error;
+        console.error = (message) => errors.push(message);
+        try {
+            assert.equal(await main(['--print-prompt', option, 'bogus']), 1);
+        } finally {
+            console.error = original;
+        }
+        assert.equal(errors.length, 1, option);
+        assert.doesNotMatch(errors[0], /\n/);
     }
-    assert.equal(errors.length, 1);
-    assert.doesNotMatch(errors[0], /\n/);
 });

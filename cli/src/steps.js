@@ -35,6 +35,7 @@ export function verifyCommands(opts) {
     if (opts.template !== 'api') {
         const { run } = commandsFor(opts.packageManager ?? 'npm');
         commands.push(`${run} check`, `${run} build`);
+        if (opts.testing?.includes('vitest')) commands.push(`${run} test`);
     }
     return commands;
 }

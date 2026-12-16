@@ -4,9 +4,9 @@ import { dirname, join, relative, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 import { applyMarkers, hasMarkers } from './markers.js';
-import { flagsFor, DATABASES, FEATURES, FRONTENDS, TEMPLATES, THEMES } from './options.js';
+import { flagsFor, DATABASES, FEATURES, FRONTENDS, TEMPLATES, TESTING, THEMES } from './options.js';
 import { FRONTEND_SKILLS, REACT_SOURCE, SVELTE_SKILLS, isRemoved, removals } from './plan.js';
-import { ciFor, compose, configureEnv, dockerfileFor, dropSkills, installGuideFor, setPackageName, setTheme } from './files.js';
+import { ciFor, compose, configureEnv, dockerfileFor, dropPackages, dropSkills, installGuideFor, pruneLockfile, setPackageName, setTheme } from './files.js';
 import { rewriteCommands } from './pm.js';
 
 const CLI_ROOT = fileURLToPath(new URL('..', import.meta.url));
@@ -104,6 +104,7 @@ export function generate({ source, target, opts, name }) {
     edit(target, '.env.example', (text) => configureEnv(text, opts, name));
     edit(target, 'resources/css/app.css', (text) => setTheme(text, opts.theme));
     edit(target, 'package.json', (text) => setPackageName(text, name));
+    dropTestTools(target, flags);
     if (flags.api) edit(target, 'skills-lock.json', (text) => dropSkills(text, FRONTEND_SKILLS));
     if (flags.react) {
         edit(target, 'skills-lock.json', (text) => dropSkills(text, SVELTE_SKILLS));
@@ -128,6 +129,24 @@ export function generate({ source, target, opts, name }) {
     return { files: written.size, removed };
 }
 
+// The npm scripts and packages of each test tool (see TESTING in options.js).
+// Svelte and React list different Testing Library packages; a name that is
+// not in package.json is skipped.
+const TEST_TOOLS = {
+    vitest: { scripts: ['test'], packages: ['vitest', 'jsdom', '@testing-library/svelte', '@testing-library/react', '@testing-library/dom'] },
+    playwright: { scripts: ['test:e2e'], packages: ['@playwright/test'] },
+};
+
+// dropTestTools takes the tools that were not picked out of package.json and
+// package-lock.json, so npm ci still installs exactly what package.json lists.
+function dropTestTools(target, flags) {
+    const dropped = Object.keys(TESTING).filter((tool) => !flags[tool]).map((tool) => TEST_TOOLS[tool]);
+    if (!dropped.length) return;
+    const packages = dropped.flatMap((tool) => tool.packages);
+    edit(target, 'package.json', (text) => dropPackages(text, packages, dropped.flatMap((tool) => tool.scripts)));
+    edit(target, 'package-lock.json', (text) => pruneLockfile(text, packages));
+}
+
 // Files whose npm commands follow the picked package manager. The
 // shadcn-svelte skill already lists all three runners, so it stays as is.
 const COMMAND_FILES = [
@@ -135,6 +154,7 @@ const COMMAND_FILES = [
     'README.md',
     'AGENTS.md',
     'main.go',
+    'playwright.config.ts',
     'eslint.config.js',
     'bootstrap/assets.go',
     '.agents/skills/inertia-frontend/SKILL.md',
@@ -158,6 +178,7 @@ export function renderReadme(text, opts, name, flags) {
         databases: opts.databases.map((db) => DATABASES[db]).join(', '),
         theme: THEMES[opts.theme],
         features: (opts.features ?? []).map((feature) => FEATURES[feature].split(':')[0]).join(', ') || 'None',
+        testing: (opts.testing ?? []).map((tool) => TESTING[tool].split(':')[0]).join(', ') || 'None',
     };
     return applyMarkers(text, flags, 'README.md').replace(/\{\{(\w+)\}\}/g, (_, key) => values[key] ?? '');
 }

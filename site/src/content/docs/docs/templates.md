@@ -10,6 +10,7 @@ description: What dashboard, barebone and api each include.
 | Email verification (`--features verification`) | optional | optional | |
 | Two-factor authentication (`--features two-factor`) | optional | optional | |
 | API tokens page with permissions (`--features api-tokens`) | optional | optional | |
+| Vitest and Playwright tests (`--testing`) | on by default | on by default | |
 | Bearer token API auth (`/api/login`) | ✓ | ✓ | ✓ |
 | Loopo app shell (sidebar, header, dark mode) | ✓ | ✓ | |
 | Analytics dashboard with charts | ✓ | | |

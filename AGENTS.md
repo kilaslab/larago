@@ -51,6 +51,9 @@ This is an API-only Laravel for Go application. Clients authenticate with bearer
 <!-- @lgs-end -->
 - `docs/database.md` — Switching databases, Redis and local servers.
 - `tests/feature/` — Feature and direct component tests using `tests.New(t)`.
+<!-- @lgs-if playwright -->
+- `tests/e2e/` — Playwright end-to-end tests (`*.spec.ts`). `playwright.config.ts` builds the frontend, migrates a fresh SQLite database (`storage/e2e.sqlite`) and serves the Go app on port 8123. Keep Go files out of this folder.
+<!-- @lgs-end -->
 
 ## Commands
 
@@ -66,6 +69,17 @@ This is an API-only Laravel for Go application. Clients authenticate with bearer
 <!-- @lgs-if react -->
 - Typecheck frontend: `npm run types:check` (tsc)
 - Check/format frontend: `npm run check` / `npm run check:fix`; lint only: `npm run lint` (tsc + ESLint + Prettier)
+<!-- @lgs-end -->
+<!-- @lgs-if vitest -->
+<!-- @lgs-if svelte -->
+- Run frontend unit and component tests: `npm test` (Vitest with Testing Library, jsdom). Put a test next to its code: `login-form.test.ts` for a component, `form.svelte.test.ts` for code that uses runes.
+<!-- @lgs-end -->
+<!-- @lgs-if react -->
+- Run frontend unit and component tests: `npm test` (Vitest with Testing Library, jsdom). Put a test next to its code: `login-form.test.tsx` for a component, `form.test.ts` for a hook or function.
+<!-- @lgs-end -->
+<!-- @lgs-end -->
+<!-- @lgs-if playwright -->
+- Run end-to-end tests: `npm run test:e2e` (Playwright, Chromium). Install the browser once with `npx playwright install chromium`.
 <!-- @lgs-end -->
 - Build frontend assets: `npm run build`
 - Build the single binary: `npm run build && CGO_ENABLED=0 go build -o app .`

@@ -26,7 +26,7 @@ npm create larago@latest my-saas   # or: pnpm create larago · bun create larago
 
 ## Why
 
-Starting a SaaS from a big boilerplate means deleting what you do not need, and your coding agent pays for every file it reads on the way. Run the installer and it walks you through six questions, then copies only what you picked:
+Starting a SaaS from a big boilerplate means deleting what you do not need, and your coding agent pays for every file it reads on the way. Run the installer and it walks you through seven questions, then copies only what you picked:
 
 | Question | Choices |
 | :--- | :--- |
@@ -35,6 +35,7 @@ Starting a SaaS from a big boilerplate means deleting what you do not need, and 
 | **Databases** | any mix of SQLite, PostgreSQL, MySQL/MariaDB, MongoDB and Redis |
 | **Colour preset** | `loopo` (orange), `ocean`, `forest`, `grape`, `mono` |
 | **Account features** | `verification` (email verification), `two-factor` (two-factor authentication), `api-tokens` (API tokens page with permissions), or none (the default) |
+| **Testing** | `vitest` (unit and component tests), `playwright` (end-to-end tests in Chromium), both (the default) or none |
 | **Package manager** | `npm`, `pnpm` or `bun`, picked up from the command you ran |
 
 It also asks whether to install dependencies and make the first git commit, and shows a summary to confirm or change before it writes anything.
@@ -109,7 +110,7 @@ Paste the output into your agent. It asks for your choices, runs the installer, 
 | Frontend | [Svelte 5](https://svelte.dev) runes or [React 19](https://react.dev), [Inertia v3](https://inertiajs.com), TypeScript, [Vite 8](https://vite.dev) |
 | UI | [Loopo](https://github.com/jubayer910/Loopo) tokens and components, [shadcn-svelte](https://shadcn-svelte.com) on [Bits UI](https://bits-ui.com) with [zod](https://zod.dev) forms, or [shadcn/ui](https://ui.shadcn.com) on Radix with [react-hook-form](https://react-hook-form.com) + [zod](https://zod.dev), [Tailwind CSS v4](https://tailwindcss.com), [Lucide](https://lucide.dev), Geist |
 | Data | SQLite (pure Go), PostgreSQL, MySQL/MariaDB, MongoDB, Redis |
-| Tests | Go feature tests, `svelte-check` or `tsc`, Node tests, a preset smoke matrix and server-side render checks of every page for the installer |
+| Tests | Go feature tests, `svelte-check` or `tsc`, Vitest with Testing Library, Playwright end-to-end tests, Node tests, a preset smoke matrix and server-side render checks of every page for the installer |
 
 ## Commands
 

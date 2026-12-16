@@ -39,6 +39,8 @@ test('handles nested blocks in any comment style', () => {
 test('collapses blank lines left by dropped blocks', () => {
     const src = ['a', '', '// @lgs-if api', 'x', '// @lgs-end', '', 'b'].join('\n');
     assert.equal(applyMarkers(src, flags), ['a', '', 'b'].join('\n'));
+    // A dropped first line leaves no blank line at the top.
+    assert.equal(applyMarkers(['import x; // @lgs api', '', 'b'].join('\n'), flags), 'b');
 });
 
 test('reports unbalanced blocks', () => {
