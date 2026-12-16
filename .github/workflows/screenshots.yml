@@ -1,0 +1,74 @@
+name: Screenshots
+
+# Retakes the README and landing page screenshots. On a pull request that
+# changes the script it only uploads them as an artifact to look at; run it by
+# hand (Actions > Screenshots > Run workflow) on a branch to commit them there.
+# Charts never render byte for byte the same, so committing on every pull
+# request run would push a new commit each time.
+on:
+  pull_request:
+    paths:
+      - cli/test/screenshots.mjs
+      - .github/workflows/screenshots.yml
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  capture:
+    if: github.event_name == 'workflow_dispatch' || github.event.pull_request.head.repo.full_name == github.repository
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.ref || github.ref }}
+      - uses: actions/setup-go@v5
+        with:
+          go-version-file: go.mod
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm ci
+        working-directory: cli
+      - name: Install playwright-core
+        run: npm install --no-save --prefix "$RUNNER_TEMP/pw" playwright-core@1
+      - name: Capture
+        env:
+          CHROME_PATH: /usr/bin/google-chrome
+        run: |
+          set -euo pipefail
+          out="$PWD/site/public/screenshots"
+          for frontend in svelte react; do
+            app="$RUNNER_TEMP/$frontend/acme"
+            node cli/bin/create-larago.js "$app" --template dashboard --frontend "$frontend" --db sqlite --yes --no-git --source .
+            (
+              cd "$app"
+              go run . migrate:fresh --seed >/dev/null
+              npm run build >/dev/null
+              go build -o storage/shot-app .
+              ./storage/shot-app serve >storage/app.log 2>&1 &
+              echo $! > storage/app.pid
+              for _ in $(seq 1 30); do curl -fsS http://127.0.0.1:8000/up >/dev/null 2>&1 && break; sleep 1; done
+            )
+            themes=""
+            [ "$frontend" = svelte ] && themes="$PWD/resources/css/themes"
+            cp cli/test/screenshots.mjs "$RUNNER_TEMP/pw/screenshots.mjs"
+            node "$RUNNER_TEMP/pw/screenshots.mjs" http://127.0.0.1:8000 "$out" "$frontend" $themes
+            kill "$(cat "$app/storage/app.pid")"
+            sleep 1
+          done
+          ls -la "$out"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: screenshots
+          path: site/public/screenshots
+      - name: Commit
+        if: github.event_name == 'workflow_dispatch'
+        run: |
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898283+github-actions[bot]@users.noreply.github.com'
+          git add site/public/screenshots
+          git diff --cached --quiet && exit 0
+          git commit -m 'docs: update screenshots'
+          git push

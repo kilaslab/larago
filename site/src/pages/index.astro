@@ -124,41 +124,20 @@ const features = [
             </section>
 
             <section class="preview" aria-label="Dashboard preview">
-                <div class="window">
-                    <aside>
-                        <span class="dot"></span>
-                        <span class="item active">Dashboard</span>
-                        <span class="item">Users</span>
-                        <span class="item">Access levels</span>
-                        <span class="item">Sidebar menus</span>
-                    </aside>
-                    <div class="panel">
-                        <div class="kpis">
-                            {[
-                                ['Revenue', '$482.1k', '+12.4%'],
-                                ['Active users', '24,318', '+8.2%'],
-                                ['Conversion', '3.42%', '-0.6%'],
-                                ['Avg. order', '$86.40', '+4.1%'],
-                            ].map(([label, value, delta]) => (
-                                <div class="kpi">
-                                    <span>{label}</span>
-                                    <strong>{value}</strong>
-                                    <em class={delta.startsWith('-') ? 'down' : 'up'}>{delta}</em>
-                                </div>
-                            ))}
-                        </div>
-                        <div class="chart">
-                            <svg viewBox="0 0 400 120" preserveAspectRatio="none" aria-hidden="true">
-                                <path
-                                    class="area"
-                                    d="M0 95 C40 90 60 70 100 72 S160 60 200 52 S260 58 300 36 S360 30 400 18 L400 120 L0 120 Z"
-                                ></path>
-                                <path class="line" d="M0 95 C40 90 60 70 100 72 S160 60 200 52 S260 58 300 36 S360 30 400 18"></path>
-                                <path class="compare" d="M0 100 C50 98 80 88 120 86 S200 80 240 74 S320 70 400 58"></path>
-                            </svg>
-                        </div>
-                    </div>
+                <div class="shot">
+                    <img class="light-only" src={`${base}screenshots/svelte-dashboard.png`} alt="The Loopo analytics dashboard in light mode" width="1440" height="900" />
+                    <img class="dark-only" src={`${base}screenshots/svelte-dashboard-dark.png`} alt="The Loopo analytics dashboard in dark mode" width="1440" height="900" loading="lazy" />
                 </div>
+                <ul class="themes" aria-label="Colour presets">
+                    {
+                        Object.entries(THEMES).map(([value, label]) => (
+                            <li>
+                                <img src={`${base}screenshots/theme-${value}.png`} alt={`The dashboard with the ${label} preset`} width="1440" height="900" loading="lazy" />
+                                <span>{label}</span>
+                            </li>
+                        ))
+                    }
+                </ul>
                 <p class="caption">
                     Design by <a href="https://github.com/jubayer910/Loopo">Loopo</a> from
                     <a href="https://ingotui.com/systems/loopo">Ingot UI</a>, ported to Svelte and React.
