@@ -34,6 +34,8 @@ export const CASES = {
     'react-barebone-sqlite-verification': { template: 'barebone', frontend: 'react', databases: ['sqlite'], theme: 'ocean', features: ['verification'] },
     'dashboard-sqlite-two-factor': { template: 'dashboard', databases: ['sqlite'], theme: 'grape', features: ['two-factor', 'api-tokens', 'terms'] },
     'react-dashboard-sqlite-all-features': { template: 'dashboard', frontend: 'react', databases: ['sqlite'], theme: 'loopo', features: ['verification', 'two-factor', 'api-tokens', 'terms'] },
+    'dashboard-sqlite-csr': { template: 'dashboard', rendering: 'csr', databases: ['sqlite'], theme: 'loopo' },
+    'react-barebone-postgres-csr': { template: 'barebone', frontend: 'react', rendering: 'csr', databases: ['postgres'], theme: 'ocean' },
 };
 
 // Root users, because tests create a database per test process.
@@ -100,7 +102,7 @@ function smoke(name, choices) {
             }
             sh(run, [...runArgs, 'lint'], target);
             sh(run, [...runArgs, 'check'], target);
-            sh(run, [...runArgs, 'build'], target);
+            sh(run, [...runArgs, opts.rendering === 'ssr' ? 'build:ssr' : 'build'], target);
         }
         console.log(`ok ${name}`);
     } finally {

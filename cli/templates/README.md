@@ -14,6 +14,7 @@ Inertia, React 19 and Tailwind v4 on the frontend, with the [Loopo](https://gith
 | Databases | {{databases}} |
 <!-- @lgs-if ui -->
 | Frontend | {{frontend}} |
+| Rendering | {{rendering}} |
 | Colour preset | {{theme}} |
 | Account features | {{features}} |
 | Testing | {{testing}} |
@@ -23,7 +24,12 @@ Inertia, React 19 and Tailwind v4 on the frontend, with the [Loopo](https://gith
 
 - Go 1.27 or newer
 <!-- @lgs-if ui -->
-- Node.js 22 or newer
+<!-- @lgs-if ssr -->
+- Node.js 22 or newer, in development and beside the app in production for server-side rendering
+<!-- @lgs-end -->
+<!-- @lgs-if !ssr -->
+- Node.js 22 or newer, in development only
+<!-- @lgs-end -->
 <!-- @lgs-end -->
 <!-- @lgs-if postgres | mysql | mongo | redis -->
 - Docker, for the database servers in `compose.yaml`
@@ -74,7 +80,13 @@ curl localhost:8000/api/user -H 'Authorization: Bearer <token>'
 <!-- @lgs-if playwright -->
 | Run the end-to-end tests (Playwright) | `npx playwright install chromium` once, then `npm run test:e2e` |
 <!-- @lgs-end -->
+<!-- @lgs-if ssr -->
+| Build for production | `npm run build:ssr && CGO_ENABLED=0 go build -o app .` |
+| Run in production | `npm run ssr` (the SSR server) beside `./app` |
+<!-- @lgs-end -->
+<!-- @lgs-if !ssr -->
 | Build for production | `npm run build && CGO_ENABLED=0 go build -o app .` |
+<!-- @lgs-end -->
 <!-- @lgs-end -->
 <!-- @lgs-if api -->
 | Build for production | `CGO_ENABLED=0 go build -o app .` |
@@ -90,6 +102,12 @@ curl localhost:8000/api/user -H 'Authorization: Bearer <token>'
 <!-- @lgs-end -->
 <!-- @lgs-if mongo -->
 - `MONGO_URL` and `MONGO_DATABASE` set up the MongoDB client. Get it in a handler with `services.From(r).Mongo.Collection("posts")`.
+<!-- @lgs-end -->
+<!-- @lgs-if ssr -->
+- Pages render on the server first (`INERTIA_SSR=true`). The Go app asks the Node SSR server at `INERTIA_SSR_URL` (default `http://127.0.0.1:13714`) for each first page load, and `npm run dev` renders through Vite. When the SSR server does not answer, the page renders in the browser and the error goes to the log. Keep browser-only code (`window`, `localStorage`, `document`) in `onMount`/`$effect` or `useEffect`, and call `inertia.WithoutSSR(r)` in a handler whose page cannot render on the server.
+<!-- @lgs-end -->
+<!-- @lgs-if ui & !ssr -->
+- Pages render in the browser (`INERTIA_SSR=false`), so production is the Go binary alone. To render on the server later, see the server-side rendering section of the larago docs.
 <!-- @lgs-end -->
 <!-- @lgs-if ui -->
 - Switch the colour preset by changing the theme import in `resources/css/app.css` (loopo, ocean, forest, grape or mono).

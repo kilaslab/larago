@@ -7,7 +7,7 @@ import * as p from '@clack/prompts';
 import { cleanup, generate } from './generate.js';
 import { parseCli, usage } from './args.js';
 import { dropNpmLockfile, installFrontend } from './install.js';
-import { DATABASES, DEFAULTS, FEATURES, FRONTENDS, normalize, PACKAGE_MANAGERS, TEMPLATES, TESTING, THEMES } from './options.js';
+import { DATABASES, DEFAULTS, FEATURES, FRONTENDS, normalize, PACKAGE_MANAGERS, RENDERINGS, TEMPLATES, TESTING, THEMES } from './options.js';
 import { commandsFor, detectPackageManager } from './pm.js';
 import { agentPrompt, commandFor } from './prompt.js';
 import { nextSteps, signIn, verifyCommands } from './steps.js';
@@ -76,6 +76,17 @@ async function ask(cli, prev = {}) {
                   }),
               )
             : DEFAULTS.frontend);
+    const rendering =
+        cli.rendering ??
+        (ui
+            ? cancelled(
+                  await p.select({
+                      message: 'Rendering',
+                      initialValue: initial('rendering') ?? DEFAULTS.rendering,
+                      options: Object.entries(RENDERINGS).map(([value, label]) => ({ value, label: label.split(': ')[0], hint: label.split(': ')[1] })),
+                  }),
+              )
+            : DEFAULTS.rendering);
     const databases =
         cli.databases ??
         cancelled(
@@ -146,7 +157,7 @@ async function ask(cli, prev = {}) {
         (gitAvailable(directory)
             ? cancelled(await p.confirm({ message: 'Initialise a git repository?', initialValue: prev.git ?? true }))
             : false);
-    return { directory, template, frontend, databases, theme, features, testing, packageManager, install, git };
+    return { directory, template, frontend, rendering, databases, theme, features, testing, packageManager, install, git };
 }
 
 // wizard asks, shows the answers and lets the person create, go back or stop.
@@ -193,6 +204,7 @@ function summaryLines(opts, answers) {
     if (opts.template !== 'api') {
         lines.push(
             `Frontend     ${opts.frontend}`,
+            `Rendering    ${opts.rendering}`,
             `Theme        ${opts.theme}`,
             `Features     ${opts.features.join(', ') || 'none'}`,
             `Testing      ${opts.testing.join(', ') || 'none'}`,
@@ -219,7 +231,7 @@ export async function main(argv) {
     // pnpm create and bun create pass themselves on in npm_config_user_agent.
     cli.detectedPackageManager = detectPackageManager(process.env.npm_config_user_agent);
     if (cli.printPrompt) {
-        const given = cli.template || cli.frontend || cli.databases || cli.features || cli.testing || cli.theme || cli.packageManager;
+        const given = cli.template || cli.frontend || cli.rendering || cli.databases || cli.features || cli.testing || cli.theme || cli.packageManager;
         try {
             console.log(agentPrompt(given ? normalize({ ...cli, packageManager: cli.packageManager ?? cli.detectedPackageManager }) : null, cli.directory));
         } catch (error) {
@@ -252,7 +264,7 @@ export async function main(argv) {
     const name = basename(target);
     const features = opts.features.length ? `, ${opts.features.join(' + ')}` : '';
     const testing = `, tests: ${opts.testing.join(' + ') || 'none'}`;
-    const summary = `${opts.template}, ${opts.databases.join(' + ')}${opts.template === 'api' ? '' : `, ${opts.frontend}, ${opts.theme}, ${opts.packageManager}${features}${testing}`}`;
+    const summary = `${opts.template}, ${opts.databases.join(' + ')}${opts.template === 'api' ? '' : `, ${opts.frontend} (${opts.rendering}), ${opts.theme}, ${opts.packageManager}${features}${testing}`}`;
 
     if (cli.dryRun) return dryRun({ cli, opts, target, name, summary, directory: choices.directory, interactive });
 
@@ -350,7 +362,7 @@ function dryRun({ cli, opts, target, name, summary, directory, interactive }) {
 // so an agent can carry on without parsing prose.
 function report({ opts, target, name, files, steps, dryRun, done, top }) {
     const { notes, primary, ...options } = opts;
-    if (opts.template === 'api') for (const key of ['frontend', 'theme', 'packageManager', 'features', 'testing']) delete options[key];
+    if (opts.template === 'api') for (const key of ['frontend', 'rendering', 'theme', 'packageManager', 'features', 'testing']) delete options[key];
     return {
         dryRun,
         name,

@@ -34,7 +34,9 @@ export function configureEnv(text, opts, name) {
         env = setEnv(env, 'MONGO_URL', 'mongodb://127.0.0.1:27017');
     }
     if (opts.template === 'api') {
-        env = env.replace(/^INERTIA_SSR=.*\n\n?/m, '').replace(/^VITE_[^\n]*\n/gm, '');
+        env = env.replace(/^# Server-side rendering[^\n]*\n(?:#[^\n]*\n)*INERTIA_SSR=.*\n\n?/m, '').replace(/^VITE_[^\n]*\n/gm, '');
+    } else {
+        env = setEnv(env, 'INERTIA_SSR', opts.rendering === 'csr' ? 'false' : 'true');
     }
     return env;
 }
@@ -82,6 +84,22 @@ export function compose(opts) {
         '',
     ].join('\n');
 }
+
+// The template is written for server-side rendering, the default. These edits
+// give the csr choice its client-only versions: Vite builds no SSR bundle,
+// the image holds the Go binary alone and the tests serve no SSR server. The
+// SSR-only lines themselves sit in // @lgs-if ssr blocks.
+export const CLIENT_RENDERING = {
+    'vite.config.ts': (text) => text.replace(/^( *)inertia\(\),$/m, '$1// Client-side rendering: the browser renders every page.\n$1inertia({ ssr: false }),'),
+    Dockerfile: (text) =>
+        text
+            .replace('npm run build:ssr', 'npm run build')
+            .replace('FROM node:24-alpine AS runtime', 'FROM alpine:3.21 AS runtime')
+            .replace(/^CMD \["sh", "-c", .*\]$/m, 'CMD ["./app"]'),
+    '.github/workflows/ci.yml': (text) => text.replace(/npm run build:ssr/g, 'npm run build'),
+    'playwright.config.ts': (text) => text.replace('command: `go run . migrate:fresh', 'command: `npm run build && go run . migrate:fresh'),
+    'package.json': (text) => dropPackages(text, [], ['build:ssr', 'ssr']),
+};
 
 export function setTheme(css, theme) {
     return css.replace(/@import '\.\/themes\/[\w-]+\.css';/, `@import './themes/${theme}.css';`);

@@ -32,3 +32,9 @@ test('--print-prompt reports a bad option in one line', async () => {
         assert.doesNotMatch(errors[0], /\n/);
     }
 });
+
+test('reads --rendering', () => {
+    assert.equal(parseCli(['-r', 'CSR']).rendering, 'csr');
+    assert.equal(parseCli(['--rendering', 'ssr']).rendering, 'ssr');
+    assert.equal(parseCli([]).rendering, undefined);
+});

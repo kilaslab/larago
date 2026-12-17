@@ -17,6 +17,7 @@ test('fills defaults', () => {
     assert.deepEqual(normalize({}), {
         template: 'dashboard',
         frontend: 'svelte',
+        rendering: 'ssr',
         theme: 'loopo',
         packageManager: 'npm',
         databases: ['sqlite'],
@@ -93,6 +94,7 @@ test('derives marker flags', () => {
         ui: false,
         svelte: false,
         react: false,
+        ssr: false,
         sqlite: false,
         postgres: true,
         mysql: false,

@@ -86,6 +86,8 @@ jobs:
           - react-barebone-sqlite-verification
           - dashboard-sqlite-two-factor
           - react-dashboard-sqlite-all-features
+          - dashboard-sqlite-csr
+          - react-barebone-postgres-csr
     services:
       postgres:
         image: postgres:17-alpine
@@ -135,16 +137,24 @@ jobs:
   # The real installer end to end with each package manager, then the
   # generated Dockerfile builds an image that answers its health check.
   docker:
-    name: docker (${{ matrix.frontend }}, ${{ matrix.pm }})
+    name: docker (${{ matrix.frontend }}, ${{ matrix.pm }}, ${{ matrix.rendering }})
     runs-on: ubuntu-latest
     strategy:
       fail-fast: false
       matrix:
         frontend: [svelte]
         pm: [npm, pnpm, bun]
+        rendering: [ssr]
         include:
           - frontend: react
             pm: npm
+            rendering: ssr
+          - frontend: svelte
+            pm: npm
+            rendering: csr
+          - frontend: react
+            pm: npm
+            rendering: csr
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -160,7 +170,7 @@ jobs:
       - run: npm ci
         working-directory: cli
       - name: Create a project with ${{ matrix.pm }}
-        run: node cli/bin/create-larago.js "$RUNNER_TEMP/app" --template barebone --frontend ${{ matrix.frontend }} --db sqlite --pm ${{ matrix.pm }} --yes --source .
+        run: node cli/bin/create-larago.js "$RUNNER_TEMP/app" --template barebone --frontend ${{ matrix.frontend }} --rendering ${{ matrix.rendering }} --db sqlite --pm ${{ matrix.pm }} --yes --source .
       - name: Check the lockfile
         run: |
           case "${{ matrix.pm }}" in
@@ -173,7 +183,18 @@ jobs:
       - name: Run it
         run: |
           docker run -d --name app -p 8000:8000 -e APP_KEY="$(grep '^APP_KEY=' "$RUNNER_TEMP/app/.env" | cut -d= -f2-)" app
-          for i in $(seq 1 30); do curl -fsS http://127.0.0.1:8000/up && exit 0; sleep 1; done
+          for i in $(seq 1 30); do curl -fsS http://127.0.0.1:8000/up >/dev/null && break; sleep 1; done
+          curl -fsS http://127.0.0.1:8000/up >/dev/null || { docker logs app; exit 1; }
+      - name: Check how the first page load arrives
+        run: |
+          # The SSR server starts beside the app, so give it a moment.
+          for i in $(seq 1 15); do
+            html="$(curl -fsS http://127.0.0.1:8000/login || true)"
+            if grep -q 'Welcome back' <<<"$html"; then rendered=ssr; else rendered=csr; fi
+            [ "$rendered" = "${{ matrix.rendering }}" ] && { echo "ok: $rendered"; exit 0; }
+            sleep 1
+          done
+          echo "expected ${{ matrix.rendering }}, got $rendered"
           docker logs app
           exit 1
 
@@ -205,12 +226,13 @@ jobs:
   # Fill in the forms of a generated dashboard in Chrome: the zod checks run in
   # the browser, the Go errors come back, and each form sends what it should.
   forms:
-    name: forms (${{ matrix.frontend }})
+    name: forms (${{ matrix.frontend }}, ${{ matrix.rendering }})
     runs-on: ubuntu-latest
     strategy:
       fail-fast: false
       matrix:
         frontend: [svelte, react]
+        rendering: [ssr, csr]
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -227,19 +249,26 @@ jobs:
         run: |
           set -euo pipefail
           app="$RUNNER_TEMP/app"
-          node cli/bin/create-larago.js "$app" --template dashboard --frontend ${{ matrix.frontend }} --db sqlite --yes --no-git --source .
+          node cli/bin/create-larago.js "$app" --template dashboard --frontend ${{ matrix.frontend }} --rendering ${{ matrix.rendering }} --db sqlite --yes --no-git --source .
           cd "$app"
           go run . migrate:fresh --seed >/dev/null
-          npm run build >/dev/null
+          if [ "${{ matrix.rendering }}" = ssr ]; then
+            npm run build:ssr >/dev/null
+            nohup node bootstrap/ssr/app.js >storage/ssr.log 2>&1 &
+            for _ in $(seq 1 30); do curl -fsS http://127.0.0.1:13714/health >/dev/null 2>&1 && break; sleep 1; done
+          else
+            npm run build >/dev/null
+          fi
           go build -o storage/forms-app .
           nohup ./storage/forms-app serve >storage/app.log 2>&1 &
           for _ in $(seq 1 30); do curl -fsS http://127.0.0.1:8000/up >/dev/null 2>&1 && break; sleep 1; done
       - name: Fill in the forms
         env:
           CHROME_PATH: /usr/bin/google-chrome
+          RENDERING: ${{ matrix.rendering }}
         run: |
           cp cli/test/forms.mjs "$RUNNER_TEMP/pw/forms.mjs"
           node "$RUNNER_TEMP/pw/forms.mjs" http://127.0.0.1:8000
       - name: Server log
         if: failure()
-        run: cat "$RUNNER_TEMP/app/storage/app.log"
+        run: cat "$RUNNER_TEMP/app/storage/app.log" "$RUNNER_TEMP/app/storage/ssr.log" 2>/dev/null || true

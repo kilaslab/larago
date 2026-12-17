@@ -49,7 +49,14 @@ export const TESTING = {
     playwright: 'Playwright: end-to-end tests in Chromium against the Go app',
 };
 
-export const DEFAULTS = { template: 'dashboard', frontend: 'svelte', databases: ['sqlite'], theme: 'loopo', packageManager: 'npm', features: [], testing: ['vitest', 'playwright'] };
+// How Inertia pages first reach the browser in the dashboard and barebone
+// templates. Each key is also a template marker flag (// @lgs-if ssr).
+export const RENDERINGS = {
+    ssr: 'Server-side rendering: the first page load arrives as HTML from a Node SSR server, then hydrates',
+    csr: 'Client-side rendering: the browser renders every page; the app stays one Go binary',
+};
+
+export const DEFAULTS = { template: 'dashboard', frontend: 'svelte', rendering: 'ssr', databases: ['sqlite'], theme: 'loopo', packageManager: 'npm', features: [], testing: ['vitest', 'playwright'] };
 
 // normalize checks choices and fills in what the rest of the installer needs.
 export function normalize(choices) {
@@ -58,6 +65,9 @@ export function normalize(choices) {
 
     const frontend = choices.frontend ?? DEFAULTS.frontend;
     if (!(frontend in FRONTENDS)) throw new Error(`Unknown frontend "${frontend}". Pick ${Object.keys(FRONTENDS).join(', ')}.`);
+
+    const rendering = choices.rendering ?? DEFAULTS.rendering;
+    if (!(rendering in RENDERINGS)) throw new Error(`Unknown rendering "${rendering}". Pick ${Object.keys(RENDERINGS).join(', ')}.`);
 
     const theme = choices.theme ?? DEFAULTS.theme;
     if (!(theme in THEMES)) throw new Error(`Unknown theme "${theme}". Pick ${Object.keys(THEMES).join(', ')}.`);
@@ -90,6 +100,9 @@ export function normalize(choices) {
     if (template === 'api' && choices.frontend && choices.frontend !== DEFAULTS.frontend) {
         notes.push(`Ignored --frontend ${choices.frontend}: the api template has no frontend.`);
     }
+    if (template === 'api' && choices.rendering && choices.rendering !== DEFAULTS.rendering) {
+        notes.push(`Ignored --rendering ${choices.rendering}: the api template has no frontend.`);
+    }
     let features = Object.keys(FEATURES).filter((feature) => asked.includes(feature));
     if (template === 'api' && features.length) {
         notes.push(`Ignored --features ${features.join(',')}: the api template has no account pages.`);
@@ -107,10 +120,10 @@ export function normalize(choices) {
     }
     const databases = Object.keys(DATABASES).filter((db) => picked.includes(db));
 
-    return { template, frontend: template === 'api' ? null : frontend, theme, packageManager, databases, features, testing, primary: databases.find((db) => SQL_DATABASES.includes(db)), notes };
+    return { template, frontend: template === 'api' ? null : frontend, rendering: template === 'api' ? null : rendering, theme, packageManager, databases, features, testing, primary: databases.find((db) => SQL_DATABASES.includes(db)), notes };
 }
 
-export function flagsFor({ template, frontend, databases, features = [], testing = [] }) {
+export function flagsFor({ template, frontend, rendering = DEFAULTS.rendering, databases, features = [], testing = [] }) {
     const ui = template !== 'api';
     const flags = {
         dashboard: template === 'dashboard',
@@ -119,6 +132,7 @@ export function flagsFor({ template, frontend, databases, features = [], testing
         ui,
         svelte: ui && frontend !== 'react',
         react: ui && frontend === 'react',
+        ssr: ui && rendering !== 'csr',
     };
     for (const db of Object.keys(DATABASES)) flags[db] = databases.includes(db);
     for (const feature of Object.keys(FEATURES)) flags[feature] = ui && features.includes(feature);
