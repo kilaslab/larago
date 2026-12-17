@@ -1,0 +1,73 @@
+{{template "layouts.base" .}}
+
+{{define "body"}}
+<div class="flex min-h-screen flex-col bg-fu-page text-fu-ink">
+    <header class="sticky top-0 z-40 border-b border-fu-line bg-fu-page/90 backdrop-blur">
+        <div class="mx-auto flex h-14 w-full max-w-6xl items-center gap-6 px-4 sm:px-6">
+            {{template "components.logo"}}
+
+            <nav class="flex items-center gap-1 text-[13px] font-medium" aria-label="Main">
+                <a href="{{route "dashboard"}}" data-nav="/dashboard" class="rounded-fu-md px-2.5 py-1.5 text-fu-muted transition-colors hover:bg-fu-hover hover:text-fu-body aria-[current=page]:bg-fu-selected aria-[current=page]:text-fu-ink">Dashboard</a>
+            </nav>
+
+            <div class="ml-auto flex items-center gap-2">
+                <button type="button" data-theme-toggle class="btn btn-ghost size-9 px-0 text-fu-muted" aria-label="Toggle dark mode" title="Toggle dark mode">
+                    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="size-4 dark:hidden" aria-hidden="true"><path d="M20.985 12.486a9 9 0 1 1-9.473-9.472c.405-.022.617.46.402.803a6 6 0 0 0 8.268 8.268c.344-.215.825-.004.803.401"/></svg>
+                    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="hidden size-4 dark:block" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2"/><path d="M12 20v2"/><path d="m4.93 4.93 1.41 1.41"/><path d="m17.66 17.66 1.41 1.41"/><path d="M2 12h2"/><path d="M20 12h2"/><path d="m6.34 17.66-1.41 1.41"/><path d="m19.07 4.93-1.41 1.41"/></svg>
+                </button>
+
+                {{with user}}
+                <details class="relative" data-menu>
+                    <summary class="flex cursor-pointer list-none items-center gap-2 rounded-fu-md px-1.5 py-1 hover:bg-fu-hover [&::-webkit-details-marker]:hidden">
+                        <span class="flex size-7 items-center justify-center rounded-full bg-fu-accent-soft text-fu-accent-text"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="size-4" aria-hidden="true"><circle cx="12" cy="8" r="5"/><path d="M20 21a8 8 0 0 0-16 0"/></svg></span>
+                        <span class="hidden text-[13px] font-medium sm:block">{{.Name}}</span>
+                    </summary>
+                    <div class="absolute right-0 mt-2 w-56 rounded-fu-lg border border-fu-line bg-fu-surface p-1.5 shadow-fu-overlay">
+                        <div class="px-2.5 py-2">
+                            <p class="truncate text-[13px] font-medium">{{.Name}}</p>
+                            <p class="truncate text-xs text-fu-muted">{{.Email}}</p>
+                        </div>
+                        <div class="my-1 h-px bg-fu-line"></div>
+                        <a href="{{route "profile.show"}}" class="flex h-8 items-center rounded-fu-sm px-2.5 text-[13px] hover:bg-fu-hover">Profile</a>
+                        <form method="POST" action="{{route "logout"}}">
+                            {{csrfField}}
+                            <button type="submit" class="flex h-8 w-full items-center rounded-fu-sm px-2.5 text-left text-[13px] hover:bg-fu-hover">Log out</button>
+                        </form>
+                    </div>
+                </details>
+                {{end}}
+            </div>
+        </div>
+    </header>
+
+    <main class="mx-auto w-full max-w-6xl flex-1 px-4 py-8 sm:px-6">
+        {{block "content" .}}{{end}}
+    </main>
+
+    {{with session "toast"}}
+        <div role="status" data-toast class="fixed right-4 bottom-4 z-50 max-w-sm rounded-fu-md border border-fu-line bg-fu-surface px-4 py-3 text-sm font-medium shadow-fu-overlay transition-opacity duration-300">{{.}}</div>
+    {{end}}
+</div>
+
+<script nonce="{{cspNonce}}">
+    // The only script the views need: the theme toggle, the current page in
+    // the menu, closing the user menu, and fading the toast out.
+    document.querySelector('[data-theme-toggle]')?.addEventListener('click', function () {
+        var dark = document.documentElement.classList.toggle('dark');
+        localStorage.setItem('appearance', dark ? 'dark' : 'light');
+    });
+    document.querySelectorAll('[data-nav]').forEach(function (link) {
+        if (location.pathname.indexOf(link.dataset.nav) === 0) link.setAttribute('aria-current', 'page');
+    });
+    document.addEventListener('click', function (event) {
+        document.querySelectorAll('[data-menu][open]').forEach(function (menu) {
+            if (!menu.contains(event.target)) menu.removeAttribute('open');
+        });
+    });
+    var toast = document.querySelector('[data-toast]');
+    if (toast) {
+        setTimeout(function () { toast.style.opacity = '0'; }, 4000);
+        setTimeout(function () { toast.remove(); }, 4400);
+    }
+</script>
+{{end}}

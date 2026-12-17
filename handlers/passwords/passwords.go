@@ -4,7 +4,7 @@ package passwords
 import (
 	"go.laravel.com/auth"
 	"go.laravel.com/hash"
-	"go.laravel.com/inertia"
+	"go.laravel.com/inertia" // @lgs !views
 	"go.laravel.com/validation"
 	"go.laravel.com/validation/rule"
 	"go.laravel.com/web"
@@ -43,7 +43,7 @@ func Update(r *web.Request) *web.Response {
 		return web.Fail(err)
 	}
 
-	inertia.Flash(r, "toast", "Password updated. Your other browser sessions have been logged out.")
+	inertia.Flash(r, "toast", "Password updated. Your other browser sessions have been logged out.") // @lgs-swap views: r.Session().Flash("toast", "Password updated. Your other browser sessions have been logged out.")
 
 	return web.Back()
 }

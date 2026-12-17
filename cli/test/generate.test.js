@@ -8,6 +8,7 @@ import { pruneLockfile } from '../src/files.js';
 import { generate } from '../src/generate.js';
 import { normalize } from '../src/options.js';
 import { agentPrompt, commandFor } from '../src/prompt.js';
+import { verifyCommands } from '../src/steps.js';
 
 function make(choices) {
     const root = mkdtempSync(join(tmpdir(), 'lgs-gen-'));
@@ -86,7 +87,7 @@ test('the agent prompt carries the exact command', () => {
     assert.equal(commandFor(opts, 'acme'), 'npx create-larago@latest acme --template barebone --db postgres --theme mono --yes');
     assert.match(agentPrompt(opts, 'acme'), /--template barebone --db postgres --theme mono --yes/);
     assert.match(agentPrompt(opts, 'acme'), /npm run check and npm run build/);
-    assert.match(agentPrompt(null), /Ask me these seven questions/);
+    assert.match(agentPrompt(null), /Ask me these eight questions/);
 });
 
 test('the command carries --frontend react', () => {
@@ -175,7 +176,7 @@ for (const [pm, lockfile] of [['pnpm', 'pnpm-lock.yaml'], ['bun', 'bun.lock']]) 
             // Both jobs set up the package manager.
             assert.equal(ci.match(pm === 'pnpm' ? /pnpm\/action-setup@v4/g : /oven-sh\/setup-bun@v2/g).length, 2);
             assert.doesNotMatch(ci, /npm test|cache: npm/);
-            assert.match(app.read('playwright.config.ts'), new RegExp(`command: \`${pm} run build && go run`));
+            assert.match(app.read('playwright.config.ts'), new RegExp(`command: '${pm} run build:ssr && node bootstrap/ssr/app.js'`));
             assert.match(app.read('docs/installation.md'), new RegExp(`\\| ${pm === 'pnpm' ? 'pnpm' : 'Bun'} \\|`));
             // The lockfile is converted at install time, so the template's npm one is still here.
             assert.ok(app.has('package-lock.json'));
@@ -450,7 +451,7 @@ test('the command and prompt carry the features', () => {
     assert.match(agentPrompt(opts, 'acme'), /--features verification --yes/);
     assert.doesNotMatch(commandFor(normalize({}), 'acme'), /features/);
     assert.doesNotMatch(commandFor(normalize({ template: 'api', features: ['verification'] }), 'acme'), /features/);
-    assert.match(agentPrompt(null), /5\. Account features for the UI, any mix or none: verification \(/);
+    assert.match(agentPrompt(null), /6\. Account features for dashboard and barebone, any mix or none: verification \(/);
     assert.match(agentPrompt(null), /--features <list>/);
 });
 
@@ -459,8 +460,8 @@ test('the command and prompt carry the testing tools', () => {
     assert.match(commandFor(normalize({ testing: ['vitest'] }), 'acme'), / --testing vitest --yes$/);
     assert.match(commandFor(normalize({ features: ['verification'], testing: [] }), 'acme'), / --features verification --testing none --yes$/);
     assert.doesNotMatch(commandFor(normalize({ template: 'api', testing: ['vitest'] }), 'acme'), /testing/);
-    assert.match(agentPrompt(null), /6\. Testing for the UI, any mix or none: vitest \(/);
-    assert.match(agentPrompt(null), /7\. Package manager/);
+    assert.match(agentPrompt(null), /7\. Testing for dashboard and barebone, any mix or none: vitest \(/);
+    assert.match(agentPrompt(null), /8\. Package manager/);
     assert.match(agentPrompt(null), /--testing <list>/);
 });
 
@@ -582,4 +583,140 @@ test('pruneLockfile drops packages that nothing else needs', () => {
     // The optional peer yaml is not installed, so it resolves to nothing; nested was only vitest's.
     assert.deepEqual(Object.keys(pruned.packages), ['', 'node_modules/vite', 'node_modules/shared']);
     assert.equal(pruneLockfile(JSON.stringify(lock, null, 4), []).split('\n')[1], '    "name": "app",');
+});
+
+test('ssr, the default, renders pages on the server', () => {
+    for (const frontend of ['svelte', 'react']) {
+        const app = make({ template: 'barebone', frontend, databases: ['sqlite'] });
+        try {
+            assert.match(app.read('.env.example'), /^INERTIA_SSR=true$/m);
+            const vite = app.read('vite.config.ts');
+            assert.match(vite, /^ {8}inertia\(\),$/m);
+            assert.match(vite, /ssr: \{ noExternal: true \}/);
+            const pkg = JSON.parse(app.read('package.json'));
+            assert.equal(pkg.scripts['build:ssr'], 'vite build && vite build --ssr');
+            assert.equal(pkg.scripts.ssr, 'node bootstrap/ssr/app.js');
+            const docker = app.read('Dockerfile');
+            assert.match(docker, /RUN rm -f public\/hot && npm run build:ssr/);
+            assert.match(docker, /FROM node:24-alpine AS runtime/);
+            assert.match(docker, /COPY --from=frontend-builder \/app\/bootstrap\/ssr \/app\/bootstrap\/ssr/);
+            assert.match(docker, /^ENV INERTIA_SSR=true$/m);
+            assert.match(docker, /^CMD \["sh", "-c", "node bootstrap\/ssr\/app\.js & exec \.\/app"\]$/m);
+            assert.match(app.read('.github/workflows/ci.yml'), /- run: npm run build:ssr/);
+            const playwright = app.read('playwright.config.ts');
+            assert.match(playwright, /command: 'npm run build:ssr && node bootstrap\/ssr\/app\.js'/);
+            assert.match(playwright, /INERTIA_SSR: 'true',/);
+            const spec = app.read('tests/e2e/rendering.spec.ts');
+            assert.match(spec, /arrives rendered from the server/);
+            assert.doesNotMatch(spec, /rendered in the browser'|test\.skip/);
+            assert.match(app.read('README.md'), /\| Rendering \| Server-side rendering \|/);
+        } finally {
+            app.done();
+        }
+    }
+});
+
+test('csr keeps the app one Go binary', () => {
+    for (const frontend of ['svelte', 'react']) {
+        const app = make({ template: 'dashboard', frontend, rendering: 'csr', databases: ['sqlite'] });
+        try {
+            assert.match(app.read('.env.example'), /^INERTIA_SSR=false$/m);
+            const vite = app.read('vite.config.ts');
+            assert.match(vite, /^ {8}inertia\(\{ ssr: false \}\),$/m);
+            assert.doesNotMatch(vite, /noExternal|build:ssr/);
+            const pkg = JSON.parse(app.read('package.json'));
+            assert.equal(pkg.scripts['build:ssr'], undefined);
+            assert.equal(pkg.scripts.ssr, undefined);
+            const docker = app.read('Dockerfile');
+            assert.match(docker, /RUN rm -f public\/hot && npm run build$/m);
+            assert.match(docker, /FROM alpine:3\.21 AS runtime/);
+            assert.doesNotMatch(docker, /node:24-alpine AS runtime|bootstrap\/ssr|INERTIA_SSR/);
+            assert.match(docker, /^CMD \["\.\/app"\]$/m);
+            const ci = app.read('.github/workflows/ci.yml');
+            assert.match(ci, /- run: npm run build\n/);
+            assert.doesNotMatch(ci, /build:ssr/);
+            const playwright = app.read('playwright.config.ts');
+            assert.match(playwright, /command: `npm run build && go run \. migrate:fresh/);
+            assert.doesNotMatch(playwright, /13714|ssr/i);
+            const spec = app.read('tests/e2e/rendering.spec.ts');
+            assert.match(spec, /is rendered in the browser/);
+            assert.doesNotMatch(spec, /from the server|test\.skip/);
+            assert.match(app.read('README.md'), /\| Rendering \| Client-side rendering \|/);
+            assert.match(app.read('README.md'), /INERTIA_SSR=false/);
+        } finally {
+            app.done();
+        }
+    }
+});
+
+test('the api template has no rendering choice', () => {
+    const app = make({ template: 'api', rendering: 'csr', databases: ['sqlite'] });
+    try {
+        assert.doesNotMatch(app.read('.env.example'), /INERTIA_SSR|Server-side rendering/);
+        const docker = app.read('Dockerfile');
+        assert.match(docker, /FROM alpine:3\.21 AS runtime/);
+        assert.match(docker, /^CMD \["\.\/app"\]$/m);
+        assert.doesNotMatch(docker, /node|ssr/i);
+    } finally {
+        app.done();
+    }
+    assert.deepEqual(normalize({ template: 'api', rendering: 'csr' }).notes, ['Ignored --rendering csr: the api template has no frontend.']);
+    assert.equal(normalize({ template: 'api' }).rendering, null);
+    assert.throws(() => normalize({ rendering: 'isr' }), /Unknown rendering "isr"/);
+});
+
+test('the command and prompt carry the rendering', () => {
+    assert.match(commandFor(normalize({ rendering: 'csr' }), 'acme'), / --rendering csr /);
+    assert.doesNotMatch(commandFor(normalize({}), 'acme'), /--rendering/);
+    assert.doesNotMatch(commandFor(normalize({ template: 'api', rendering: 'csr' }), 'acme'), /--rendering/);
+    assert.match(agentPrompt(null), /3\. Rendering for dashboard and barebone: ssr \(/);
+});
+
+test('the views template renders Go templates with Tailwind and no JavaScript framework', () => {
+    const app = make({ template: 'views', databases: ['sqlite'], theme: 'forest', frontend: 'react', features: ['verification'] });
+    try {
+        for (const view of ['layouts/base.html', 'layouts/auth.html', 'layouts/app.html', 'auth/login.html', 'auth/register.html', 'auth/forgot-password.html', 'auth/reset-password.html', 'dashboard.html', 'profile/show.html'])
+            assert.ok(app.has(`resources/views/${view}`), view);
+        assert.ok(!app.has('resources/views/app.html'));
+        assert.ok(!app.has('resources/js'));
+        for (const file of ['tsconfig.json', 'eslint.config.js', 'components.json', 'playwright.config.ts', 'vitest.config.ts', 'bootstrap/ssr']) assert.ok(!app.has(file), file);
+        for (const dir of ['handlers/users', 'handlers/sidebarmenus', 'handlers/apitokens', 'handlers/twofactor']) assert.ok(!app.has(dir), dir);
+        const pkg = JSON.parse(app.read('package.json'));
+        assert.equal(pkg.name, 'acme');
+        assert.deepEqual(Object.keys(pkg.scripts).sort(), ['build', 'dev', 'dev:queue', 'dev:server', 'dev:vite']);
+        assert.doesNotMatch(JSON.stringify(pkg), /svelte|react|inertia|eslint|vitest|playwright/i);
+        assert.match(app.read('resources/css/app.css'), /themes\/forest\.css/);
+        assert.match(app.read('vite.config.ts'), /input: \['resources\/css\/app\.css'\]/);
+        const boot = app.read('bootstrap/app.go');
+        assert.doesNotMatch(boot, /inertia|@lgs/);
+        assert.match(boot, /auth\.Session/);
+        assert.match(app.read('handlers/sessions/sessions.go'), /web\.View\("auth\.login", nil\)/);
+        assert.doesNotMatch(app.read('handlers/sessions/sessions.go'), /inertia/);
+        assert.match(app.read('handlers/profile/show.go'), /web\.View\("profile\.show", ShowPage\{/);
+        assert.match(app.read('tests/feature/dashboard_test.go'), /AssertViewIs\("dashboard"\)/);
+        assert.doesNotMatch(app.read('.env.example'), /INERTIA_SSR/);
+        assert.match(app.read('.env.example'), /^VITE_/m);
+        const docker = app.read('Dockerfile');
+        assert.match(docker, /RUN rm -f public\/hot && npm run build$/m);
+        assert.match(docker, /FROM alpine:3\.21 AS runtime/);
+        assert.match(docker, /^COPY vite\.config\.ts \.\/$/m);
+        assert.doesNotMatch(docker, /bootstrap\/ssr|INERTIA_SSR|svelte/);
+        const ci = app.read('.github/workflows/ci.yml');
+        assert.doesNotMatch(ci, /npm run check|build:ssr|playwright|vitest/);
+        assert.match(ci, /- run: npm run build\n/);
+        assert.doesNotMatch(app.read('skills-lock.json'), /svelte|shadcn|inertia/i);
+        for (const file of ['README.md', 'AGENTS.md', 'Dockerfile', '.env.example', 'vite.config.ts']) assert.doesNotMatch(app.read(file), /@lgs/, file);
+    } finally {
+        app.done();
+    }
+});
+
+test('the command and prompt for the views template skip the frontend choices', () => {
+    const opts = normalize({ template: 'views', theme: 'forest', packageManager: 'pnpm', testing: [] });
+    const command = commandFor(opts, 'acme');
+    assert.equal(command, 'pnpm dlx create-larago@latest acme --template views --db sqlite --theme forest --pm pnpm --yes');
+    assert.match(agentPrompt(opts, 'acme'), /pnpm run build\./);
+    assert.doesNotMatch(agentPrompt(opts, 'acme'), /run check/);
+    assert.deepEqual(verifyCommands(opts), ['go vet ./...', 'go test ./...', 'pnpm run build']);
+    assert.match(agentPrompt(null), /skip --frontend, --rendering, --features and --testing for the views template/);
 });

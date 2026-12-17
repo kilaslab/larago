@@ -34,6 +34,10 @@ export const CASES = {
     'react-barebone-sqlite-verification': { template: 'barebone', frontend: 'react', databases: ['sqlite'], theme: 'ocean', features: ['verification'] },
     'dashboard-sqlite-two-factor': { template: 'dashboard', databases: ['sqlite'], theme: 'grape', features: ['two-factor', 'api-tokens', 'terms'] },
     'react-dashboard-sqlite-all-features': { template: 'dashboard', frontend: 'react', databases: ['sqlite'], theme: 'loopo', features: ['verification', 'two-factor', 'api-tokens', 'terms'] },
+    'dashboard-sqlite-csr': { template: 'dashboard', rendering: 'csr', databases: ['sqlite'], theme: 'loopo' },
+    'react-barebone-postgres-csr': { template: 'barebone', frontend: 'react', rendering: 'csr', databases: ['postgres'], theme: 'ocean' },
+    'views-sqlite': { template: 'views', databases: ['sqlite'], theme: 'loopo' },
+    'pnpm-views-postgres-redis': { template: 'views', databases: ['postgres', 'redis'], theme: 'forest', packageManager: 'pnpm' },
 };
 
 // Root users, because tests create a database per test process.
@@ -86,7 +90,8 @@ function smoke(name, choices) {
         if (existsSync(join(target, 'package.json'))) {
             const pm = opts.packageManager;
             const [run, ...runArgs] = commandsFor(pm).run.split(' ');
-            if (pm === 'npm' && process.env.SMOKE_NODE_MODULES) symlinkSync(process.env.SMOKE_NODE_MODULES, join(target, 'node_modules'));
+            // The views template has its own, much smaller package set.
+            if (pm === 'npm' && process.env.SMOKE_NODE_MODULES && opts.template !== 'views') symlinkSync(process.env.SMOKE_NODE_MODULES, join(target, 'node_modules'));
             else if (pm === 'npm') sh('npm', ['ci', '--no-audit', '--no-fund'], target);
             else {
                 // The same steps the installer runs, then the lockfile must hold.
@@ -98,9 +103,12 @@ function smoke(name, choices) {
                 sh(cmd, args, target);
                 if (!readFileSync(join(target, 'package.json'), 'utf8').includes(`${pm} run dev:server`)) throw new Error(`package.json scripts do not use ${pm}`);
             }
-            sh(run, [...runArgs, 'lint'], target);
-            sh(run, [...runArgs, 'check'], target);
-            sh(run, [...runArgs, 'build'], target);
+            // The views template has no TypeScript, so no lint or check scripts.
+            if (opts.template !== 'views') {
+                sh(run, [...runArgs, 'lint'], target);
+                sh(run, [...runArgs, 'check'], target);
+            }
+            sh(run, [...runArgs, opts.rendering === 'ssr' ? 'build:ssr' : 'build'], target);
         }
         console.log(`ok ${name}`);
     } finally {

@@ -29,6 +29,8 @@ The [home page](../../#configure) builds the same prompt in the browser.
 | `.agents/skills/inertia-frontend`, `svelte-core-bestpractices`, `svelte-code-writer`, `shadcn-svelte` | Frontend topics for Svelte projects: pages, forms with zod + Inertia `useForm`, shadcn-svelte. |
 | `.agents/skills/inertia-frontend`, `shadcn` | Frontend topics for React projects: pages, forms with react-hook-form + zod, shadcn/ui. |
 
+Views projects get only the backend skills; their `AGENTS.md` explains the layouts, components and helpers in `resources/views`.
+
 The text of `AGENTS.md` matches your template and frontend, so an API project's agent never reads about Svelte, and a React project's agent never reads about runes.
 
 ## A working loop that stays cheap
@@ -38,7 +40,7 @@ Agents spend most of their tokens reading code to find out where things go and t
 1. **Plan in one message.** Ask for a plan that names the files it will touch, and correct it before any code is written.
 2. **Point at the skill.** "Add a billing page, follow the inertia-frontend and database-and-models skills" beats "add billing".
 3. **One feature per change.** Small diffs are easier to review and roll back.
-4. **Verify every time.** `go vet ./...`, `go test ./...`, then `npm run check` and `npm run build` for UI templates (your package manager's `run`). The installer prints these under `verify` with `--json`.
+4. **Verify every time.** `go vet ./...`, `go test ./...`, then `npm run check` and `npm run build` for dashboard and barebone, or only `npm run build` for views (your package manager's `run`). The installer prints these under `verify` with `--json`.
 5. **No guessing framework APIs.** Laravel for Go is not PHP Laravel. The `writing-laravel-go-apps` skill tells the agent to read the docs for the installed version in the Go module cache.
 6. **Sign in as the seeded user** (`test@example.com` / `password`) to check UI changes in the browser.
 

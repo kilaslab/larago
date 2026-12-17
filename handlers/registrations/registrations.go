@@ -6,7 +6,7 @@ import (
 	"go.laravel.com/auth"
 	"go.laravel.com/hash"
 	"go.laravel.com/head"
-	"go.laravel.com/inertia"
+	"go.laravel.com/inertia" // @lgs !views
 	"go.laravel.com/model"
 	"go.laravel.com/validation"
 	"go.laravel.com/validation/rule"
@@ -34,7 +34,7 @@ func (f *RegisterForm) Rules() validation.Rules {
 func Create(r *web.Request) *web.Response {
 	head.Merge(r, head.Head{Title: "Create account"})
 
-	return inertia.Render("auth/register")
+	return inertia.Render("auth/register") // @lgs-swap views: return web.View("auth.register", nil)
 }
 
 func Store(r *web.Request) *web.Response {
@@ -76,7 +76,7 @@ func Store(r *web.Request) *web.Response {
 	}
 	// @lgs-end
 
-	inertia.Flash(r, "toast", "Welcome! Your account has been created.")
+	inertia.Flash(r, "toast", "Welcome! Your account has been created.") // @lgs-swap views: r.Session().Flash("toast", "Welcome! Your account has been created.")
 
 	return web.RedirectRoute("dashboard")
 }

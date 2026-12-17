@@ -60,10 +60,10 @@ func TestTheProfilePageNeedsALogin(t *testing.T) {
 	signIn(t, client, &user, false)
 	client.Get("/user/profile").
 		AssertOK().
-		AssertInertia("profile/show").
-		AssertProp("auth.user.email", user.Email).
-		AssertProp("sessions", nil).
-		AssertPropMissing("auth.user.password")
+		AssertInertia("profile/show").             // @lgs-swap views: AssertViewIs("profile.show").
+		AssertProp("auth.user.email", user.Email). // @lgs-swap views: AssertViewHas("User.Email", user.Email).
+		AssertProp("sessions", nil).               // @lgs-swap views: AssertViewHas("ListsSessions", false).
+		AssertPropMissing("auth.user.password")    // @lgs-swap views: AssertSee(user.Email)
 
 	// The old change-password page sends people to the profile page.
 	client.Get("/change-password").AssertRedirect("/user/profile")
@@ -134,7 +134,7 @@ func TestUsersCanUploadReplaceAndRemoveTheirProfilePhoto(t *testing.T) {
 	}
 	disk.AssertExists(*first.ProfilePhotoPath)
 
-	photoURL := client.Get("/user/profile").Prop[string]("auth.user.profile_photo_url")
+	photoURL := client.Get("/user/profile").Prop[string]("auth.user.profile_photo_url") // @lgs-swap views: photoURL := viewData[string](t, client.Get("/user/profile"), "User.ProfilePhotoURL")
 	link, err := url.Parse(photoURL)
 	if err != nil || link.Path != "/storage/"+*first.ProfilePhotoPath {
 		t.Fatalf("expected the photo at /storage/%s, got %q", *first.ProfilePhotoPath, photoURL)
@@ -159,7 +159,7 @@ func TestUsersCanUploadReplaceAndRemoveTheirProfilePhoto(t *testing.T) {
 		t.Fatal("expected the photo to be removed")
 	}
 	disk.AssertMissing(*second.ProfilePhotoPath)
-	client.Get("/user/profile").AssertPropMissing("auth.user.profile_photo_url")
+	client.Get("/user/profile").AssertPropMissing("auth.user.profile_photo_url") // @lgs-swap views: client.Get("/user/profile").AssertViewHas("User.ProfilePhotoURL", "")
 }
 
 func TestProfilePhotosMustBeSmallImages(t *testing.T) {

@@ -37,10 +37,10 @@ func TestSidebarMenuRelationships(t *testing.T) {
 		menu.SortOrder = 1
 	}))
 
-	if err := model.Attach(ctx, &parentMenu, "user_access_levels", adminLevel); err != nil {
+	if err := model.Attach(ctx, &parentMenu, adminLevel); err != nil {
 		t.Fatalf("attach access level to parent menu: %v", err)
 	}
-	if err := model.Attach(ctx, &childMenu, "user_access_levels", adminLevel); err != nil {
+	if err := model.Attach(ctx, &childMenu, adminLevel); err != nil {
 		t.Fatalf("attach access level to child menu: %v", err)
 	}
 

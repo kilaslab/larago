@@ -4,9 +4,9 @@ import { dirname, join, relative, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 import { applyMarkers, hasMarkers } from './markers.js';
-import { flagsFor, DATABASES, FEATURES, FRONTENDS, TEMPLATES, TESTING, THEMES } from './options.js';
+import { flagsFor, DATABASES, FEATURES, FRONTENDS, RENDERINGS, TEMPLATES, TESTING, THEMES } from './options.js';
 import { FRONTEND_SKILLS, REACT_SOURCE, SVELTE_SKILLS, isRemoved, removals } from './plan.js';
-import { ciFor, compose, configureEnv, dockerfileFor, dropPackages, dropSkills, installGuideFor, pruneLockfile, setPackageName, setTheme } from './files.js';
+import { CLIENT_RENDERING, ciFor, compose, configureEnv, dockerfileFor, dropPackages, dropSkills, installGuideFor, pruneLockfile, setPackageName, setTheme } from './files.js';
 import { rewriteCommands } from './pm.js';
 
 const CLI_ROOT = fileURLToPath(new URL('..', import.meta.url));
@@ -92,7 +92,7 @@ export function generate({ source, target, opts, name }) {
 
     // Whole-file swaps for a template, e.g. the API-only routes/web.go.
     // A frontend-specific overlay (barebone-react) wins over the shared one.
-    for (const flag of ['barebone', 'api']) {
+    for (const flag of ['barebone', 'api', 'views']) {
         if (!flags[flag]) continue;
         const react = join(CLI_ROOT, 'overlays', `${flag}-react`);
         const dir = flags.react && existsSync(react) ? react : join(CLI_ROOT, 'overlays', flag);
@@ -105,7 +105,8 @@ export function generate({ source, target, opts, name }) {
     edit(target, 'resources/css/app.css', (text) => setTheme(text, opts.theme));
     edit(target, 'package.json', (text) => setPackageName(text, name));
     dropTestTools(target, flags);
-    if (flags.api) edit(target, 'skills-lock.json', (text) => dropSkills(text, FRONTEND_SKILLS));
+    if (!flags.ssr) for (const [file, change] of Object.entries(CLIENT_RENDERING)) edit(target, file, change);
+    if (flags.api || flags.views) edit(target, 'skills-lock.json', (text) => dropSkills(text, FRONTEND_SKILLS));
     if (flags.react) {
         edit(target, 'skills-lock.json', (text) => dropSkills(text, SVELTE_SKILLS));
         edit(target, 'resources/css/app.css', (text) => text.replace("@import 'shadcn-svelte/tailwind.css';\n", ''));
@@ -177,6 +178,7 @@ export function renderReadme(text, opts, name, flags) {
         frontend: opts.frontend ? FRONTENDS[opts.frontend] : '',
         databases: opts.databases.map((db) => DATABASES[db]).join(', '),
         theme: THEMES[opts.theme],
+        rendering: opts.rendering ? RENDERINGS[opts.rendering].split(':')[0] : '',
         features: (opts.features ?? []).map((feature) => FEATURES[feature].split(':')[0]).join(', ') || 'None',
         testing: (opts.testing ?? []).map((tool) => TESTING[tool].split(':')[0]).join(', ') || 'None',
     };

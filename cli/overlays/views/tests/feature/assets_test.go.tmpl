@@ -1,0 +1,40 @@
+package feature_test
+
+import (
+	"testing"
+	"testing/fstest"
+
+	"go.laravel.com/laraveltest"
+
+	"app/bootstrap"
+	"app/tests"
+)
+
+// No existing test serves public files: this one builds the application
+// with embedded files and a base path without public/, as a deployed binary.
+func TestEmbeddedPublicFilesServeTheBuild(t *testing.T) {
+	files := fstest.MapFS{
+		"build/manifest.json": {Data: []byte(`{
+			"resources/css/app.css": {"file": "assets/app-1.css", "isEntry": true}
+		}`)},
+		"build/assets/app-1.css": {Data: []byte("body{}")},
+		"favicon.ico":            {Data: []byte("icon")},
+	}
+	client := tests.NewWith(t, bootstrap.Options(files), laraveltest.Env(map[string]string{
+		"APP_BASE_PATH": t.TempDir(),
+	}))
+
+	client.Get("/login").
+		AssertOK().
+		AssertSeeHTML(`<link rel="stylesheet" href="/build/assets/app-1.css">`)
+
+	client.Get("/build/assets/app-1.css").
+		AssertOK().
+		AssertSee("body{}").
+		AssertHeader("Cache-Control", "public, max-age=31536000, immutable")
+
+	client.Get("/favicon.ico").
+		AssertOK().
+		AssertSee("icon").
+		AssertHeaderMissing("Cache-Control")
+}

@@ -22,8 +22,8 @@ export interface SidebarMenu {
     created_at: string;
     updated_at: string;
     parent?: SidebarMenu | null;
-    children?: SidebarMenu[];
-    user_access_levels?: UserAccessLevel[];
+    children?: SidebarMenu[] | null;
+    user_access_levels?: UserAccessLevel[] | null;
 }
 
 export interface PaginatedSidebarMenus {

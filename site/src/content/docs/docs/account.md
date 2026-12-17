@@ -3,7 +3,7 @@ title: Account pages
 description: The profile page, password confirmation, browser sessions, account deletion, and optional email verification, two-factor authentication, API tokens, and terms and privacy pages.
 ---
 
-The `dashboard` and `barebone` templates come with a profile page at `/user/profile`, linked from the user menu. The `api` template has none.
+The `dashboard`, `barebone` and `views` templates come with a profile page at `/user/profile`, linked from the user menu. The `api` template has none. The optional features below (`--features`) and the password confirmation dialog are in `dashboard` and `barebone` only for now; the views template keeps the confirmation routes for your own pages.
 
 ## Profile page
 

@@ -11,7 +11,7 @@ import (
 	"go.laravel.com/config"
 	"go.laravel.com/date"
 	"go.laravel.com/db"
-	"go.laravel.com/inertia"
+	"go.laravel.com/inertia" // @lgs !views
 	"go.laravel.com/validation"
 	"go.laravel.com/validation/rule"
 	"go.laravel.com/web"
@@ -73,7 +73,7 @@ func Destroy(r *web.Request) *web.Response {
 		return web.Fail(err)
 	}
 
-	inertia.Flash(r, "toast", "You're logged out of your other browser sessions and apps.")
+	inertia.Flash(r, "toast", "You're logged out of your other browser sessions and apps.") // @lgs-swap views: r.Session().Flash("toast", "You're logged out of your other browser sessions and apps.")
 
 	return web.Back()
 }

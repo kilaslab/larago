@@ -8,7 +8,7 @@ import (
 	"go.laravel.com/auth"
 	"go.laravel.com/crypt" // @lgs two-factor
 	"go.laravel.com/mail"
-	"go.laravel.com/model"   // @lgs dashboard
+	"go.laravel.com/model"
 	"go.laravel.com/storage" // @lgs ui
 )
 
@@ -20,6 +20,8 @@ const ProfilePhotoDisk = "public"
 // @lgs-end
 
 type User struct {
+	model.Model
+
 	ID                int64      `json:"id"`
 	UserAccessLevelID *int64     `json:"user_access_level_id"` // @lgs dashboard
 	Name              string     `json:"name"`

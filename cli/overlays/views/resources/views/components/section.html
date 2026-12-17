@@ -1,0 +1,9 @@
+{{/* A titled card on the profile page. Pass Title, Description and Content
+     (a block rendered with render). */}}
+<section class="grid gap-x-10 gap-y-4 border-b border-fu-line py-8 first:pt-0 last:border-b-0 md:grid-cols-[minmax(0,1fr)_minmax(0,2fr)]">
+    <div>
+        <h2 class="text-[15px] font-medium">{{.Title}}</h2>
+        <p class="mt-1 text-sm text-fu-muted">{{.Description}}</p>
+    </div>
+    <div class="card p-5 sm:p-6">{{.Content}}</div>
+</section>

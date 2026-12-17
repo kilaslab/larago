@@ -35,7 +35,7 @@ func TestUsersCanLogInAndLogOut(t *testing.T) {
 	client := tests.New(t)
 	user := client.Create(factories.User)
 
-	client.Get("/login").AssertOK().AssertInertia("auth/login").AssertTitle("Sign in · Laravel")
+	client.Get("/login").AssertOK().AssertInertia("auth/login").AssertTitle("Sign in · Laravel") // @lgs-swap views: client.Get("/login").AssertOK().AssertViewIs("auth.login").AssertTitle("Sign in · Laravel")
 
 	client.Post("/login", url.Values{
 		"email":    {user.Email},
@@ -52,8 +52,8 @@ func TestUsersCanLogInAndLogOut(t *testing.T) {
 
 	client.Get("/dashboard").
 		AssertOK().
-		AssertInertia("dashboard").
-		AssertProp("auth.user.id", user.ID)
+		AssertInertia("dashboard").         // @lgs-swap views: AssertViewIs("dashboard").
+		AssertProp("auth.user.id", user.ID) // @lgs-swap views: AssertSee(user.Name)
 
 	client.Get("/").AssertRedirect("/dashboard")
 	client.Get("/login").AssertRedirect("/dashboard")
@@ -93,7 +93,7 @@ func TestUsersCanRegister(t *testing.T) {
 	}))
 	// @lgs-end
 
-	client.Get("/register").AssertOK().AssertInertia("auth/register")
+	client.Get("/register").AssertOK().AssertInertia("auth/register") // @lgs-swap views: client.Get("/register").AssertOK().AssertViewIs("auth.register")
 
 	client.Post("/register", url.Values{
 		"name":                  {""},
@@ -163,7 +163,7 @@ func TestUsersCanResetTheirPassword(t *testing.T) {
 		t.Fatal(err)
 	}
 
-	client.Get("/forgot-password").AssertOK().AssertInertia("auth/forgot-password")
+	client.Get("/forgot-password").AssertOK().AssertInertia("auth/forgot-password") // @lgs-swap views: client.Get("/forgot-password").AssertOK().AssertViewIs("auth.forgot-password")
 
 	client.Post("/forgot-password", url.Values{
 		"email": {user.Email},
@@ -182,9 +182,9 @@ func TestUsersCanResetTheirPassword(t *testing.T) {
 
 	client.Get("/reset-password/"+token+"?email="+url.QueryEscape(user.Email)).
 		AssertOK().
-		AssertInertia("auth/reset-password").
-		AssertProp("valid", true).
-		AssertProp("email", user.Email)
+		AssertInertia("auth/reset-password"). // @lgs-swap views: AssertViewIs("auth.reset-password").
+		AssertProp("valid", true).            // @lgs-swap views: AssertViewHas("valid", true).
+		AssertProp("email", user.Email)       // @lgs-swap views: AssertViewHas("email", user.Email)
 
 	client.Post("/reset-password", url.Values{
 		"token":                 {token},

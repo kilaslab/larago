@@ -1,0 +1,25 @@
+{{template "layouts.app" .}}
+
+{{define "content"}}
+{{with user}}
+<div class="flex flex-col gap-1">
+    <h1 class="text-2xl font-medium tracking-[-0.03em]">Dashboard</h1>
+    <p class="text-sm text-fu-muted">Welcome back, {{.Name}}.</p>
+</div>
+{{end}}
+
+<div class="mt-8 grid gap-4 md:grid-cols-3">
+    <section class="card p-5">
+        <p class="text-[13px] font-medium text-fu-muted">Your app</p>
+        <p class="mt-2 text-sm text-fu-body">Pages are Go templates in <code class="font-fu-mono text-xs">resources/views</code>, styled with Tailwind CSS.</p>
+    </section>
+    <section class="card p-5">
+        <p class="text-[13px] font-medium text-fu-muted">Your account</p>
+        <p class="mt-2 text-sm text-fu-body">Change your name, photo and password on your <a href="{{route "profile.show"}}" class="link">profile</a>.</p>
+    </section>
+    <section class="card p-5">
+        <p class="text-[13px] font-medium text-fu-muted">Next step</p>
+        <p class="mt-2 text-sm text-fu-body">Replace this page with the first screen of your product.</p>
+    </section>
+</div>
+{{end}}

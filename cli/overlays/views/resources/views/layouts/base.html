@@ -1,0 +1,22 @@
+<!DOCTYPE html>
+<html lang="en">
+    <head>
+        <meta charset="utf-8">
+        <meta name="viewport" content="width=device-width, initial-scale=1">
+        <link rel="icon" href="/favicon.ico">
+        <script nonce="{{cspNonce}}">
+            // Dark mode follows the system unless the user picked a mode with
+            // the toggle in the header (see layouts.app).
+            (function () {
+                var mode = localStorage.getItem('appearance');
+                var dark = mode === 'dark' || (mode !== 'light' && matchMedia('(prefers-color-scheme: dark)').matches);
+                document.documentElement.classList.toggle('dark', dark);
+            })();
+        </script>
+        {{head}}
+        {{vite "resources/css/app.css"}}
+    </head>
+    <body class="min-h-svh bg-background antialiased">
+        {{block "body" .}}{{end}}
+    </body>
+</html>

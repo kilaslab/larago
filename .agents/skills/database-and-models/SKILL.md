@@ -9,11 +9,13 @@ Consult the installed framework docs (locate via `.agents/skills/writing-laravel
 
 ## Models & Relationships
 
-- Models are plain Go structs in `models/`—do not embed a base type. Add `json` tags on every field, use pointer fields (`*string`, `*time.Time`) for nullable columns, and add `db:",default"` for columns that have database defaults.
+- Models are Go structs in `models/` that embed `model.Model` first, so Laravel tracks the connection that returned the row and which relationships are loaded (`post.RelationLoaded("user")`). `model.Model` adds no columns or JSON fields. Add `json` tags on every field, use pointer fields (`*string`, `*time.Time`) for nullable columns, and add `db:",default"` for columns that have database defaults.
 - Keep each model, its model-specific enums, and its authorization abilities together in `models/<model>.go` (unless the project already uses a separate `policies/` package), ordered top-down as model, then policy functions. Keep model factories in `database/factories/`.
-- Pass a `context.Context` (`r` from handlers, `ctx` from jobs/actions, `client.Context()` from tests) to `model.Create`, `model.Save`, `model.Delete`, and to the methods that run a `model.Query[T]()` (such as `Get`). `model.Query[T]()` takes no context. Pass the request to `model.FromRoute[T]`—for example `model.FromRoute[models.Post](r, "post")` in a handler.
-- Declare relationships with `model` struct tags (`model:"belongs_to"`, `model:"has_many"`, `model:"has_one"`, `model:"belongs_to_many"`) and `json:"...,omitzero"` so unloaded relationships are omitted from JSON.
-- Relationships are never lazy-loaded in Laravel for Go. Eager load what you need with `.With("user", "comments")`, or query them explicitly with `model.Related`.
+- Pass a `context.Context` (`r` from handlers, `ctx` from jobs/actions, `client.Context()` from tests) to `model.Create`, `model.Save`, `model.Delete`, and to the methods that run a `model.Query[T]()` (such as `Get`). `model.Query[T]()` takes no context. Pass the request to `model.FromRoute[T]`—for example `model.FromRoute[models.Post](r)` in a handler. It reads the route parameter named after the model in snake case (`{post}`, `{blog_post}`); pass a name only when the parameter differs, as in `model.FromRoute[models.Post](r, "article")`.
+- Declare relationships with `model` struct tags (`model:"belongs_to"`, `model:"has_many"`, `model:"has_one"`, `model:"belongs_to_many"`) and `json:"...,omitzero"` so unloaded relationships are omitted from JSON. A loaded `belongs_to` or `has_one` with no match is sent as `null`, so type it on the frontend as `T | null`.
+- Relationships are never lazy-loaded in Laravel for Go. Eager load what you need with `.With("user", "comments")`, or query them explicitly with `model.Related`. Constrain an eager load with `WithWhere`, keep only parents that have a match with `WithRequired` / `WithRequiredWhere`, and filter by a relationship with `Has`, `HasWhere`, `OrHasWhere`, `DoesntHaveWhere` and `HasCountWhere`. (`WithQuery`, `WhereHas` and the other `...Query` / `WhereHas...` names are from before v0.4.0.)
+- Relationship writes take the model first and the relationship name last, which you may leave out when the model has one relationship of that type: `model.CreateRelated(r, &user, &post, "posts")`, `model.Associate(&post, &user)`, `Query.WhereBelongsTo(&user)`. `model.Attach(ctx, &menu, levels...)` and `model.Detach` infer the relationship from the models; use `model.AttachTo` / `model.DetachFrom` to name it or to pass IDs. `Sync`, `SyncWith` and `Toggle` still take the name before the IDs.
+- `Latest()` and `Oldest()` sort by `created_at` when you pass no column.
 - Use `WithCount` instead of loading full relationships just to count them, chunk large datasets rather than loading everything into memory, and pair pagination with a deterministic `OrderBy` (adding a unique tie-breaker like `id` when order matters).
 - Never interpolate untrusted input into raw SQL; bind parameters and allow-list any user-chosen sort columns.
 
@@ -21,9 +23,15 @@ Consult the installed framework docs (locate via `.agents/skills/writing-laravel
 // models/post.go
 package models
 
-import "time"
+import (
+	"time"
+
+	"go.laravel.com/model"
+)
 
 type Post struct {
+	model.Model
+
 	ID          int64      `json:"id"`
 	UserID      int64      `json:"user_id"`
 	Title       string     `json:"title"`

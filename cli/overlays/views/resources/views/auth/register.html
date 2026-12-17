@@ -1,0 +1,19 @@
+{{template "layouts.auth" .}}
+
+{{define "heading"}}Create an account{{end}}
+{{define "description"}}Enter your details to get started{{end}}
+
+{{define "content"}}
+<form method="POST" action="{{url "/register"}}" class="flex flex-col gap-5">
+    {{csrfField}}
+
+    {{template "components.field" (dict "Label" "Full name" "Name" "name" "Attrs" (dict "value" (old "name") "required" true "autofocus" true "autocomplete" "name" "placeholder" "Jane Doe"))}}
+    {{template "components.field" (dict "Label" "Email address" "Name" "email" "Attrs" (dict "type" "email" "value" (old "email") "required" true "autocomplete" "username" "placeholder" "you@example.com"))}}
+    {{template "components.field" (dict "Label" "Password" "Name" "password" "Attrs" (dict "type" "password" "required" true "autocomplete" "new-password" "placeholder" "Minimum 8 characters"))}}
+    {{template "components.field" (dict "Label" "Confirm password" "Name" "password_confirmation" "Attrs" (dict "type" "password" "required" true "autocomplete" "new-password" "placeholder" "Re-enter your password"))}}
+
+    <button type="submit" class="btn btn-primary w-full">Create account</button>
+</form>
+{{end}}
+
+{{define "footer"}}Already have an account? <a href="{{route "login"}}" class="link">Sign in</a>{{end}}

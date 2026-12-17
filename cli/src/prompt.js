@@ -1,4 +1,4 @@
-import { DATABASES, DEFAULTS, FEATURES, FRONTENDS, PACKAGE_MANAGERS, TEMPLATES, TESTING, THEMES } from './options.js';
+import { DATABASES, DEFAULTS, FEATURES, FRONTENDS, INERTIA_TEMPLATES, PACKAGE_MANAGERS, RENDERINGS, TEMPLATES, TESTING, THEMES } from './options.js';
 import { commandsFor } from './pm.js';
 
 // commandFor is the non-interactive command for opts, run through the picked
@@ -6,12 +6,14 @@ import { commandsFor } from './pm.js';
 export function commandFor(opts, name) {
     const pm = opts.packageManager ?? 'npm';
     const ui = opts.template !== 'api';
+    const inertia = INERTIA_TEMPLATES.includes(opts.template);
     const parts = [`${commandsFor(ui ? pm : 'npm').exec} create-larago@latest`, name, `--template ${opts.template}`, `--db ${opts.databases.join(',')}`];
-    if (ui && opts.frontend === 'react') parts.push('--frontend react');
+    if (inertia && opts.frontend === 'react') parts.push('--frontend react');
+    if (inertia && opts.rendering === 'csr') parts.push('--rendering csr');
     if (ui) parts.push(`--theme ${opts.theme}`);
-    if (ui && opts.features?.length) parts.push(`--features ${opts.features.join(',')}`);
+    if (inertia && opts.features?.length) parts.push(`--features ${opts.features.join(',')}`);
     const testing = opts.testing ?? DEFAULTS.testing;
-    if (ui && testing.join(',') !== DEFAULTS.testing.join(',')) parts.push(`--testing ${testing.join(',') || 'none'}`);
+    if (inertia && testing.join(',') !== DEFAULTS.testing.join(',')) parts.push(`--testing ${testing.join(',') || 'none'}`);
     if (ui && pm !== 'npm') parts.push(`--pm ${pm}`);
     parts.push('--yes');
     return parts.join(' ');
@@ -24,21 +26,22 @@ export function agentPrompt(opts, name = 'my-saas') {
     const install = opts
         ? `Run this command, then open the new folder (add --json to get the remaining steps as JSON):\n\n    ${commandFor(opts, name)}`
         : [
-              'Ask me these seven questions first, one message, with the defaults marked:',
+              'Ask me these eight questions first, one message, with the defaults marked:',
               `1. Template: ${Object.entries(TEMPLATES).map(([k, v]) => `${k} (${v.split(': ')[1]})`).join('; ')}. Default dashboard.`,
-              `2. Frontend for the UI: ${Object.entries(FRONTENDS).map(([k, v]) => `${k} (${v})`).join('; ')}. Default svelte.`,
-              `3. Databases, any mix: ${Object.keys(DATABASES).join(', ')}. Default sqlite. One SQL database is required.`,
-              `4. Colour preset for the UI: ${Object.keys(THEMES).join(', ')}. Default loopo.`,
-              `5. Account features for the UI, any mix or none: ${Object.entries(FEATURES).map(([k, v]) => `${k} (${v.split(': ')[1]})`).join('; ')}. Default none.`,
-              `6. Testing for the UI, any mix or none: ${Object.entries(TESTING).map(([k, v]) => `${k} (${v.split(': ')[1]})`).join('; ')}. Default both.`,
-              `7. Package manager for the UI: ${Object.keys(PACKAGE_MANAGERS).join(', ')}. Default: the one this project or machine already uses, else npm.`,
+              `2. Frontend for dashboard and barebone: ${Object.entries(FRONTENDS).map(([k, v]) => `${k} (${v})`).join('; ')}. Default svelte.`,
+              `3. Rendering for dashboard and barebone: ${Object.entries(RENDERINGS).map(([k, v]) => `${k} (${v.split(': ')[1]})`).join('; ')}. Default ssr.`,
+              `4. Databases, any mix: ${Object.keys(DATABASES).join(', ')}. Default sqlite. One SQL database is required.`,
+              `5. Colour preset for the UI: ${Object.keys(THEMES).join(', ')}. Default loopo.`,
+              `6. Account features for dashboard and barebone, any mix or none: ${Object.entries(FEATURES).map(([k, v]) => `${k} (${v.split(': ')[1]})`).join('; ')}. Default none.`,
+              `7. Testing for dashboard and barebone, any mix or none: ${Object.entries(TESTING).map(([k, v]) => `${k} (${v.split(': ')[1]})`).join('; ')}. Default both.`,
+              `8. Package manager for the UI: ${Object.keys(PACKAGE_MANAGERS).join(', ')}. Default: the one this project or machine already uses, else npm.`,
               '',
-              'Then run, with my answers (skip --frontend, --theme, --features, --testing and --pm for the api template; --features none and --testing none are fine):',
+              'Then run, with my answers (skip --frontend, --rendering, --features and --testing for the views template, and those plus --theme and --pm for the api template; --features none and --testing none are fine):',
               '',
-              '    npx create-larago@latest <folder> --template <template> --frontend <frontend> --db <list> --theme <theme> --features <list> --testing <list> --pm <package manager> --yes',
+              '    npx create-larago@latest <folder> --template <template> --frontend <frontend> --rendering <rendering> --db <list> --theme <theme> --features <list> --testing <list> --pm <package manager> --yes',
           ].join('\n');
 
-    return `Set up a new SaaS project from the larago starter (Laravel for Go + Inertia + Svelte 5 or React 19, one Go binary).
+    return `Set up a new SaaS project from the larago starter (Laravel for Go with Inertia and Svelte 5 or React 19, server-side rendered or client-only, or with plain Go html/template views).
 
 ${install}
 
@@ -51,7 +54,9 @@ After it finishes:
 }
 
 function checkStep(opts) {
-    if (!opts) return 'the check and build scripts with the package manager I picked (for example pnpm run check, pnpm run build)';
+    if (!opts) return 'the check script if there is one and the build script, with the package manager I picked (for example pnpm run check, pnpm run build)';
     const { run } = commandsFor(opts.packageManager ?? 'npm');
+    // The views template has no type checker, only the Vite build.
+    if (!INERTIA_TEMPLATES.includes(opts.template)) return `${run} build`;
     return `${run} check and ${run} build`;
 }

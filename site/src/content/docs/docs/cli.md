@@ -15,12 +15,13 @@ npx create-larago [directory] [options]
 Run it with no options and it asks, one question at a time, with the defaults selected:
 
 1. Project folder
-2. Template: dashboard, barebone or API only
-3. Frontend: Svelte or React (not asked for API only)
-4. Databases: tick any mix
-5. Colour preset, account features, testing and package manager (not asked for API only)
-6. Install dependencies and set up the database now?
-7. Make a git repository with a first commit?
+2. Template: dashboard, barebone, views or API only
+3. Frontend: Svelte or React (dashboard and barebone only)
+4. Rendering: server-side (the default) or client-side only (dashboard and barebone only)
+5. Databases: tick any mix
+6. Colour preset and package manager (not asked for API only), account features and testing (dashboard and barebone only)
+7. Install dependencies and set up the database now?
+8. Make a git repository with a first commit?
 
 Then it shows a summary. Pick **Create the project**, **Change an answer** to go through the questions again with your answers preselected, or **Cancel**.
 
@@ -30,8 +31,9 @@ Any option you pass is not asked again. `--yes` takes the defaults for everythin
 
 | Option | Values | Default |
 | --- | --- | --- |
-| `-t`, `--template` | `dashboard`, `barebone`, `api` | `dashboard` |
+| `-t`, `--template` | `dashboard`, `barebone`, `views`, `api` | `dashboard` |
 | `-f`, `--frontend` | `svelte`, `react` | `svelte` |
+| `-r`, `--rendering` | `ssr` (pages render on the server first), `csr` (in the browser only, one Go binary) | `ssr` |
 | `-d`, `--db` | comma list of `sqlite`, `postgres`, `mysql`, `mongo`, `redis` | `sqlite` |
 | `--theme` | `loopo`, `ocean`, `forest`, `grape`, `mono` | `loopo` |
 | `--features` | comma list of account features: `verification`, `two-factor`, `api-tokens`, `terms`, or `none` | `none` |
@@ -50,13 +52,13 @@ Any option you pass is not asked again. `--yes` takes the defaults for everythin
 
 - One SQL database is required, because users, sessions, cache tables and migrations live in SQL. If you pick only `mongo` or `redis`, the installer adds SQLite and tells you.
 - With several SQL databases, the first one in the order SQLite, PostgreSQL, MySQL becomes `DATABASE_URL`. The others are in `.env.example` as comments, and their drivers are compiled in, so a switch is a change in `.env` only.
-- `--frontend`, `--theme`, `--features` and `--pm` do nothing for `api`, which has no frontend. Go code is checked by `go vet` and `gofmt` in every template.
-- Every UI project gets the [profile page](../account/). `--features verification` adds email verification `--features two-factor` adds two-factor authentication `--features api-tokens` adds an API tokens page and `--features terms` adds Terms of Service and Privacy Policy pages; a feature left out generates none of its code.
-- Every UI project gets the [profile page](../account/). `--features verification` adds email verification `--features two-factor` adds two-factor authentication and `--features api-tokens` adds an API tokens page; a feature left out generates none of its code.
+- `--frontend`, `--rendering`, `--theme`, `--features`, `--testing` and `--pm` do nothing for `api`, which has no frontend. `--frontend`, `--rendering`, `--features` and `--testing` do nothing for `views`, whose pages are Go templates. The installer says which ones it ignored. Go code is checked by `go vet` and `gofmt` in every template.
+- See [Templates](../templates/#server-side-or-client-side-rendering) for what `--rendering` changes.
+- Every UI project gets the [profile page](../account/). In `dashboard` and `barebone`, `--features verification` adds email verification, `--features two-factor` adds two-factor authentication, `--features api-tokens` adds an API tokens page and `--features terms` adds Terms of Service and Privacy Policy pages; a feature left out generates none of its code.
 
 ## Tests
 
-UI projects get two test tools by default. `--testing` picks them. A tool left out generates none of its config, test files, npm scripts, packages or CI steps.
+Dashboard and barebone projects get two test tools by default. `--testing` picks them. A tool left out generates none of its config, test files, npm scripts, packages or CI steps.
 
 - `vitest`: unit and component tests with Testing Library in jsdom. The tests sit next to the code: the login form test and the `useZodForm` test are examples. Run them with `npm test`. CI runs them too.
 - `playwright`: end-to-end tests in Chromium, in `tests/e2e/`. The example test registers a user, opens the dashboard and signs out. `npm run test:e2e` builds the frontend, migrates a fresh SQLite database (`storage/e2e.sqlite`) and starts the Go app for the tests. Install the browser once with `npx playwright install chromium`. CI runs the tests in a separate job.
@@ -74,7 +76,7 @@ The starter ships npm's `package-lock.json`, which CI tests. For pnpm the instal
 
 ## Lint and format
 
-UI projects lint with ESLint and format with Prettier. Svelte projects add `eslint-plugin-svelte` and `prettier-plugin-svelte` and type-check with svelte-check; React projects add `eslint-plugin-react-hooks` (with the React Compiler rules) and type-check with `tsc`. The scripts are the same in both: `lint`, `format`, `check` (type check, ESLint and the Prettier check) and `check:fix`. CI runs `check`.
+Dashboard and barebone projects lint with ESLint and format with Prettier. Svelte projects add `eslint-plugin-svelte` and `prettier-plugin-svelte` and type-check with svelte-check; React projects add `eslint-plugin-react-hooks` (with the React Compiler rules) and type-check with `tsc`. The scripts are the same in both: `lint`, `format`, `check` (type check, ESLint and the Prettier check) and `check:fix`. CI runs `check`.
 
 We tried Biome and Oxlint too. Both are much faster, but neither covers a whole `.svelte` file yet: Biome's Svelte support is still partial and rejected valid Svelte 5 syntax in this template, Oxlint only reads the `<script>` part, and oxfmt does not format `.svelte`. So there is one setup, the one the Svelte team maintains plugins for.
 
@@ -89,6 +91,12 @@ npx create-larago acme -t barebone -d mysql,mongo --theme forest -y
 
 # The same dashboard in React, with react-hook-form + zod forms and email verification
 npx create-larago acme --template dashboard --frontend react --db postgres --features verification --yes
+
+# Client-side rendering only: production is the Go binary alone, no Node
+npx create-larago acme -t barebone --rendering csr -y
+
+# Go templates and Tailwind, no JavaScript framework
+npx create-larago acme -t views -d postgres -y
 
 # Same dashboard with pnpm, from npx
 npx create-larago acme -t dashboard -d sqlite --pm pnpm -y

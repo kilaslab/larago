@@ -7,7 +7,7 @@ import (
 	"go.laravel.com/auth"
 	"go.laravel.com/config"
 	"go.laravel.com/db"
-	"go.laravel.com/inertia"
+	"go.laravel.com/inertia" // @lgs !views
 	"go.laravel.com/model"
 	"go.laravel.com/storage"
 	"go.laravel.com/validation"
@@ -69,8 +69,8 @@ func Destroy(r *web.Request) *web.Response {
 		}
 	}
 
-	inertia.ClearHistory(r)
-	inertia.Flash(r, "status", "Your account has been deleted.")
+	inertia.ClearHistory(r)                                      // @lgs !views
+	inertia.Flash(r, "status", "Your account has been deleted.") // @lgs-swap views: r.Session().Flash("status", "Your account has been deleted.")
 
 	return web.RedirectRoute("login")
 }
