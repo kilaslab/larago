@@ -199,15 +199,17 @@ jobs:
         run: docker build -t app "$RUNNER_TEMP/app"
       - name: Run it
         run: |
-          docker run -d --name app -p 8000:8000 -e APP_KEY="$(grep '^APP_KEY=' "$RUNNER_TEMP/app/.env" | cut -d= -f2-)" app
+          docker run -d --name app -p 8000:8000 -e APP_URL=http://localhost:8000 -e APP_KEY="$(grep '^APP_KEY=' "$RUNNER_TEMP/app/.env" | cut -d= -f2-)" app
           for i in $(seq 1 30); do curl -fsS http://127.0.0.1:8000/up >/dev/null && break; sleep 1; done
           curl -fsS http://127.0.0.1:8000/up >/dev/null || { docker logs app; exit 1; }
       - name: Check how the first page load arrives
         run: |
           # The SSR server starts beside the app, so give it a moment.
           for i in $(seq 1 15); do
-            html="$(curl -fsS http://127.0.0.1:8000/login || true)"
-            if grep -q 'Welcome back' <<<"$html"; then rendered=ssr; else rendered=csr; fi
+            # Production checks the host against APP_URL (http://localhost:8000).
+            if ! html="$(curl -fsS http://localhost:8000/login)"; then rendered='an error'
+            elif grep -q 'Welcome back' <<<"$html"; then rendered=ssr
+            else rendered=csr; fi
             [ "$rendered" = "${{ matrix.rendering }}" ] && { echo "ok: $rendered"; exit 0; }
             sleep 1
           done
