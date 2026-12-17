@@ -6,6 +6,12 @@ This is a full-stack Laravel for Go application with an Inertia + Svelte 5 + Typ
 <!-- @lgs-if react -->
 This is a full-stack Laravel for Go application with an Inertia + React 19 + TypeScript + shadcn/ui + Tailwind CSS v4 frontend. Forms use react-hook-form with zod schemas. `go build` makes one binary that holds the backend and the built frontend.
 <!-- @lgs-end -->
+<!-- @lgs-if ssr -->
+Pages are rendered on the server for the first load: `npm run build:ssr` also builds `bootstrap/ssr/app.js`, and `npm run ssr` runs it beside the binary (`INERTIA_SSR=true`, `INERTIA_SSR_URL`). If the SSR server is down, Go logs the error and the browser renders the page. See the `inertia-frontend` skill before you touch browser-only APIs.
+<!-- @lgs-end -->
+<!-- @lgs-if ui & !ssr -->
+Pages render in the browser only (`INERTIA_SSR=false`), so the binary needs no Node at runtime.
+<!-- @lgs-end -->
 <!-- @lgs-if api -->
 This is an API-only Laravel for Go application. Clients authenticate with bearer tokens from `POST /api/login` or `POST /api/register`. `go build` makes one binary.
 <!-- @lgs-end -->
@@ -85,8 +91,14 @@ This is an API-only Laravel for Go application. Clients authenticate with bearer
 <!-- @lgs-if playwright -->
 - Run end-to-end tests: `npm run test:e2e` (Playwright, Chromium). Install the browser once with `npx playwright install chromium`.
 <!-- @lgs-end -->
+<!-- @lgs-if ssr -->
+- Build frontend assets: `npm run build:ssr` (client bundle in `public/build`, SSR bundle in `bootstrap/ssr`)
+- Build the binary: `npm run build:ssr && CGO_ENABLED=0 go build -o app .`, then run `./app serve` with `npm run ssr` beside it
+<!-- @lgs-end -->
+<!-- @lgs-if !ssr -->
 - Build frontend assets: `npm run build`
 - Build the single binary: `npm run build && CGO_ENABLED=0 go build -o app .`
+<!-- @lgs-end -->
 <!-- @lgs-end -->
 <!-- @lgs-if api -->
 - Build the single binary: `CGO_ENABLED=0 go build -o app .`

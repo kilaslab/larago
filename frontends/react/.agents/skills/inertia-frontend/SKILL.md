@@ -81,6 +81,24 @@ export function CreatePostForm() {
 - Dark mode uses `useAppearance` / `setAppearance` from `@/hooks/use-appearance`. The script in `app.html` sets the `dark` class before the first paint.
 - If a change does not show or you get a Vite manifest error, run `npm run build` or start `npm run dev`.
 
+<!-- @lgs-if ssr -->
+## Server-side rendering
+
+The app renders the first page load on a Node SSR server, then hydrates in the browser. `vite.config.ts` builds the server bundle with `inertia()` and `ssr: { noExternal: true }`, so `bootstrap/ssr/app.js` runs without `node_modules`.
+
+- Every page and component runs once on the server, where there is no `window`, `document`, `localStorage` or `matchMedia`. Touch them only inside `useEffect`, or behind `typeof window !== 'undefined'`.
+- Keep the first server render and the first browser render the same, or hydration fails. Do not render the current time, `Math.random()` or a locale- or time-zone-dependent date in that first render; format such values after mount, or send them formatted from Go.
+- Read the theme with `useAppearance`: it gives `light` on the server and during hydration, then the stored value, so markup that depends on it stays in step.
+- `npm run dev` renders through Vite (`/__inertia_ssr`), so the dev server shows SSR errors. In production, `npm run build:ssr` builds both bundles and `npm run ssr` starts the SSR server beside `./app`. Go reads `INERTIA_SSR` and `INERTIA_SSR_URL`; if the SSR server is down or fails, it logs the error and sends the page for the browser to render.
+- To render one page only in the browser, call `inertia.WithoutSSR(r)` before `inertia.Render` in its handler.
+
+<!-- @lgs-end -->
+<!-- @lgs-if !ssr -->
+## Client-side rendering
+
+The browser renders every page (`inertia({ ssr: false })` in `vite.config.ts`, `INERTIA_SSR=false`), so the app ships as one Go binary with no Node at runtime. To turn on server-side rendering later, follow the SSR section of `<docs>/inertia.md`.
+
+<!-- @lgs-end -->
 <!-- @lgs-if vitest | playwright -->
 ## Tests
 
@@ -92,7 +110,7 @@ export function CreatePostForm() {
 - Do not put a test in `pages/`: the Vite plugin loads every `.tsx` file there as a page. Test the module components instead.
 <!-- @lgs-end -->
 <!-- @lgs-if playwright -->
-- Playwright runs the end-to-end tests in `tests/e2e/*.spec.ts` against the real Go app. `playwright.config.ts` builds the frontend and starts the app on a fresh SQLite database.
+- Playwright runs the end-to-end tests in `tests/e2e/*.spec.ts` against the real Go app. `playwright.config.ts` builds the frontend, starts the SSR server when SSR is on, and starts the app on a fresh SQLite database. `tests/e2e/rendering.spec.ts` checks how the first page load arrives and that hydration logs no errors.
 - Find elements by role and label (`getByRole`, `getByLabel`), as a user sees them.
 <!-- @lgs-end -->
 
@@ -105,5 +123,6 @@ npm run check         # tsc, ESLint and Prettier check
 npm run check:fix     # ESLint fix and Prettier write
 npm test              # Vitest unit and component tests # @lgs vitest
 npm run test:e2e      # Playwright end-to-end tests # @lgs playwright
-npm run build         # production build into public/build
+npm run build         # production build into public/build # @lgs !ssr
+npm run build:ssr     # client and SSR bundles into public/build and bootstrap/ssr # @lgs ssr
 ```
