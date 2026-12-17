@@ -57,7 +57,7 @@ func database(ctx context.Context) error {
 	if err != nil {
 		return err
 	}
-	if err := model.Attach(ctx, &dashboardMenu, "user_access_levels", superAdminLevel, adminLevel, userLevel); err != nil {
+	if err := model.Attach(ctx, &dashboardMenu, superAdminLevel, adminLevel, userLevel); err != nil {
 		return err
 	}
 
@@ -70,7 +70,7 @@ func database(ctx context.Context) error {
 	if err != nil {
 		return err
 	}
-	if err := model.Attach(ctx, &usersMenu, "user_access_levels", superAdminLevel, adminLevel); err != nil {
+	if err := model.Attach(ctx, &usersMenu, superAdminLevel, adminLevel); err != nil {
 		return err
 	}
 
@@ -83,7 +83,7 @@ func database(ctx context.Context) error {
 	if err != nil {
 		return err
 	}
-	if err := model.Attach(ctx, &sidebarMenusItem, "user_access_levels", superAdminLevel, adminLevel); err != nil {
+	if err := model.Attach(ctx, &sidebarMenusItem, superAdminLevel, adminLevel); err != nil {
 		return err
 	}
 
@@ -96,7 +96,7 @@ func database(ctx context.Context) error {
 	if err != nil {
 		return err
 	}
-	if err := model.Attach(ctx, &masterDataMenu, "user_access_levels", superAdminLevel, adminLevel); err != nil {
+	if err := model.Attach(ctx, &masterDataMenu, superAdminLevel, adminLevel); err != nil {
 		return err
 	}
 
@@ -110,7 +110,7 @@ func database(ctx context.Context) error {
 	if err != nil {
 		return err
 	}
-	if err := model.Attach(ctx, &userAccessLevelMenu, "user_access_levels", superAdminLevel, adminLevel); err != nil {
+	if err := model.Attach(ctx, &userAccessLevelMenu, superAdminLevel, adminLevel); err != nil {
 		return err
 	}
 

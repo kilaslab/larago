@@ -5,6 +5,7 @@ import (
 	"time"
 
 	"go.laravel.com/db"
+	"go.laravel.com/model"
 )
 
 // AllAbilities is the ability that grants every other one. Tokens from
@@ -14,6 +15,8 @@ const AllAbilities = "*"
 // PersonalAccessToken is an API token. Token holds the SHA-256 hash of the
 // plain-text token, which is shown to the client once and never stored.
 type PersonalAccessToken struct {
+	model.Model
+
 	ID         int64              `json:"id"`
 	UserID     int64              `json:"user_id"`
 	Name       string             `json:"name"`

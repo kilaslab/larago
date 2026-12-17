@@ -11,6 +11,8 @@ import (
 const AdminLevel = 50
 
 type UserAccessLevel struct {
+	model.Model
+
 	ID          int64     `json:"id"`
 	Name        string    `json:"name"`
 	Slug        string    `json:"slug"`
