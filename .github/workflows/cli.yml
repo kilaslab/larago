@@ -88,6 +88,8 @@ jobs:
           - react-dashboard-sqlite-all-features
           - dashboard-sqlite-csr
           - react-barebone-postgres-csr
+          - views-sqlite
+          - pnpm-views-postgres-redis
     services:
       postgres:
         image: postgres:17-alpine
@@ -137,22 +139,32 @@ jobs:
   # The real installer end to end with each package manager, then the
   # generated Dockerfile builds an image that answers its health check.
   docker:
-    name: docker (${{ matrix.frontend }}, ${{ matrix.pm }}, ${{ matrix.rendering }})
+    name: docker (${{ matrix.template }}, ${{ matrix.frontend }}, ${{ matrix.pm }}, ${{ matrix.rendering }})
     runs-on: ubuntu-latest
     strategy:
       fail-fast: false
       matrix:
+        template: [barebone]
         frontend: [svelte]
         pm: [npm, pnpm, bun]
         rendering: [ssr]
         include:
-          - frontend: react
+          # Views pages are always rendered by Go, so the login page arrives
+          # as HTML (checked as ssr) from an image without Node.
+          - template: views
+            frontend: none
             pm: npm
             rendering: ssr
-          - frontend: svelte
+          - template: barebone
+            frontend: react
+            pm: npm
+            rendering: ssr
+          - template: barebone
+            frontend: svelte
             pm: npm
             rendering: csr
-          - frontend: react
+          - template: barebone
+            frontend: react
             pm: npm
             rendering: csr
     steps:
@@ -170,7 +182,12 @@ jobs:
       - run: npm ci
         working-directory: cli
       - name: Create a project with ${{ matrix.pm }}
-        run: node cli/bin/create-larago.js "$RUNNER_TEMP/app" --template barebone --frontend ${{ matrix.frontend }} --rendering ${{ matrix.rendering }} --db sqlite --pm ${{ matrix.pm }} --yes --source .
+        run: |
+          if [ "${{ matrix.template }}" = views ]; then
+            node cli/bin/create-larago.js "$RUNNER_TEMP/app" --template views --db sqlite --pm ${{ matrix.pm }} --yes --source .
+          else
+            node cli/bin/create-larago.js "$RUNNER_TEMP/app" --template ${{ matrix.template }} --frontend ${{ matrix.frontend }} --rendering ${{ matrix.rendering }} --db sqlite --pm ${{ matrix.pm }} --yes --source .
+          fi
       - name: Check the lockfile
         run: |
           case "${{ matrix.pm }}" in
@@ -197,6 +214,26 @@ jobs:
           echo "expected ${{ matrix.rendering }}, got $rendered"
           docker logs app
           exit 1
+
+  # Open every page of a generated views project and send its forms like a
+  # browser does: CSRF field, method spoofing, errors and old input.
+  views:
+    name: views pages and forms
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - uses: actions/setup-go@v5
+        with:
+          go-version-file: go.mod
+      - run: npm ci
+        working-directory: cli
+      - name: Create a views project
+        run: node cli/bin/create-larago.js "$RUNNER_TEMP/app" --template views --db sqlite --yes --no-git --source .
+      - name: Open every page and send the forms
+        run: cli/test/views-pages.sh "$RUNNER_TEMP/app"
 
   # Server-side render every page of a generated dashboard, signed in, so a
   # page that throws while rendering fails here, not in someone's browser.

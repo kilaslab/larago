@@ -36,6 +36,8 @@ export const FRONTEND_SKILLS = ['inertia-frontend', 'shadcn-svelte', 'svelte-cod
 
 // The React frontend lives in frontends/react, laid out like the project root.
 // It replaces these Svelte files; everything else (CSS, images, views) is shared.
+// The views template drops them too: cli/overlays/views brings its own
+// package.json and Vite config, and Go templates in resources/views.
 export const REACT_SOURCE = 'frontends/react';
 export const SVELTE_SKILLS = ['shadcn-svelte', 'svelte-code-writer', 'svelte-core-bestpractices'];
 const SVELTE_ONLY = [
@@ -142,7 +144,7 @@ export function removals(flags) {
     const paths = [...MAINTAINER_ONLY];
     if (!flags.dashboard) paths.push(...DASHBOARD_ONLY);
     if (flags.api) paths.push(...FRONTEND);
-    if (flags.react) paths.push(...SVELTE_ONLY);
+    if (flags.react || flags.views) paths.push(...SVELTE_ONLY);
     if (!flags.verification) paths.push(...VERIFICATION_ONLY);
     if (!flags['two-factor']) paths.push(...TWO_FACTOR_ONLY);
     if (!flags['api-tokens']) paths.push(...API_TOKENS_ONLY);

@@ -3,7 +3,7 @@ package passwordresetlinks
 import (
 	"go.laravel.com/auth"
 	"go.laravel.com/head"
-	"go.laravel.com/inertia"
+	"go.laravel.com/inertia" // @lgs !views
 	"go.laravel.com/validation"
 	"go.laravel.com/validation/rule"
 	"go.laravel.com/web"
@@ -24,7 +24,7 @@ func (f *ForgotPasswordForm) Rules() validation.Rules {
 func Create(r *web.Request) *web.Response {
 	head.Merge(r, head.Head{Title: "Forgot password"})
 
-	return inertia.Render("auth/forgot-password")
+	return inertia.Render("auth/forgot-password") // @lgs-swap views: return web.View("auth.forgot-password", nil)
 }
 
 func Store(r *web.Request) *web.Response {
@@ -37,7 +37,7 @@ func Store(r *web.Request) *web.Response {
 		return web.Fail(err)
 	}
 
-	inertia.Flash(r, "status", "If that email has an account, we've sent it a reset link.")
+	inertia.Flash(r, "status", "If that email has an account, we've sent it a reset link.") // @lgs-swap views: r.Session().Flash("status", "If that email has an account, we've sent it a reset link.")
 
 	return web.Back()
 }

@@ -1,7 +1,7 @@
 # syntax=docker/dockerfile:1
 
 # @lgs-if ui
-# 1. Build the frontend (Inertia + Vite) into public/build.
+# 1. Build the frontend with Vite into public/build.
 # @lgs-if ssr
 #    The SSR build also writes the Node render server to bootstrap/ssr.
 # @lgs-end
@@ -16,6 +16,9 @@ COPY vite.config.ts svelte.config.js tsconfig.json components.json ./
 # @lgs-end
 # @lgs-if react
 COPY vite.config.ts tsconfig.json components.json ./
+# @lgs-end
+# @lgs-if views
+COPY vite.config.ts ./
 # @lgs-end
 COPY resources ./resources
 COPY public ./public

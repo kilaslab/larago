@@ -7,14 +7,14 @@ import (
 
 	"go.laravel.com/auth" // @lgs verification
 	"go.laravel.com/db"
-	"go.laravel.com/head"
-	"go.laravel.com/inertia"
+	"go.laravel.com/head"    // @lgs !views
+	"go.laravel.com/inertia" // @lgs !views
 	"go.laravel.com/model"
 	"go.laravel.com/validation"
 	"go.laravel.com/validation/rule"
 	"go.laravel.com/web"
 
-	"app/handlers/browsersessions"
+	"app/handlers/browsersessions" // @lgs !views
 	"app/models"
 	"app/support/twofactor" // @lgs two-factor
 )
@@ -31,6 +31,7 @@ func (f *UpdateProfileForm) Rules(r *web.Request) (validation.Rules, error) {
 	), nil
 }
 
+// @lgs-if !views
 func Show(r *web.Request) *web.Response {
 	head.Merge(r, head.Head{Title: "Profile"})
 
@@ -60,6 +61,8 @@ func Show(r *web.Request) *web.Response {
 	return inertia.Render("profile/show", props)
 }
 
+// @lgs-end
+
 func Update(r *web.Request) *web.Response {
 	form, err := r.Validate[UpdateProfileForm]()
 	if err != nil {
@@ -84,17 +87,17 @@ func Update(r *web.Request) *web.Response {
 	if emailChanged {
 		if err := auth.SendVerificationLink(r, user); err != nil {
 			r.Report(err)
-			inertia.Flash(r, "toast", "Profile saved. We couldn't send the verification link. Ask for a new one.")
+			inertia.Flash(r, "toast", "Profile saved. We couldn't send the verification link. Ask for a new one.") // @lgs-swap views: r.Session().Flash("toast", "Profile saved. We couldn't send the verification link. Ask for a new one.")
 
 			return web.Back()
 		}
-		inertia.Flash(r, "toast", "Profile saved. We've sent a verification link to your new email address.")
+		inertia.Flash(r, "toast", "Profile saved. We've sent a verification link to your new email address.") // @lgs-swap views: r.Session().Flash("toast", "Profile saved. We've sent a verification link to your new email address.")
 
 		return web.Back()
 	}
 	// @lgs-end
 
-	inertia.Flash(r, "toast", "Profile saved.")
+	inertia.Flash(r, "toast", "Profile saved.") // @lgs-swap views: r.Session().Flash("toast", "Profile saved.")
 
 	return web.Back()
 }

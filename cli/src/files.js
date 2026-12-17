@@ -2,6 +2,7 @@
 // the colour preset, package.json and its lockfile, the agent skills lock and
 // the package manager's commands.
 
+import { INERTIA_TEMPLATES } from './options.js';
 import { commandsFor, rewriteCommands } from './pm.js';
 
 const DATABASE_URLS = {
@@ -33,8 +34,9 @@ export function configureEnv(text, opts, name) {
     } else {
         env = setEnv(env, 'MONGO_URL', 'mongodb://127.0.0.1:27017');
     }
-    if (opts.template === 'api') {
-        env = env.replace(/^# Server-side rendering[^\n]*\n(?:#[^\n]*\n)*INERTIA_SSR=.*\n\n?/m, '').replace(/^VITE_[^\n]*\n/gm, '');
+    if (!INERTIA_TEMPLATES.includes(opts.template)) {
+        env = env.replace(/^# Server-side rendering[^\n]*\n(?:#[^\n]*\n)*INERTIA_SSR=.*\n\n?/m, '');
+        if (opts.template === 'api') env = env.replace(/^VITE_[^\n]*\n/gm, '');
     } else {
         env = setEnv(env, 'INERTIA_SSR', opts.rendering === 'csr' ? 'false' : 'true');
     }

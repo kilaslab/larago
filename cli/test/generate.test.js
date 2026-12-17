@@ -8,6 +8,7 @@ import { pruneLockfile } from '../src/files.js';
 import { generate } from '../src/generate.js';
 import { normalize } from '../src/options.js';
 import { agentPrompt, commandFor } from '../src/prompt.js';
+import { verifyCommands } from '../src/steps.js';
 
 function make(choices) {
     const root = mkdtempSync(join(tmpdir(), 'lgs-gen-'));
@@ -450,7 +451,7 @@ test('the command and prompt carry the features', () => {
     assert.match(agentPrompt(opts, 'acme'), /--features verification --yes/);
     assert.doesNotMatch(commandFor(normalize({}), 'acme'), /features/);
     assert.doesNotMatch(commandFor(normalize({ template: 'api', features: ['verification'] }), 'acme'), /features/);
-    assert.match(agentPrompt(null), /6\. Account features for the UI, any mix or none: verification \(/);
+    assert.match(agentPrompt(null), /6\. Account features for dashboard and barebone, any mix or none: verification \(/);
     assert.match(agentPrompt(null), /--features <list>/);
 });
 
@@ -459,7 +460,7 @@ test('the command and prompt carry the testing tools', () => {
     assert.match(commandFor(normalize({ testing: ['vitest'] }), 'acme'), / --testing vitest --yes$/);
     assert.match(commandFor(normalize({ features: ['verification'], testing: [] }), 'acme'), / --features verification --testing none --yes$/);
     assert.doesNotMatch(commandFor(normalize({ template: 'api', testing: ['vitest'] }), 'acme'), /testing/);
-    assert.match(agentPrompt(null), /7\. Testing for the UI, any mix or none: vitest \(/);
+    assert.match(agentPrompt(null), /7\. Testing for dashboard and barebone, any mix or none: vitest \(/);
     assert.match(agentPrompt(null), /8\. Package manager/);
     assert.match(agentPrompt(null), /--testing <list>/);
 });
@@ -668,5 +669,54 @@ test('the command and prompt carry the rendering', () => {
     assert.match(commandFor(normalize({ rendering: 'csr' }), 'acme'), / --rendering csr /);
     assert.doesNotMatch(commandFor(normalize({}), 'acme'), /--rendering/);
     assert.doesNotMatch(commandFor(normalize({ template: 'api', rendering: 'csr' }), 'acme'), /--rendering/);
-    assert.match(agentPrompt(null), /3\. Rendering for the UI: ssr \(/);
+    assert.match(agentPrompt(null), /3\. Rendering for dashboard and barebone: ssr \(/);
+});
+
+test('the views template renders Go templates with Tailwind and no JavaScript framework', () => {
+    const app = make({ template: 'views', databases: ['sqlite'], theme: 'forest', frontend: 'react', features: ['verification'] });
+    try {
+        for (const view of ['layouts/base.html', 'layouts/auth.html', 'layouts/app.html', 'auth/login.html', 'auth/register.html', 'auth/forgot-password.html', 'auth/reset-password.html', 'dashboard.html', 'profile/show.html'])
+            assert.ok(app.has(`resources/views/${view}`), view);
+        assert.ok(!app.has('resources/views/app.html'));
+        assert.ok(!app.has('resources/js'));
+        for (const file of ['tsconfig.json', 'eslint.config.js', 'components.json', 'playwright.config.ts', 'vitest.config.ts', 'bootstrap/ssr']) assert.ok(!app.has(file), file);
+        for (const dir of ['handlers/users', 'handlers/sidebarmenus', 'handlers/apitokens', 'handlers/twofactor']) assert.ok(!app.has(dir), dir);
+        const pkg = JSON.parse(app.read('package.json'));
+        assert.equal(pkg.name, 'acme');
+        assert.deepEqual(Object.keys(pkg.scripts).sort(), ['build', 'dev', 'dev:queue', 'dev:server', 'dev:vite']);
+        assert.doesNotMatch(JSON.stringify(pkg), /svelte|react|inertia|eslint|vitest|playwright/i);
+        assert.match(app.read('resources/css/app.css'), /themes\/forest\.css/);
+        assert.match(app.read('vite.config.ts'), /input: \['resources\/css\/app\.css'\]/);
+        const boot = app.read('bootstrap/app.go');
+        assert.doesNotMatch(boot, /inertia|@lgs/);
+        assert.match(boot, /auth\.Session/);
+        assert.match(app.read('handlers/sessions/sessions.go'), /web\.View\("auth\.login", nil\)/);
+        assert.doesNotMatch(app.read('handlers/sessions/sessions.go'), /inertia/);
+        assert.match(app.read('handlers/profile/show.go'), /web\.View\("profile\.show", ShowPage\{/);
+        assert.match(app.read('tests/feature/dashboard_test.go'), /AssertViewIs\("dashboard"\)/);
+        assert.doesNotMatch(app.read('.env.example'), /INERTIA_SSR/);
+        assert.match(app.read('.env.example'), /^VITE_/m);
+        const docker = app.read('Dockerfile');
+        assert.match(docker, /RUN rm -f public\/hot && npm run build$/m);
+        assert.match(docker, /FROM alpine:3\.21 AS runtime/);
+        assert.match(docker, /^COPY vite\.config\.ts \.\/$/m);
+        assert.doesNotMatch(docker, /bootstrap\/ssr|INERTIA_SSR|svelte/);
+        const ci = app.read('.github/workflows/ci.yml');
+        assert.doesNotMatch(ci, /npm run check|build:ssr|playwright|vitest/);
+        assert.match(ci, /- run: npm run build\n/);
+        assert.doesNotMatch(app.read('skills-lock.json'), /svelte|shadcn|inertia/i);
+        for (const file of ['README.md', 'AGENTS.md', 'Dockerfile', '.env.example', 'vite.config.ts']) assert.doesNotMatch(app.read(file), /@lgs/, file);
+    } finally {
+        app.done();
+    }
+});
+
+test('the command and prompt for the views template skip the frontend choices', () => {
+    const opts = normalize({ template: 'views', theme: 'forest', packageManager: 'pnpm', testing: [] });
+    const command = commandFor(opts, 'acme');
+    assert.equal(command, 'pnpm dlx create-larago@latest acme --template views --db sqlite --theme forest --pm pnpm --yes');
+    assert.match(agentPrompt(opts, 'acme'), /pnpm run build\./);
+    assert.doesNotMatch(agentPrompt(opts, 'acme'), /run check/);
+    assert.deepEqual(verifyCommands(opts), ['go vet ./...', 'go test ./...', 'pnpm run build']);
+    assert.match(agentPrompt(null), /skip --frontend, --rendering, --features and --testing for the views template/);
 });

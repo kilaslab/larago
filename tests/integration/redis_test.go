@@ -40,7 +40,7 @@ func TestSessionsLiveInRedis(t *testing.T) {
 		"password": {"password"},
 	}).AssertRedirect("/dashboard").AssertAuthenticatedAs(&user)
 
-	client.Get("/dashboard").AssertOK().AssertProp("auth.user.id", user.ID)
+	client.Get("/dashboard").AssertOK().AssertProp("auth.user.id", user.ID) // @lgs-swap views: client.Get("/dashboard").AssertOK().AssertSee(user.Name)
 }
 
 // @lgs-end

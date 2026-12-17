@@ -1,0 +1,31 @@
+{{template "layouts.base" .}}
+
+{{define "body"}}
+<div class="grid min-h-screen bg-fu-page text-fu-ink lg:grid-cols-2">
+    <div class="flex flex-col px-6 py-8 sm:px-10">
+        {{template "components.logo"}}
+
+        <main class="mx-auto flex w-full max-w-sm flex-1 flex-col justify-center py-10">
+            <h1 class="text-2xl font-medium tracking-[-0.03em]">{{block "heading" .}}{{end}}</h1>
+            <p class="mt-1.5 text-sm text-fu-muted">{{block "description" .}}{{end}}</p>
+
+            {{with session "status"}}
+                <div role="status" class="mt-6 rounded-fu-md border border-fu-line bg-fu-positive-soft px-4 py-3 text-sm font-medium text-fu-positive-text">{{.}}</div>
+            {{end}}
+
+            <div class="mt-8">{{block "content" .}}{{end}}</div>
+
+            <div class="mt-6 text-sm text-fu-muted">{{block "footer" .}}{{end}}</div>
+        </main>
+    </div>
+
+    <aside class="relative hidden overflow-hidden p-3 lg:block" aria-hidden="true">
+        <div class="flex h-full flex-col justify-end overflow-hidden rounded-fu-xl border border-fu-line bg-[linear-gradient(160deg,var(--fu-tint-1),var(--fu-page)_65%)] p-10">
+            <div class="max-w-md">
+                <p class="text-[13px] font-medium text-fu-accent-text">Ship your SaaS faster</p>
+                <p class="mt-2 text-3xl font-medium tracking-[-0.03em] text-fu-ink">Auth, profiles and a dashboard, rendered by Go.</p>
+            </div>
+        </div>
+    </aside>
+</div>
+{{end}}

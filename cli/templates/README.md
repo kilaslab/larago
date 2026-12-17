@@ -7,15 +7,22 @@ Inertia, Svelte 5 and Tailwind v4 on the frontend, with the [Loopo](https://gith
 <!-- @lgs-if react -->
 Inertia, React 19 and Tailwind v4 on the frontend, with the [Loopo](https://github.com/jubayer910/Loopo) design system. Forms use react-hook-form and zod.
 <!-- @lgs-end -->
+<!-- @lgs-if views -->
+Pages are Go `html/template` views rendered by the server, styled with Tailwind v4 and the [Loopo](https://github.com/jubayer910/Loopo) colour presets. No JavaScript framework.
+<!-- @lgs-end -->
 
 | Choice | Value |
 | --- | --- |
 | Template | {{template}} |
 | Databases | {{databases}} |
-<!-- @lgs-if ui -->
+<!-- @lgs-if inertia -->
 | Frontend | {{frontend}} |
 | Rendering | {{rendering}} |
+<!-- @lgs-end -->
+<!-- @lgs-if ui -->
 | Colour preset | {{theme}} |
+<!-- @lgs-end -->
+<!-- @lgs-if inertia -->
 | Account features | {{features}} |
 | Testing | {{testing}} |
 <!-- @lgs-end -->
@@ -72,8 +79,10 @@ curl localhost:8000/api/user -H 'Authorization: Bearer <token>'
 | --- | --- |
 | Run tests | `go test ./...` |
 | Vet and format Go | `go vet ./... && gofmt -w .` |
-<!-- @lgs-if ui -->
+<!-- @lgs-if inertia -->
 | Typecheck, lint and format-check the frontend | `npm run check` (fix with `npm run check:fix`) |
+<!-- @lgs-end -->
+<!-- @lgs-if ui -->
 <!-- @lgs-if vitest -->
 | Run the frontend unit and component tests (Vitest) | `npm test` |
 <!-- @lgs-end -->
@@ -106,8 +115,11 @@ curl localhost:8000/api/user -H 'Authorization: Bearer <token>'
 <!-- @lgs-if ssr -->
 - Pages render on the server first (`INERTIA_SSR=true`). The Go app asks the Node SSR server at `INERTIA_SSR_URL` (default `http://127.0.0.1:13714`) for each first page load, and `npm run dev` renders through Vite. When the SSR server does not answer, the page renders in the browser and the error goes to the log. Keep browser-only code (`window`, `localStorage`, `document`) in `onMount`/`$effect` or `useEffect`, and call `inertia.WithoutSSR(r)` in a handler whose page cannot render on the server.
 <!-- @lgs-end -->
-<!-- @lgs-if ui & !ssr -->
+<!-- @lgs-if inertia & !ssr -->
 - Pages render in the browser (`INERTIA_SSR=false`), so production is the Go binary alone. To render on the server later, see the server-side rendering section of the larago docs.
+<!-- @lgs-end -->
+<!-- @lgs-if views -->
+- Pages are Go templates in `resources/views`, rendered with `web.View("auth.login", data)` (dots are folders). Layouts live in `resources/views/layouts`, shared pieces in `resources/views/components`, and the Tailwind component classes (`btn`, `input`, `card` and the like) in `resources/css/app.css`. In debug mode the views reload from disk on every request.
 <!-- @lgs-end -->
 <!-- @lgs-if ui -->
 - Switch the colour preset by changing the theme import in `resources/css/app.css` (loopo, ocean, forest, grape or mono).
@@ -142,7 +154,7 @@ Terms and privacy are on: sign-up asks users to accept the Terms of Service (`/t
 `.agents/skills/` holds version-matched skills for Laravel for Go, Inertia React and shadcn/ui with react-hook-form and zod.
 <!-- @lgs-end -->
 <!-- @lgs-end -->
-<!-- @lgs-if api -->
+<!-- @lgs-if api | views -->
 `.agents/skills/` holds version-matched skills for Laravel for Go.
 <!-- @lgs-end -->
 
@@ -150,6 +162,9 @@ Terms and privacy are on: sign-up asks users to accept the Terms of Service (`/t
 
 - [Laravel for Go](https://go.laravel.com) and [larago](https://github.com/kilaslab/larago).
 - Based on [laravel-go-react-starter-kit](https://github.com/rahmatrdn/laravel-go-react-starter-kit) by [rahmatrdn](https://github.com/rahmatrdn).
-<!-- @lgs-if ui -->
+<!-- @lgs-if inertia -->
 - Dashboard design and components ported from [Loopo](https://github.com/jubayer910/Loopo) by [Ingot UI](https://ingotui.com/systems/loopo) (MIT). See `THIRD_PARTY_NOTICES.md`.
+<!-- @lgs-end -->
+<!-- @lgs-if views -->
+- Colour presets from [Loopo](https://github.com/jubayer910/Loopo) by [Ingot UI](https://ingotui.com/systems/loopo) (MIT). See `THIRD_PARTY_NOTICES.md`.
 <!-- @lgs-end -->

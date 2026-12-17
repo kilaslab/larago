@@ -1,0 +1,39 @@
+package profile
+
+import (
+	"go.laravel.com/head"
+	"go.laravel.com/web"
+
+	"app/handlers/browsersessions"
+	"app/handlers/profilephotos"
+	"app/models"
+)
+
+// ShowPage is the data of the profile page (resources/views/profile/show.html).
+type ShowPage struct {
+	User *models.User
+	// ListsSessions is false when the session driver can't list sessions.
+	ListsSessions bool
+	Sessions      []browsersessions.BrowserSession
+	MaxPhotoKB    int
+}
+
+func Show(r *web.Request) *web.Response {
+	head.Merge(r, head.Head{Title: "Profile"})
+
+	user, err := models.CurrentUser(r).WithPhotoURL(r)
+	if err != nil {
+		return web.Fail(err)
+	}
+	sessions, ok, err := browsersessions.List(r)
+	if err != nil {
+		return web.Fail(err)
+	}
+
+	return web.View("profile.show", ShowPage{
+		User:          user,
+		ListsSessions: ok,
+		Sessions:      sessions,
+		MaxPhotoKB:    profilephotos.MaxKilobytes,
+	})
+}

@@ -4,10 +4,12 @@
 //   // @lgs-if dashboard | api      block start (any comment style)
 //   // @lgs-end                     block end (blocks nest)
 //   code();  // @lgs mongo          keep this one line only when true
+//   a();  // @lgs-swap views: b();  use the text after the colon when true
 //
 // Expressions use flag names with ! (not), & (and), | (or) and parentheses.
 
 const BLOCK = /^\s*(?:\/\/|#|<!--|\/\*|\{\/\*)\s*@lgs-(if\s+(.+?)|end)\s*(?:-->|\*\/\}|\*\/)?\s*$/;
+const SWAP = /^(\s*)(.*?)\s*(?:\/\/|#|<!--)\s*@lgs-swap\s+([\w\s!&|()-]+?):\s?(.*?)\s*(?:-->)?$/;
 const INLINE = /^(.*?)\s*(?:\/\/|#|<!--|\/\*)\s*@lgs\s+([\w\s!&|()-]+?)\s*(?:-->|\*\/)?\s*$/;
 
 export function evaluate(expr, flags) {
@@ -79,6 +81,12 @@ export function applyMarkers(text, flags, name = 'file') {
             return;
         }
         if (!keep) return;
+
+        const swap = line.match(SWAP);
+        if (swap) {
+            out.push(swap[1] + (evaluate(swap[3], flags) ? swap[4] : swap[2]).trimEnd());
+            return;
+        }
 
         const inline = line.match(INLINE);
         if (inline && !line.includes('@lgs-')) {

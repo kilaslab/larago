@@ -67,6 +67,35 @@ test('picks the frontend, and the api template has none', () => {
     assert.equal(flagsFor(normalize({})).svelte, true);
 });
 
+test('the views template renders Go templates, with no frontend framework', () => {
+    const opts = normalize({ template: 'views' });
+    assert.equal(opts.frontend, null);
+    assert.equal(opts.rendering, null);
+    assert.deepEqual(opts.features, []);
+    assert.deepEqual(opts.testing, []);
+    assert.deepEqual(opts.notes, []);
+    assert.equal(opts.theme, 'loopo');
+
+    const flags = flagsFor(opts);
+    assert.equal(flags.views, true);
+    assert.equal(flags.ui, true);
+    assert.equal(flags.inertia, false);
+    assert.equal(flags.svelte, false);
+    assert.equal(flags.react, false);
+    assert.equal(flags.ssr, false);
+    assert.equal(flags.vitest, false);
+
+    const given = normalize({ template: 'views', frontend: 'react', rendering: 'csr', features: ['verification'], testing: ['vitest'] });
+    assert.equal(given.frontend, null);
+    assert.deepEqual(given.features, []);
+    assert.equal(given.notes.length, 4);
+    assert.match(given.notes.join('\n'), /Ignored --frontend react: the views template renders Go views, not Svelte or React/);
+    assert.match(given.notes.join('\n'), /Ignored --features verification: the views template has no account features yet/);
+
+    assert.equal(flagsFor(normalize({})).inertia, true);
+    assert.equal(flagsFor(normalize({ template: 'barebone' })).inertia, true);
+});
+
 test('adds SQLite when no SQL database is picked', () => {
     const opts = normalize({ databases: ['redis', 'mongo'] });
     assert.deepEqual(opts.databases, ['sqlite', 'mongo', 'redis']);
@@ -91,7 +120,9 @@ test('derives marker flags', () => {
         dashboard: false,
         barebone: false,
         api: true,
+        views: false,
         ui: false,
+        inertia: false,
         svelte: false,
         react: false,
         ssr: false,

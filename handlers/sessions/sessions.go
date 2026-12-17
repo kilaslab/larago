@@ -6,7 +6,7 @@ import (
 
 	"go.laravel.com/auth"
 	"go.laravel.com/head"
-	"go.laravel.com/inertia"
+	"go.laravel.com/inertia" // @lgs !views
 	"go.laravel.com/rate"
 	"go.laravel.com/validation"
 	"go.laravel.com/validation/rule"
@@ -32,7 +32,7 @@ func (f *LoginForm) Rules() validation.Rules {
 func Create(r *web.Request) *web.Response {
 	head.Merge(r, head.Head{Title: "Sign in"})
 
-	return inertia.Render("auth/login")
+	return inertia.Render("auth/login") // @lgs-swap views: return web.View("auth.login", nil)
 }
 
 func Store(r *web.Request) *web.Response {
@@ -82,7 +82,7 @@ func Destroy(r *web.Request) *web.Response {
 		return web.Fail(err)
 	}
 
-	inertia.ClearHistory(r)
+	inertia.ClearHistory(r) // @lgs !views
 
 	return web.Redirect("/")
 }

@@ -1,0 +1,9 @@
+{{/* One labelled input with its validation error. Pass Label, Name and Attrs
+     (the input's other attributes, such as type and autocomplete), and Bag
+     when the form has an error bag of its own. */}}
+{{$error := error .Name (or .Bag "")}}
+<div class="flex flex-col gap-1.5">
+    <label for="{{or .ID .Name}}" class="label">{{.Label}}</label>
+    <input {{merge .Attrs (dict "id" (or .ID .Name) "name" .Name "type" "text" "class" "input")}}{{if $error}} aria-invalid="true"{{end}}>
+    {{with $error}}<p class="field-error">{{.}}</p>{{end}}
+</div>

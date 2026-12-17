@@ -11,11 +11,11 @@ Usage: npm create larago@latest [directory] -- [options]
 
 Options:
   -t, --template <name>   ${Object.keys(TEMPLATES).join(' | ')} (default: dashboard)
-  -f, --frontend <name>   ${Object.keys(FRONTENDS).join(' | ')} (default: svelte; ignored for api)
-  -r, --rendering <name>  ${Object.keys(RENDERINGS).join(' | ')} (default: ssr; ignored for api)
+  -f, --frontend <name>   ${Object.keys(FRONTENDS).join(' | ')} (default: svelte; ignored for api and views)
+  -r, --rendering <name>  ${Object.keys(RENDERINGS).join(' | ')} (default: ssr; ignored for api and views)
   -d, --db <list>         comma list of ${Object.keys(DATABASES).join(', ')} (default: sqlite)
-      --features <list>   comma list of ${Object.keys(FEATURES).join(', ')}, or none (default: none; ignored for api)
-      --testing <list>    comma list of ${Object.keys(TESTING).join(', ')}, or none (default: both; ignored for api)
+      --features <list>   comma list of ${Object.keys(FEATURES).join(', ')}, or none (default: none; ignored for api and views)
+      --testing <list>    comma list of ${Object.keys(TESTING).join(', ')}, or none (default: both; ignored for api and views)
       --theme <name>      ${Object.keys(THEMES).join(' | ')} (default: loopo)
       --pm <name>         ${Object.keys(PACKAGE_MANAGERS).join(' | ')} (default: the one running this command)
   -y, --yes               accept defaults for anything not given, no questions
@@ -32,6 +32,7 @@ Examples:
   pnpm create larago my-saas --template barebone --db postgres,redis
   npm create larago@latest my-saas -- --frontend react --db postgres --features verification
   npm create larago@latest my-saas -- --rendering csr   (one Go binary, no Node at runtime)
+  npm create larago@latest my-site -- --template views   (Go templates and Tailwind, no JS framework)
   bun create larago my-api --template api --db postgres,redis --yes   (long options only)
   npx create-larago my-app -t barebone -d mysql,mongo --theme forest --pm pnpm -y
   npx create-larago my-app -t api -d postgres --dry-run --json`;

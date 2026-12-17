@@ -71,7 +71,7 @@ jobs:
 
       # @lgs-if ui
       - run: npm ci
-      - run: npm run check
+      - run: npm run check # @lgs inertia
       - run: npm test # @lgs vitest
       - run: npm run build:ssr
       # @lgs-end

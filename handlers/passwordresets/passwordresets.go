@@ -5,7 +5,7 @@ import (
 	"go.laravel.com/db"
 	"go.laravel.com/hash"
 	"go.laravel.com/head"
-	"go.laravel.com/inertia"
+	"go.laravel.com/inertia" // @lgs !views
 	"go.laravel.com/model"
 	"go.laravel.com/validation"
 	"go.laravel.com/validation/rule"
@@ -44,7 +44,7 @@ func Create(r *web.Request) *web.Response {
 	}
 	head.Merge(r, head.Head{Title: title})
 
-	return inertia.Render("auth/reset-password", inertia.Props{
+	return inertia.Render("auth/reset-password", inertia.Props{ // @lgs-swap views: return web.View("auth.reset-password", map[string]any{
 		"token": token,
 		"email": email,
 		"valid": user != nil,
@@ -72,7 +72,7 @@ func Store(r *web.Request) *web.Response {
 		return web.Fail(err)
 	}
 
-	inertia.Flash(r, "status", "Your password has been reset. You can now sign in.")
+	inertia.Flash(r, "status", "Your password has been reset. You can now sign in.") // @lgs-swap views: r.Session().Flash("status", "Your password has been reset. You can now sign in.")
 
 	return web.RedirectRoute("login")
 }
