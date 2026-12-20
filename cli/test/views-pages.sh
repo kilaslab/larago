@@ -46,6 +46,9 @@ get /reset-password/not-a-token && has '/reset-password (bad token)' 'Reset link
 get /login && post /login --form-string email=test@example.com --form-string password=wrong-password
 has 'wrong password' 'Invalid email or password.'
 has 'old input' 'value="test@example.com"'
+grep -q 'id="email"[^>]*aria-invalid="true" aria-describedby="credentials-error"' "$page" \
+    && grep -q 'id="password"[^>]*aria-invalid="true" aria-describedby="credentials-error"' "$page" && grep -q 'id="credentials-error"' "$page" \
+    && echo "ok   the inputs point to the login error" || fail "the password input does not point to the login error"
 
 get /login && post /login --form-string email=test@example.com --form-string password=password
 has 'sign in' 'Welcome back, Test User.'
@@ -58,6 +61,8 @@ has 'new name' 'value="Renamed User"'
 
 get /user/profile && post /user/password --form-string _method=PUT --form-string current_password=password --form-string password=short --form-string password_confirmation=short
 has 'password rule' 'field-error'
+grep -q 'aria-invalid="true" aria-describedby="password-error"' "$page" && grep -q '<p id="password-error" class="field-error">' "$page" \
+    && echo "ok   the input points to its error" || fail "the password input does not point to its error"
 
 get /user/profile && post /user/other-browser-sessions --form-string _method=DELETE --form-string _form=logout-sessions --form-string password=wrong-password
 grep -q 'id="logout-sessions-password"[^>]*aria-invalid="true"' "$page" && echo "ok   sessions error in its own form" || fail "the browser sessions form lost its error"

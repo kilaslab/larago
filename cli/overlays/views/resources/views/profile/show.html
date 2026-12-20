@@ -42,8 +42,8 @@
             {{csrfField}}
             <div class="flex flex-1 flex-col gap-1.5">
                 <label for="photo" class="sr-only">Photo</label>
-                <input id="photo" name="photo" type="file" accept="image/jpeg,image/png,image/gif,image/bmp,image/webp" required class="input pt-1.5 file:mr-3 file:border-0 file:bg-transparent file:text-sm file:font-medium"{{if error "photo"}} aria-invalid="true"{{end}}>
-                {{with error "photo"}}<p class="field-error">{{.}}</p>{{else}}<p class="text-xs text-fu-muted">JPEG, PNG, GIF, BMP or WebP, up to {{.MaxPhotoKB}} KB.</p>{{end}}
+                <input id="photo" name="photo" type="file" accept="image/jpeg,image/png,image/gif,image/bmp,image/webp" required class="input pt-1.5 file:mr-3 file:border-0 file:bg-transparent file:text-sm file:font-medium"{{if error "photo"}} aria-invalid="true" aria-describedby="photo-error"{{else}} aria-describedby="photo-help"{{end}}>
+                {{with error "photo"}}<p id="photo-error" class="field-error">{{.}}</p>{{else}}<p id="photo-help" class="text-xs text-fu-muted">JPEG, PNG, GIF, BMP or WebP, up to {{.MaxPhotoKB}} KB.</p>{{end}}
             </div>
             <button type="submit" class="btn btn-outline">Upload</button>
         </form>

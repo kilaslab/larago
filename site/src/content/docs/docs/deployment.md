@@ -20,11 +20,11 @@ docker build -t my-saas .
 docker run -p 8000:8000 -e APP_KEY=... -v app-storage:/app/storage my-saas
 ```
 
-With server-side rendering (the default for dashboard and barebone), the image is `node:24-alpine` and runs the SSR server (`node bootstrap/ssr/app.js`) beside the binary, with `INERTIA_SSR=true`. With `--rendering csr`, the views template and the api template, it is plain Alpine with the binary only. `/up` answers the health check.
+With server-side rendering (the default for dashboard and barebone), the image is `node:24-alpine` and runs the SSR server (`node bootstrap/ssr/app.js`) beside the binary, with `INERTIA_SSR=true`. `tini` runs as PID 1, and a loop starts the SSR server again if it stops. With `--rendering csr`, the views template and the api template, it is plain Alpine with the binary only. `/up` answers the health check.
 
 ## Server-side rendering
 
-An SSR project runs two processes: `./app` and `npm run ssr` (or `node bootstrap/ssr/app.js`, which needs the built `bootstrap/ssr` folder but no `node_modules`). The Go app calls the SSR server at `INERTIA_SSR_URL` (default `http://127.0.0.1:13714`) for each first page load. If that server is down, pages still work: they render in the browser and the error goes to the log. To drop Node in production, set `INERTIA_SSR=false` and build with `npm run build`.
+An SSR project runs two processes: `./app` and `npm run ssr` (or `node bootstrap/ssr/app.js`, which needs the built `bootstrap/ssr` folder but no `node_modules`). The Go app calls the SSR server at `INERTIA_SSR_URL` (default `http://127.0.0.1:13714`) for each first page load. The SSR server listens on 127.0.0.1 only, because it has no authentication. Run it on the same host as the app, and use a process manager (systemd, supervisord) that starts it again when it stops. If that server is down, pages still work: they render in the browser and the error goes to the log. To drop Node in production, set `INERTIA_SSR=false` and build with `npm run build`.
 
 ## Queue worker
 

@@ -591,7 +591,7 @@ test('ssr, the default, renders pages on the server', () => {
         try {
             assert.match(app.read('.env.example'), /^INERTIA_SSR=true$/m);
             const vite = app.read('vite.config.ts');
-            assert.match(vite, /^ {8}inertia\(\),$/m);
+            assert.match(vite, /^ {8}inertia\(\{ ssr: \{ host: '127\.0\.0\.1' \} \}\),$/m);
             assert.match(vite, /ssr: \{ noExternal: true \}/);
             const pkg = JSON.parse(app.read('package.json'));
             assert.equal(pkg.scripts['build:ssr'], 'vite build && vite build --ssr');
@@ -601,7 +601,9 @@ test('ssr, the default, renders pages on the server', () => {
             assert.match(docker, /FROM node:24-alpine AS runtime/);
             assert.match(docker, /COPY --from=frontend-builder \/app\/bootstrap\/ssr \/app\/bootstrap\/ssr/);
             assert.match(docker, /^ENV INERTIA_SSR=true$/m);
-            assert.match(docker, /^CMD \["sh", "-c", "node bootstrap\/ssr\/app\.js & exec \.\/app"\]$/m);
+            assert.match(docker, /^RUN apk add --no-cache tini$/m);
+            assert.match(docker, /^ENTRYPOINT \["\/sbin\/tini", "-g", "--"\]$/m);
+            assert.match(docker, /^CMD \["sh", "-c", "while :; do node bootstrap\/ssr\/app\.js; sleep 1; done & exec \.\/app"\]$/m);
             assert.match(app.read('.github/workflows/ci.yml'), /- run: npm run build:ssr/);
             const playwright = app.read('playwright.config.ts');
             assert.match(playwright, /command: 'npm run build:ssr && node bootstrap\/ssr\/app\.js'/);
@@ -630,7 +632,7 @@ test('csr keeps the app one Go binary', () => {
             const docker = app.read('Dockerfile');
             assert.match(docker, /RUN rm -f public\/hot && npm run build$/m);
             assert.match(docker, /FROM alpine:3\.21 AS runtime/);
-            assert.doesNotMatch(docker, /node:24-alpine AS runtime|bootstrap\/ssr|INERTIA_SSR/);
+            assert.doesNotMatch(docker, /node:24-alpine AS runtime|bootstrap\/ssr|INERTIA_SSR|tini|ENTRYPOINT/);
             assert.match(docker, /^CMD \["\.\/app"\]$/m);
             const ci = app.read('.github/workflows/ci.yml');
             assert.match(ci, /- run: npm run build\n/);

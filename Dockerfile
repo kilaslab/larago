@@ -52,6 +52,9 @@ RUN apk add --no-cache ca-certificates tzdata \
     && adduser -S app -G app \
     && mkdir -p /app/storage \
     && chown -R app:app /app
+# @lgs-if ssr
+RUN apk add --no-cache tini
+# @lgs-end
 
 WORKDIR /app
 COPY --from=backend-builder /app/bin/app /app/app
@@ -77,6 +80,9 @@ HEALTHCHECK --interval=30s --timeout=5s --start-period=5s --retries=3 \
     CMD wget -qO- "http://127.0.0.1:${SERVER_PORT:-8000}/up" >/dev/null || exit 1
 
 # @lgs-if ssr
-# The SSR server listens on 127.0.0.1:13714 (INERTIA_SSR_URL) beside the app.
+# The SSR server listens on 127.0.0.1:13714 (INERTIA_SSR_URL) beside the app,
+# and the loop starts it again when it stops. tini, as PID 1, collects the
+# exited processes and sends a stop signal to the whole group.
+ENTRYPOINT ["/sbin/tini", "-g", "--"]
 # @lgs-end
-CMD ["sh", "-c", "node bootstrap/ssr/app.js & exec ./app"]
+CMD ["sh", "-c", "while :; do node bootstrap/ssr/app.js; sleep 1; done & exec ./app"]

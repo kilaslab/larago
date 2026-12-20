@@ -85,7 +85,7 @@ export const postSchema = z.object({
 <!-- @lgs-if ssr -->
 ## Server-side rendering
 
-The app renders the first page load on a Node SSR server, then hydrates in the browser. `vite.config.ts` builds the server bundle with `inertia()` and `ssr: { noExternal: true }`, so `bootstrap/ssr/app.js` runs without `node_modules`.
+The app renders the first page load on a Node SSR server, then hydrates in the browser. `vite.config.ts` builds the server bundle with `inertia({ ssr: { host: '127.0.0.1' } })` and `ssr: { noExternal: true }`, so `bootstrap/ssr/app.js` runs without `node_modules`. Keep the host: the SSR server has no authentication and answers `/shutdown`.
 
 - Every page and component runs once on the server, where there is no `window`, `document`, `localStorage` or `matchMedia`. Touch them only inside `onMount` or `$effect`, or behind `typeof window !== 'undefined'`.
 - Keep the first server render and the first browser render the same, or hydration fails. Do not render the current time, `Math.random()` or a locale- or time-zone-dependent date in that first render; format such values after mount, or send them formatted from Go.
@@ -110,7 +110,7 @@ The browser renders every page (`inertia({ ssr: false })` in `vite.config.ts`, `
 - Test the module components, not the thin pages in `pages/`.
 <!-- @lgs-end -->
 <!-- @lgs-if playwright -->
-- Playwright runs the end-to-end tests in `tests/e2e/*.spec.ts` against the real Go app. `playwright.config.ts` builds the frontend, starts the SSR server when SSR is on, and starts the app on a fresh SQLite database. `tests/e2e/rendering.spec.ts` checks how the first page load arrives and that hydration logs no errors.
+- Playwright runs the end-to-end tests in `tests/e2e/*.spec.ts` against the real Go app. `playwright.config.ts` builds the frontend, starts the SSR server when SSR is on, and starts the app on a fresh SQLite database. `tests/e2e/rendering.spec.ts` checks how the first page load arrives, that hydration keeps the server's elements and text (a production build logs nothing on a mismatch), and that the page logs no errors.
 - Find elements by role and label (`getByRole`, `getByLabel`), as a user sees them.
 <!-- @lgs-end -->
 
