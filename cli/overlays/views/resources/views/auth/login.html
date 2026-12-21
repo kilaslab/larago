@@ -1,0 +1,35 @@
+{{template "layouts.auth" .}}
+
+{{define "heading"}}Welcome back{{end}}
+{{define "description"}}Sign in to your account to continue{{end}}
+
+{{define "content"}}
+<form method="POST" action="{{url "/login"}}" class="flex flex-col gap-5">
+    {{csrfField}}
+
+    {{$credentials := error "credentials"}}
+    {{with $credentials}}
+        <div id="credentials-error" role="alert" class="rounded-lg border border-destructive/30 bg-destructive/10 px-3.5 py-2.5 text-sm font-medium text-destructive">{{.}}</div>
+    {{end}}
+
+    {{template "components.field" (dict "Label" "Email address" "Name" "email" "Invalid" $credentials "DescribedBy" (and $credentials "credentials-error") "Attrs" (dict "type" "email" "value" (old "email") "required" true "autofocus" true "autocomplete" "username" "placeholder" "you@example.com"))}}
+
+    <div class="flex flex-col gap-1.5">
+        <div class="flex items-center justify-between">
+            <label for="password" class="label">Password</label>
+            <a href="{{route "password.request"}}" class="link text-xs">Forgot password?</a>
+        </div>
+        <input id="password" name="password" type="password" required autocomplete="current-password" placeholder="Enter your password" class="input"{{if or (error "password") $credentials}} aria-invalid="true"{{end}}{{if error "password"}} aria-describedby="password-error"{{else if $credentials}} aria-describedby="credentials-error"{{end}}>
+        {{with error "password"}}<p id="password-error" class="field-error">{{.}}</p>{{end}}
+    </div>
+
+    <label class="flex items-center gap-2 text-sm text-fu-body">
+        <input type="checkbox" name="remember" class="size-4 rounded border-input accent-fu-accent"{{if checked "remember" "on" false}} checked{{end}}>
+        Remember me
+    </label>
+
+    <button type="submit" class="btn btn-primary w-full">Sign in</button>
+</form>
+{{end}}
+
+{{define "footer"}}Don't have an account? <a href="{{route "register"}}" class="link">Create an account</a>{{end}}

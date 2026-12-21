@@ -1,6 +1,6 @@
 import { parseArgs } from 'node:util';
 
-import { DATABASES, FEATURES, FRONTENDS, PACKAGE_MANAGERS, TEMPLATES, TESTING, THEMES } from './options.js';
+import { DATABASES, FEATURES, FRONTENDS, PACKAGE_MANAGERS, RENDERINGS, TEMPLATES, TESTING, THEMES } from './options.js';
 
 const USAGE = `Run it with no options for the interactive setup. Options skip those questions,
 and --yes or --json skips them all (for CI and AI agents).
@@ -11,10 +11,11 @@ Usage: npm create larago@latest [directory] -- [options]
 
 Options:
   -t, --template <name>   ${Object.keys(TEMPLATES).join(' | ')} (default: dashboard)
-  -f, --frontend <name>   ${Object.keys(FRONTENDS).join(' | ')} (default: svelte; ignored for api)
+  -f, --frontend <name>   ${Object.keys(FRONTENDS).join(' | ')} (default: svelte; ignored for api and views)
+  -r, --rendering <name>  ${Object.keys(RENDERINGS).join(' | ')} (default: ssr; ignored for api and views)
   -d, --db <list>         comma list of ${Object.keys(DATABASES).join(', ')} (default: sqlite)
-      --features <list>   comma list of ${Object.keys(FEATURES).join(', ')}, or none (default: none; ignored for api)
-      --testing <list>    comma list of ${Object.keys(TESTING).join(', ')}, or none (default: both; ignored for api)
+      --features <list>   comma list of ${Object.keys(FEATURES).join(', ')}, or none (default: none; ignored for api and views)
+      --testing <list>    comma list of ${Object.keys(TESTING).join(', ')}, or none (default: both; ignored for api and views)
       --theme <name>      ${Object.keys(THEMES).join(' | ')} (default: loopo)
       --pm <name>         ${Object.keys(PACKAGE_MANAGERS).join(' | ')} (default: the one running this command)
   -y, --yes               accept defaults for anything not given, no questions
@@ -30,6 +31,8 @@ Examples:
   npm create larago@latest my-saas
   pnpm create larago my-saas --template barebone --db postgres,redis
   npm create larago@latest my-saas -- --frontend react --db postgres --features verification
+  npm create larago@latest my-saas -- --rendering csr   (one Go binary, no Node at runtime)
+  npm create larago@latest my-site -- --template views   (Go templates and Tailwind, no JS framework)
   bun create larago my-api --template api --db postgres,redis --yes   (long options only)
   npx create-larago my-app -t barebone -d mysql,mongo --theme forest --pm pnpm -y
   npx create-larago my-app -t api -d postgres --dry-run --json`;
@@ -45,6 +48,7 @@ export function parseCli(argv) {
         options: {
             template: { type: 'string', short: 't' },
             frontend: { type: 'string', short: 'f' },
+            rendering: { type: 'string', short: 'r' },
             db: { type: 'string', short: 'd' },
             features: { type: 'string' },
             testing: { type: 'string' },
@@ -69,6 +73,7 @@ export function parseCli(argv) {
         directory: positionals[0],
         template: values.template,
         frontend: values.frontend?.trim().toLowerCase(),
+        rendering: values.rendering?.trim().toLowerCase(),
         databases: values.db === undefined ? undefined : splitList(values.db),
         features: values.features === undefined ? undefined : splitFeatures(values.features),
         testing: values.testing === undefined ? undefined : splitFeatures(values.testing),

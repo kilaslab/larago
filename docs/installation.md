@@ -19,7 +19,7 @@ The `laravel` CLI is optional. This guide uses `go run . <command>`, which does 
 
 ## 2. Create the project
 
-The installer asks for a template (dashboard, barebone or API only), the databases and a colour preset, then copies only what you picked:
+The installer asks for a template (dashboard, barebone, views or API only), the frontend and how pages render (server-side by default, or client-side only), the databases and a colour preset, then copies only what you picked:
 
 ```bash
 npm create larago@latest my-app
@@ -96,6 +96,8 @@ Open http://localhost:8000 and log in.
    ```bash
    npm run build
    ```
+
+   If your pages render on the server (`INERTIA_SSR=true`, the default for the dashboard and barebone templates), run `npm run build:ssr` instead. It also builds the SSR bundle into `bootstrap/ssr`, and in production you run `npm run ssr` (or `node bootstrap/ssr/app.js`) beside the binary. When that server is down, pages render in the browser instead.
 
 2. Build the binary. It embeds `public/build`, so always build the frontend first:
 

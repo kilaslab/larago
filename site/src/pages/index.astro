@@ -2,7 +2,7 @@
 import '@fontsource-variable/geist';
 import '@fontsource-variable/geist-mono';
 import '../styles/landing.css';
-import { DATABASES, FEATURES, FRONTENDS, PACKAGE_MANAGERS, TEMPLATES, TESTING, THEMES } from '../../../cli/src/options.js';
+import { DATABASES, FEATURES, FRONTENDS, PACKAGE_MANAGERS, RENDERINGS, TEMPLATES, TESTING, THEMES } from '../../../cli/src/options.js';
 
 const base = import.meta.env.BASE_URL.replace(/\/?$/, '/');
 const repo = 'https://github.com/kilaslab/larago';
@@ -47,9 +47,10 @@ const included = [
 ];
 const faqs = [
     ['Is this PHP Laravel?', 'No. It runs on Laravel for Go (go.laravel.com), a Go framework with Laravel-style routing, models, queues and auth. There is no PHP anywhere.'],
-    ['Do I need Node in production?', 'No, unless you turn on server-side rendering. Vite builds the Svelte or React app and Go embeds it in the binary, so Node is only for development.'],
+    ['Do I need Node in production?', 'Only for server-side rendering, the default: a small Node server renders each first page load beside the Go binary, and the Docker image runs both. Pick --rendering csr and Vite builds the Svelte or React app into the Go binary, so Node is only for development.'],
     ['Can I add a database later?', 'Yes. A SQL driver is one import and one line in bootstrap/app.go plus DATABASE_URL. The databases page shows what each pick adds, so you can copy it.'],
     ['Svelte or React?', 'Both get the same pages, layouts, Loopo components, themes and tests. Pick the one your team or your agent writes best; Svelte stays the default.'],
+    ['Can I skip the JavaScript framework?', 'Yes. The views template renders Go html/template pages on the server with Tailwind, like Blade in PHP Laravel: sign in, register, password reset, a dashboard and the profile page, with no Svelte, React or Inertia. Node is only there to build the CSS with Vite.'],
     ['Why ESLint + Prettier and not Biome or Oxlint?', 'They are faster, but neither lints and formats a whole .svelte file yet. ESLint + Prettier with the Svelte plugins does, and the React template uses the same setup.'],
     ['Does it work with my coding agent?', 'Yes. Copy the prompt from the configurator into Claude Code, Codex, Cursor or Gemini CLI. AGENTS.md and the skills keep it on the framework docs instead of guesses.'],
     ['What does it cost?', 'Nothing. It is MIT licensed, and the Loopo design it uses is MIT too.'],
@@ -213,6 +214,17 @@ const features = [
                             ))
                         }
                     </fieldset>
+                    <fieldset data-rendering-field>
+                        <legend>Rendering</legend>
+                        {
+                            Object.entries(RENDERINGS).map(([value, label], i) => (
+                                <label class="chip" title={label.split(': ')[1]}>
+                                    <input type="radio" name="rendering" value={value} checked={i === 0} />
+                                    <span>{value.toUpperCase()}</span>
+                                </label>
+                            ))
+                        }
+                    </fieldset>
                     <fieldset>
                         <legend>Databases</legend>
                         {
@@ -314,7 +326,7 @@ const features = [
         </footer>
 
         <script>
-            import { normalize } from '../../../cli/src/options.js';
+            import { INERTIA_TEMPLATES, normalize } from '../../../cli/src/options.js';
             import { agentPrompt, commandFor } from '../../../cli/src/prompt.js';
 
             const form = document.querySelector<HTMLFormElement>('[data-config]')!;
@@ -322,6 +334,7 @@ const features = [
             const note = document.querySelector<HTMLElement>('[data-note]')!;
             const themeField = document.querySelector<HTMLFieldSetElement>('[data-theme-field]')!;
             const frontendField = document.querySelector<HTMLFieldSetElement>('[data-frontend-field]')!;
+            const renderingField = document.querySelector<HTMLFieldSetElement>('[data-rendering-field]')!;
             const pmField = document.querySelector<HTMLFieldSetElement>('[data-pm-field]')!;
             const featuresField = document.querySelector<HTMLFieldSetElement>('[data-features-field]')!;
             const testingField = document.querySelector<HTMLFieldSetElement>('[data-testing-field]')!;
@@ -330,20 +343,24 @@ const features = [
                 const data = new FormData(form);
                 const template = String(data.get('template'));
                 const name = String(data.get('name') || 'my-saas').replace(/[^A-Za-z0-9._-]/g, '-');
+                const ui = template !== 'api';
+                const inertia = INERTIA_TEMPLATES.includes(template);
                 const opts = normalize({
                     template,
-                    frontend: template === 'api' ? undefined : String(data.get('frontend')),
+                    frontend: inertia ? String(data.get('frontend')) : undefined,
+                    rendering: inertia ? String(data.get('rendering')) : undefined,
                     databases: data.getAll('db').map(String),
                     theme: String(data.get('theme')),
-                    features: template === 'api' ? [] : data.getAll('feature').map(String),
-                    testing: template === 'api' ? undefined : data.getAll('testing').map(String),
+                    features: inertia ? data.getAll('feature').map(String) : [],
+                    testing: inertia ? data.getAll('testing').map(String) : undefined,
                     packageManager: String(data.get('pm')),
                 });
-                themeField.disabled = template === 'api';
-                frontendField.disabled = template === 'api';
-                pmField.disabled = template === 'api';
-                featuresField.disabled = template === 'api';
-                testingField.disabled = template === 'api';
+                themeField.disabled = !ui;
+                pmField.disabled = !ui;
+                frontendField.disabled = !inertia;
+                renderingField.disabled = !inertia;
+                featuresField.disabled = !inertia;
+                testingField.disabled = !inertia;
                 out('command').textContent = commandFor(opts, name);
                 out('prompt').textContent = agentPrompt(opts, name);
                 note.hidden = !opts.notes.length;

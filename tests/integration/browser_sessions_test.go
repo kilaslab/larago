@@ -46,7 +46,7 @@ func TestBrowserSessionsAreListedAndLoggedOutFromTheSessionsTable(t *testing.T) 
 		IsCurrentDevice bool   `json:"is_current_device"`
 		LastActive      string `json:"last_active"`
 	}
-	sessions := laptop.Get("/user/profile").AssertOK().Prop[[]session]("sessions")
+	sessions := laptop.Get("/user/profile").AssertOK().Prop[[]session]("sessions") // @lgs-swap views: sessions := viewData[[]session](t, laptop.Get("/user/profile").AssertOK(), "Sessions")
 	if len(sessions) != 2 {
 		t.Fatalf("expected the user's two sessions, got %+v", sessions)
 	}

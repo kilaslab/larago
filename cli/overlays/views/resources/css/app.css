@@ -1,0 +1,196 @@
+@import 'tailwindcss';
+@import '@fontsource-variable/geist';
+@import '@fontsource-variable/geist-mono';
+
+/* Loopo design system by Ingot UI (MIT): https://github.com/jubayer910/Loopo */
+@import './loopo/tokens.css';
+/* Colour preset. Other presets: ocean.css, forest.css, grape.css, mono.css. */
+@import './themes/loopo.css';
+
+@custom-variant dark (&:is(.dark *));
+
+@source '../views';
+
+@source not '../../storage';
+
+/* Loopo utilities: bg-fu-surface, text-fu-ink, border-fu-line, rounded-fu-md, shadow-fu-card ... */
+@theme inline {
+    --color-fu-page: var(--fu-page);
+    --color-fu-surface: var(--fu-surface);
+    --color-fu-raised: var(--fu-raised);
+    --color-fu-sunken: var(--fu-sunken);
+    --color-fu-hover: var(--fu-hover);
+    --color-fu-line: var(--fu-line);
+    --color-fu-line-strong: var(--fu-line-strong);
+    --color-fu-ink: var(--fu-ink);
+    --color-fu-body: var(--fu-body);
+    --color-fu-muted: var(--fu-muted);
+    --color-fu-faint: var(--fu-faint);
+    --color-fu-accent: var(--fu-accent);
+    --color-fu-accent-soft: var(--fu-accent-soft);
+    --color-fu-accent-ink: var(--fu-accent-ink);
+    --color-fu-accent-text: var(--fu-accent-text);
+    --color-fu-series-2: var(--fu-series-2);
+    --color-fu-series-3: var(--fu-series-3);
+    --color-fu-series-4: var(--fu-series-4);
+    --color-fu-positive: var(--fu-positive);
+    --color-fu-positive-soft: var(--fu-positive-soft);
+    --color-fu-positive-text: var(--fu-positive-text);
+    --color-fu-negative: var(--fu-negative);
+    --color-fu-negative-soft: var(--fu-negative-soft);
+    --color-fu-negative-text: var(--fu-negative-text);
+    --color-fu-warning: var(--fu-warning);
+    --color-fu-warning-soft: var(--fu-warning-soft);
+    --color-fu-warning-text: var(--fu-warning-text);
+    --color-fu-selected: var(--fu-selected);
+    --color-fu-track: var(--fu-track);
+    --color-fu-track-soft: var(--fu-track-soft);
+    --color-fu-grid: var(--fu-grid);
+    --color-fu-grid-base: var(--fu-grid-base);
+    --color-fu-axis: var(--fu-axis);
+    --color-fu-tooltip: var(--fu-tooltip);
+    --color-fu-tooltip-line: var(--fu-tooltip-line);
+    --color-fu-inset: var(--fu-inset);
+    --color-fu-band: var(--fu-band);
+    --color-fu-scrim: var(--fu-scrim);
+    --radius-fu-xs: var(--fu-radius-xs);
+    --radius-fu-sm: var(--fu-radius-sm);
+    --radius-fu-md: var(--fu-radius-md);
+    --radius-fu-lg: var(--fu-radius-lg);
+    --radius-fu-xl: var(--fu-radius-xl);
+    --shadow-fu-card: var(--fu-shadow-card);
+    --shadow-fu-overlay: var(--fu-shadow-overlay);
+    --shadow-fu-button: var(--fu-shadow-button);
+    --font-fu-mono: var(--fu-font-mono);
+}
+
+/* Semantic colour names (bg-background, text-primary ...), mapped onto Loopo. */
+@theme inline {
+    --font-sans: var(--fu-font);
+    --font-mono: var(--fu-font-mono);
+    --font-heading: var(--fu-font);
+    --color-sidebar-ring: var(--sidebar-ring);
+    --color-sidebar-border: var(--sidebar-border);
+    --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
+    --color-sidebar-accent: var(--sidebar-accent);
+    --color-sidebar-primary-foreground: var(--sidebar-primary-foreground);
+    --color-sidebar-primary: var(--sidebar-primary);
+    --color-sidebar-foreground: var(--sidebar-foreground);
+    --color-sidebar: var(--sidebar);
+    --color-chart-5: var(--chart-5);
+    --color-chart-4: var(--chart-4);
+    --color-chart-3: var(--chart-3);
+    --color-chart-2: var(--chart-2);
+    --color-chart-1: var(--chart-1);
+    --color-ring: var(--ring);
+    --color-input: var(--input);
+    --color-border: var(--border);
+    --color-destructive: var(--destructive);
+    --color-accent-foreground: var(--accent-foreground);
+    --color-accent: var(--accent);
+    --color-muted-foreground: var(--muted-foreground);
+    --color-muted: var(--muted);
+    --color-secondary-foreground: var(--secondary-foreground);
+    --color-secondary: var(--secondary);
+    --color-primary-foreground: var(--primary-foreground);
+    --color-primary: var(--primary);
+    --color-popover-foreground: var(--popover-foreground);
+    --color-popover: var(--popover);
+    --color-card-foreground: var(--card-foreground);
+    --color-card: var(--card);
+    --color-foreground: var(--foreground);
+    --color-background: var(--background);
+    --radius-sm: calc(var(--radius) * 0.6);
+    --radius-md: calc(var(--radius) * 0.8);
+    --radius-lg: var(--radius);
+    --radius-xl: calc(var(--radius) * 1.4);
+    --radius-2xl: calc(var(--radius) * 1.8);
+    --radius-3xl: calc(var(--radius) * 2.2);
+    --radius-4xl: calc(var(--radius) * 2.6);
+}
+
+:root,
+.dark {
+    --background: var(--fu-page);
+    --foreground: var(--fu-ink);
+    --card: var(--fu-surface);
+    --card-foreground: var(--fu-ink);
+    --popover: var(--fu-surface);
+    --popover-foreground: var(--fu-ink);
+    --primary: var(--fu-accent);
+    --primary-foreground: var(--fu-accent-ink);
+    --secondary: var(--fu-hover);
+    --secondary-foreground: var(--fu-ink);
+    --muted: var(--fu-hover);
+    --muted-foreground: var(--fu-muted);
+    --accent: var(--fu-hover);
+    --accent-foreground: var(--fu-ink);
+    --destructive: var(--fu-negative);
+    --border: var(--fu-line);
+    --input: var(--fu-line-strong);
+    --ring: var(--fu-accent);
+    --chart-1: var(--fu-accent);
+    --chart-2: var(--fu-series-2);
+    --chart-3: var(--fu-series-3);
+    --chart-4: var(--fu-series-4);
+    --chart-5: var(--fu-positive);
+    --radius: 0.625rem;
+    --sidebar: var(--fu-page);
+    --sidebar-foreground: var(--fu-body);
+    --sidebar-primary: var(--fu-accent);
+    --sidebar-primary-foreground: var(--fu-accent-ink);
+    --sidebar-accent: var(--fu-selected);
+    --sidebar-accent-foreground: var(--fu-ink);
+    --sidebar-border: var(--fu-line);
+    --sidebar-ring: var(--fu-accent);
+}
+
+@layer base {
+    * {
+        @apply border-border outline-ring/50;
+    }
+    body {
+        @apply bg-background text-foreground antialiased;
+    }
+    button:not(:disabled),
+    [role='button']:not(:disabled) {
+        cursor: pointer;
+    }
+    html {
+        @apply font-sans;
+    }
+}
+
+/* The few classes the views share, so a form field reads the same on every page. */
+@layer components {
+    .label {
+        @apply text-sm font-medium text-foreground;
+    }
+    .input {
+        @apply h-9 w-full rounded-md border border-input bg-transparent px-3 text-sm shadow-xs transition-colors outline-none placeholder:text-muted-foreground focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/30 aria-invalid:border-destructive aria-invalid:ring-destructive/20;
+    }
+    .field-error {
+        @apply text-xs text-destructive;
+    }
+    .btn {
+        @apply inline-flex h-9 items-center justify-center gap-2 rounded-md px-4 text-sm font-medium whitespace-nowrap transition-colors outline-none focus-visible:ring-3 focus-visible:ring-ring/40 disabled:pointer-events-none disabled:opacity-50;
+    }
+    .btn-primary {
+        @apply bg-primary text-primary-foreground shadow-fu-button hover:bg-primary/90;
+    }
+    .btn-outline {
+        @apply border border-border bg-background hover:bg-accent;
+    }
+    .btn-ghost {
+        @apply hover:bg-accent;
+    }
+    .btn-destructive {
+        @apply bg-destructive text-white hover:bg-destructive/90;
+    }
+    .card {
+        @apply rounded-fu-lg border border-fu-line bg-fu-surface shadow-fu-card;
+    }
+    .link {
+        @apply font-medium text-fu-accent-text hover:underline;
+    }
+}

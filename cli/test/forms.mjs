@@ -1,13 +1,18 @@
 // Drives the forms of a running dashboard project in a real browser, so the
 // zod checks, the Go errors and what each form sends are tested end to end on
 // both frontends. Usage: node cli/test/forms.mjs <base-url>
-// Needs playwright-core and a Chrome; CHROME_PATH points at it.
+// Needs playwright-core and a Chrome; CHROME_PATH points at it. RENDERING=ssr
+// or csr also checks how the first page load arrives.
 import assert from 'node:assert/strict';
 
 import { chromium } from 'playwright-core';
 
 const base = process.argv[2] ?? 'http://127.0.0.1:8000';
 const browser = await chromium.launch({ executablePath: process.env.CHROME_PATH || '/usr/bin/google-chrome' });
+
+// Hydration problems the browser reports: Svelte's warning, React's errors
+// #418-#425 (minified in production builds).
+const hydration = [];
 
 // Every non-GET request the page sends, so a test can prove the browser held a bad form back.
 async function open() {
@@ -19,6 +24,9 @@ async function open() {
     });
     page.on('pageerror', (error) => {
         throw error;
+    });
+    page.on('console', (message) => {
+        if (/hydrat|react\.dev\/errors\/4(18|19|21|23|25)|Minified React error #4(18|19|21|23|25)/i.test(message.text())) hydration.push(`${page.url()}: ${message.text()}`);
     });
     return { context, page, sent };
 }
@@ -50,6 +58,13 @@ async function step(name, run) {
 }
 
 try {
+    if (process.env.RENDERING) {
+        await step(`rendering: the first page load is ${process.env.RENDERING === 'ssr' ? 'rendered on the server' : 'rendered in the browser'}`, async () => {
+            const html = await (await fetch(`${base}/login`)).text();
+            assert.equal(html.includes('Welcome back'), process.env.RENDERING === 'ssr');
+        });
+    }
+
     await step('login: empty fields are stopped in the browser', async () => {
         const { context, page, sent } = await open();
         await page.goto(`${base}/login`);
@@ -153,6 +168,9 @@ try {
         await see(page, 'Enter an href.');
         assert.deepEqual(sent, []);
         await context.close();
+    });
+    await step('hydration: no page reported a mismatch', async () => {
+        assert.deepEqual(hydration, []);
     });
 } finally {
     await browser.close();

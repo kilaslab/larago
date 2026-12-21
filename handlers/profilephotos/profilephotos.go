@@ -4,7 +4,7 @@ package profilephotos
 
 import (
 	"go.laravel.com/db"
-	"go.laravel.com/inertia"
+	"go.laravel.com/inertia" // @lgs !views
 	"go.laravel.com/model"
 	"go.laravel.com/storage"
 	"go.laravel.com/validation"
@@ -55,7 +55,7 @@ func Update(r *web.Request) *web.Response {
 		}
 	}
 
-	inertia.Flash(r, "toast", "Profile photo updated.")
+	inertia.Flash(r, "toast", "Profile photo updated.") // @lgs-swap views: r.Session().Flash("toast", "Profile photo updated.")
 
 	return web.Back()
 }
@@ -74,7 +74,7 @@ func Destroy(r *web.Request) *web.Response {
 		r.Report(err)
 	}
 
-	inertia.Flash(r, "toast", "Profile photo removed.")
+	inertia.Flash(r, "toast", "Profile photo removed.") // @lgs-swap views: r.Session().Flash("toast", "Profile photo removed.")
 
 	return web.Back()
 }

@@ -1,0 +1,13 @@
+{{/* One labelled input with its validation error. Pass Label, Name and Attrs
+     (the input's other attributes, such as type and autocomplete), and Bag
+     when the form has an error bag of its own. Pass Invalid and DescribedBy
+     to mark the input for an error shown elsewhere, such as a form alert. */}}
+{{$id := or .ID .Name}}
+{{$error := error .Name (or .Bag "")}}
+{{$describedBy := .DescribedBy}}
+{{if $error}}{{$describedBy = print $id "-error"}}{{end}}
+<div class="flex flex-col gap-1.5">
+    <label for="{{$id}}" class="label">{{.Label}}</label>
+    <input {{merge .Attrs (dict "id" $id "name" .Name "type" "text" "class" "input")}}{{if or $error .Invalid}} aria-invalid="true"{{end}}{{with $describedBy}} aria-describedby="{{.}}"{{end}}>
+    {{with $error}}<p id="{{$id}}-error" class="field-error">{{.}}</p>{{end}}
+</div>

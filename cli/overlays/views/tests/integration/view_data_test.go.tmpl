@@ -1,0 +1,28 @@
+package integration_test
+
+import (
+	"encoding/json"
+	"testing"
+
+	"go.laravel.com/webtest"
+)
+
+// viewData reads a value from the data of the view that res rendered, as
+// AssertViewHas finds it, and decodes it into T through its JSON form.
+func viewData[T any](t *testing.T, res *webtest.Response, path string) T {
+	t.Helper()
+	var value T
+	res.AssertViewWhere(path, func(got any) bool {
+		data, err := json.Marshal(got)
+		if err == nil {
+			err = json.Unmarshal(data, &value)
+		}
+		if err != nil {
+			t.Errorf("view data %s: %v", path, err)
+		}
+
+		return err == nil
+	})
+
+	return value
+}

@@ -146,7 +146,7 @@ func TestUserAccessLevelsCRUDAndSuperAdminDeleteProtection(t *testing.T) {
 	moderation := client.Create(factories.SidebarMenu.State(func(_ *factory.Faker, menu *models.SidebarMenu) {
 		menu.Href = "/moderation"
 	}))
-	if err := model.Attach(ctx, &moderation, "user_access_levels", moderator); err != nil {
+	if err := model.Attach(ctx, &moderation, moderator); err != nil {
 		t.Fatalf("attach moderator level: %v", err)
 	}
 	superAdminUser := client.Create(factories.User.State(func(_ *factory.Faker, user *models.User) {

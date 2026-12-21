@@ -47,3 +47,8 @@ test('reports unbalanced blocks', () => {
     assert.throws(() => applyMarkers('// @lgs-if ui\nx', flags), /without @lgs-end/);
     assert.throws(() => applyMarkers('x\n// @lgs-end', flags), /without @lgs-if/);
 });
+
+test('swaps a line for the text after the colon when the flag is on', () => {
+    const src = ['\treturn inertia.Render("dashboard") // @lgs-swap ui: return web.View("dashboard", nil)', '\tx() // @lgs-swap mongo: y()', '<p>a</p> <!-- @lgs-swap ui & redis: <p>b</p> -->'].join('\n');
+    assert.equal(applyMarkers(src, flags), ['\treturn web.View("dashboard", nil)', '\tx()', '<p>b</p>'].join('\n'));
+});

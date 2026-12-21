@@ -1,0 +1,124 @@
+{{template "layouts.app" .}}
+
+{{define "content"}}
+<div class="flex flex-col gap-1">
+    <h1 class="text-2xl font-medium tracking-[-0.03em]">Profile</h1>
+    <p class="text-sm text-fu-muted">Manage your account details and security.</p>
+</div>
+
+<div class="mt-8">
+    {{template "components.section" (dict "Title" "Profile information" "Description" "Update your name and email address." "Content" (render "profile-information" .))}}
+    {{template "components.section" (dict "Title" "Profile photo" "Description" "A square picture works best." "Content" (render "profile-photo" .))}}
+    {{template "components.section" (dict "Title" "Update password" "Description" "Use a long, random password to keep your account secure." "Content" (render "update-password" .))}}
+    {{template "components.section" (dict "Title" "Browser sessions" "Description" "Log out of your sessions on other browsers and devices." "Content" (render "browser-sessions" .))}}
+    {{template "components.section" (dict "Title" "Delete account" "Description" "Permanently delete your account and all of its data." "Content" (render "delete-account" .))}}
+</div>
+{{end}}
+
+{{define "profile-information"}}
+<form method="POST" action="{{route "user-profile-information.update"}}" class="flex flex-col gap-5">
+    {{csrfField}}
+    {{methodField "PUT"}}
+
+    {{template "components.field" (dict "Label" "Name" "Name" "name" "Attrs" (dict "value" (old "name" .User.Name) "required" true "autocomplete" "name"))}}
+    {{template "components.field" (dict "Label" "Email address" "Name" "email" "Attrs" (dict "type" "email" "value" (old "email" .User.Email) "required" true "autocomplete" "username"))}}
+
+    <div><button type="submit" class="btn btn-primary">Save</button></div>
+</form>
+{{end}}
+
+{{define "profile-photo"}}
+<div class="flex flex-col gap-5 sm:flex-row sm:items-center">
+    {{if .User.ProfilePhotoURL}}
+        <img src="{{.User.ProfilePhotoURL}}" alt="{{.User.Name}}" class="size-16 rounded-full object-cover">
+    {{else}}
+        <span class="flex size-16 items-center justify-center rounded-full bg-fu-accent-soft text-fu-accent-text">
+            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="size-7" aria-hidden="true"><circle cx="12" cy="8" r="5"/><path d="M20 21a8 8 0 0 0-16 0"/></svg>
+        </span>
+    {{end}}
+
+    <div class="flex flex-1 flex-col gap-3">
+        <form method="POST" action="{{route "profile-photo.update"}}" enctype="multipart/form-data" class="flex flex-col gap-3 sm:flex-row sm:items-start">
+            {{csrfField}}
+            <div class="flex flex-1 flex-col gap-1.5">
+                <label for="photo" class="sr-only">Photo</label>
+                <input id="photo" name="photo" type="file" accept="image/jpeg,image/png,image/gif,image/bmp,image/webp" required class="input pt-1.5 file:mr-3 file:border-0 file:bg-transparent file:text-sm file:font-medium"{{if error "photo"}} aria-invalid="true" aria-describedby="photo-error"{{else}} aria-describedby="photo-help"{{end}}>
+                {{with error "photo"}}<p id="photo-error" class="field-error">{{.}}</p>{{else}}<p id="photo-help" class="text-xs text-fu-muted">JPEG, PNG, GIF, BMP or WebP, up to {{.MaxPhotoKB}} KB.</p>{{end}}
+            </div>
+            <button type="submit" class="btn btn-outline">Upload</button>
+        </form>
+
+        {{if .User.ProfilePhotoURL}}
+        <form method="POST" action="{{route "profile-photo.destroy"}}">
+            {{csrfField}}
+            {{methodField "DELETE"}}
+            <button type="submit" class="link text-sm text-destructive">Remove photo</button>
+        </form>
+        {{end}}
+    </div>
+</div>
+{{end}}
+
+{{define "update-password"}}
+<form method="POST" action="{{route "user-password.update"}}" class="flex flex-col gap-5">
+    {{csrfField}}
+    {{methodField "PUT"}}
+
+    {{template "components.field" (dict "Label" "Current password" "Name" "current_password" "Attrs" (dict "type" "password" "required" true "autocomplete" "current-password"))}}
+    {{template "components.field" (dict "Label" "New password" "Name" "password" "Attrs" (dict "type" "password" "required" true "autocomplete" "new-password" "placeholder" "Minimum 8 characters"))}}
+    {{template "components.field" (dict "Label" "Confirm password" "Name" "password_confirmation" "Attrs" (dict "type" "password" "required" true "autocomplete" "new-password"))}}
+
+    <div><button type="submit" class="btn btn-primary">Update password</button></div>
+</form>
+{{end}}
+
+{{define "browser-sessions"}}
+<div class="flex flex-col gap-5">
+    <p class="text-sm text-fu-body">If necessary, you may log out of all of your other browser sessions across all of your devices. This also revokes the tokens of your signed-in apps. If you think your account has been compromised, also update your password.</p>
+
+    {{if .ListsSessions}}
+    <ul class="flex flex-col gap-3">
+        {{range .Sessions}}
+        <li class="flex items-center gap-3">
+            <span class="flex size-9 items-center justify-center rounded-fu-md bg-fu-hover text-fu-muted">
+                {{if .Agent.IsDesktop}}
+                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="size-4" aria-hidden="true"><rect width="20" height="14" x="2" y="3" rx="2"/><path d="M8 21h8"/><path d="M12 17v4"/></svg>
+                {{else}}
+                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="size-4" aria-hidden="true"><rect width="14" height="20" x="5" y="2" rx="2"/><path d="M12 18h.01"/></svg>
+                {{end}}
+            </span>
+            <div class="text-sm">
+                <p class="font-medium">{{.Agent.Platform}} · {{.Agent.Browser}}</p>
+                <p class="text-xs text-fu-muted">{{.IPAddress}} · {{if .IsCurrentDevice}}<span class="font-medium text-fu-positive-text">This device</span>{{else}}Last active {{forHumans .LastActive}}{{end}}</p>
+            </div>
+        </li>
+        {{end}}
+    </ul>
+    {{end}}
+
+    <form method="POST" action="{{route "other-browser-sessions.destroy"}}" class="flex flex-col gap-3 sm:flex-row sm:items-start">
+        {{csrfField}}
+        {{methodField "DELETE"}}
+        <input type="hidden" name="_form" value="logout-sessions">
+        <div class="flex-1">
+            {{template "components.field" (dict "Label" "Password" "Name" "password" "ID" "logout-sessions-password" "Bag" "logout-sessions" "Attrs" (dict "type" "password" "required" true "autocomplete" "current-password" "placeholder" "Confirm with your password"))}}
+        </div>
+        <button type="submit" class="btn btn-outline sm:mt-7">Log out other sessions</button>
+    </form>
+</div>
+{{end}}
+
+{{define "delete-account"}}
+{{$failed := error "password" "delete-account"}}
+<details class="group flex flex-col gap-5"{{if $failed}} open{{end}}>
+    <summary class="btn btn-destructive w-fit list-none [&::-webkit-details-marker]:hidden">Delete account</summary>
+    <form method="POST" action="{{route "current-user.destroy"}}" class="mt-5 flex flex-col gap-4">
+        {{csrfField}}
+        {{methodField "DELETE"}}
+        <input type="hidden" name="_form" value="delete-account">
+        <p class="text-sm text-fu-body">Once your account is deleted, all of its resources and data are permanently deleted. Enter your password to confirm.</p>
+        {{template "components.field" (dict "Label" "Password" "Name" "password" "ID" "delete-account-password" "Bag" "delete-account" "Attrs" (dict "type" "password" "required" true "autocomplete" "current-password"))}}
+        <div><button type="submit" class="btn btn-destructive">Permanently delete account</button></div>
+    </form>
+</details>
+{{end}}

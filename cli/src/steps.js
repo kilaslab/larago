@@ -34,7 +34,9 @@ export function verifyCommands(opts) {
     const commands = ['go vet ./...', 'go test ./...'];
     if (opts.template !== 'api') {
         const { run } = commandsFor(opts.packageManager ?? 'npm');
-        commands.push(`${run} check`, `${run} build`);
+        // The views template has no type checker or linter, only the Vite build.
+        if (opts.template !== 'views') commands.push(`${run} check`);
+        commands.push(`${run} build`);
         if (opts.testing?.includes('vitest')) commands.push(`${run} test`);
     }
     return commands;

@@ -6,6 +6,15 @@ This is a full-stack Laravel for Go application with an Inertia + Svelte 5 + Typ
 <!-- @lgs-if react -->
 This is a full-stack Laravel for Go application with an Inertia + React 19 + TypeScript + shadcn/ui + Tailwind CSS v4 frontend. Forms use react-hook-form with zod schemas. `go build` makes one binary that holds the backend and the built frontend.
 <!-- @lgs-end -->
+<!-- @lgs-if ssr -->
+Pages are rendered on the server for the first load: `npm run build:ssr` also builds `bootstrap/ssr/app.js`, and `npm run ssr` runs it beside the binary (`INERTIA_SSR=true`, `INERTIA_SSR_URL`). If the SSR server is down, Go logs the error and the browser renders the page. See the `inertia-frontend` skill before you touch browser-only APIs.
+<!-- @lgs-end -->
+<!-- @lgs-if views -->
+This is a full-stack Laravel for Go application whose pages are Go `html/template` views rendered on the server (`web.View`), styled with Tailwind CSS v4 through Vite. There is no JavaScript framework: forms are plain HTML forms that post back, redirect and show errors and old input from the session. `go build` makes one binary that holds the backend, the views and the built CSS.
+<!-- @lgs-end -->
+<!-- @lgs-if inertia & !ssr -->
+Pages render in the browser only (`INERTIA_SSR=false`), so the binary needs no Node at runtime.
+<!-- @lgs-end -->
 <!-- @lgs-if api -->
 This is an API-only Laravel for Go application. Clients authenticate with bearer tokens from `POST /api/login` or `POST /api/register`. `go build` makes one binary.
 <!-- @lgs-end -->
@@ -30,7 +39,13 @@ This is an API-only Laravel for Go application. Clients authenticate with bearer
 - `jobs/` — Queued jobs.
 - `events/` & `listeners/` — Application events and listeners.
 - `database/` — Migrations, seeders, and factories.
-<!-- @lgs-if ui -->
+<!-- @lgs-if views -->
+- `resources/views/` — Go `html/template` views. `web.View("auth.login", data)` renders `resources/views/auth/login.html`; dots are folders. A page starts with `{{template "layouts.app" .}}` and fills the layout's blocks with `{{define "content"}}` (the auth pages also fill `heading`, `description` and `footer`). Set the page title in the handler with `head.Merge(r, head.Head{Title: "Sign in"})`; `{{head}}` in the layout prints it. `layouts/base.html` holds the document, `layouts/auth.html` the sign-in pages and `layouts/app.html` the signed-in shell. `components/` holds pieces that pages include with `{{render "components.field" (dict ...)}}`.
+- View helpers: `csrfField`, `methodField "PUT"`, `old "email"`, `error "email"` (add a bag name as a second argument for a form posted with a hidden `_form` input), `session "status"`, `user`, `route`, `vite`, `head`, `dict`, `merge`, `checked` and `selected`. Read the framework's `views.md` before you add one; never build HTML with string concatenation.
+- `resources/css/app.css` — Tailwind v4 with the Loopo tokens and colour presets, plus the shared component classes (`btn`, `btn-primary`, `input`, `label`, `card`, `field-error`, `link`). Use those or `fu-*` utilities (`bg-fu-surface`, `text-fu-muted`, `border-fu-line`), never raw colours. `resources/css/themes/*.css` are the colour presets; switch by changing the import.
+- A flash message for the next page goes through `r.Session().Flash("toast", "Saved.")`; `layouts/app.html` shows it.
+<!-- @lgs-end -->
+<!-- @lgs-if inertia -->
 <!-- @lgs-if svelte -->
 - `resources/js/pages/` — Thin Inertia Svelte pages (`.svelte`), one per `inertia.Render("users/index")`: props, layout, one module component.
 - `resources/js/modules/<feature>/` — The components and functions of each feature (`modules/auth/login-form.svelte`). Zod schemas go in `<subject>.schema.ts` next to them (`modules/auth/register.schema.ts`). File names are kebab-case.
@@ -50,8 +65,11 @@ This is an API-only Laravel for Go application. Clients authenticate with bearer
 - `handlers/users`, `useraccesslevels`, `sidebarmenus` and `sidebarmenuorder` — The admin screens. They query the models directly. `actions/sidebarmenus.go` saves menus and caches the menu tree that every page shares.
 - The admin screens (users, access levels, sidebar menus) sit behind `requireAdmin` in `routes/web.go`: only users whose access level is `models.AdminLevel` (50) or higher may open them. Hiding a sidebar link is not access control.
 <!-- @lgs-end -->
-<!-- @lgs-if ui -->
+<!-- @lgs-if inertia -->
 - `handlers/profile`, `profilephotos`, `passwords`, `passwordconfirmations`, `browsersessions` and `account` — The account pages under `/user` (profile, photo, password, password confirmation, browser sessions, deleting the account). The page is `resources/js/pages/profile/show`, built from `resources/js/modules/profile/`.
+<!-- @lgs-end -->
+<!-- @lgs-if views -->
+- `handlers/profile`, `profilephotos`, `passwords`, `browsersessions` and `account` — The account page under `/user/profile` (profile, photo, password, browser sessions, deleting the account). The view is `resources/views/profile/show.html`; `profile.ShowPage` is its data. Each section is its own form, and the ones that share a field name (`password`) post a hidden `_form` input so their errors land in their own bag.
 <!-- @lgs-end -->
 - `docs/database.md` — Switching databases, Redis and local servers.
 - `tests/feature/` — Feature and direct component tests using `tests.New(t)`.
@@ -85,8 +103,14 @@ This is an API-only Laravel for Go application. Clients authenticate with bearer
 <!-- @lgs-if playwright -->
 - Run end-to-end tests: `npm run test:e2e` (Playwright, Chromium). Install the browser once with `npx playwright install chromium`.
 <!-- @lgs-end -->
+<!-- @lgs-if ssr -->
+- Build frontend assets: `npm run build:ssr` (client bundle in `public/build`, SSR bundle in `bootstrap/ssr`)
+- Build the binary: `npm run build:ssr && CGO_ENABLED=0 go build -o app .`, then run `./app serve` with `npm run ssr` beside it
+<!-- @lgs-end -->
+<!-- @lgs-if !ssr -->
 - Build frontend assets: `npm run build`
 - Build the single binary: `npm run build && CGO_ENABLED=0 go build -o app .`
+<!-- @lgs-end -->
 <!-- @lgs-end -->
 <!-- @lgs-if api -->
 - Build the single binary: `CGO_ENABLED=0 go build -o app .`
@@ -97,9 +121,11 @@ This is an API-only Laravel for Go application. Clients authenticate with bearer
 
 - Every account route acts on `models.CurrentUser(r)` only, never on an ID from the request. Keep it that way for new account actions.
 - Actions that need the current password validate it with `auth.CurrentPassword` and share the `password-confirm` rate limit bucket in `routes/web.go`.
+<!-- @lgs-if inertia -->
 - Sensitive actions that may skip the password for a while use the `passwordconfirmations.Required` middleware: one confirmation at `POST /user/confirm-password` lasts 3 hours, and the frontend's `confirm-password-dialog` asks only when `GET /user/confirmed-password-status` says it ran out. Deleting the account and logging out other sessions still ask every time.
+<!-- @lgs-end -->
 - Profile photos go through `rule.Image` (checks the bytes; no SVG) and `rule.Max`, are stored under a random name on the `public` disk (`models.ProfilePhotoDisk`) and served at `/storage`. `User.WithPhotoURL` fills `profile_photo_url` for pages.
-- The browser sessions list needs `SESSION_DRIVER=database`; with other drivers the `sessions` prop is null and only "log out other browser sessions" shows.
+- The browser sessions list needs `SESSION_DRIVER=database`; with other drivers the list is empty and only "log out other browser sessions" shows.
 <!-- @lgs-if verification -->
 - Email verification is on: `auth.RequireVerifiedEmail` guards the app routes, `handlers/emailverification` serves `/email/verify`, `handlers/verifiedemails` checks the signed link, and registering or changing the email sends a link with `auth.SendVerificationLink`. Account routes stay outside it.
 <!-- @lgs-end -->
@@ -156,7 +182,7 @@ Load the relevant skill under `.agents/skills/` when working on these areas:
 - `queues-and-workflows` — Queued jobs, durable workflows, events, listeners, and scheduled tasks.
 - `testing-laravel-go-apps` — Writing feature tests, database/factory/seeder setup, faking subsystems, and testing jobs and scheduled code directly.
 - `upgrading-laravel-go` — Upgrading `go.laravel.com` to a newer release, migrating breaking changes, and verifying the app.
-<!-- @lgs-if ui -->
+<!-- @lgs-if inertia -->
 <!-- @lgs-if svelte -->
 - `inertia-frontend` — Building Inertia v3 + Svelte 5 + TypeScript pages, forms, page titles, shared props, shadcn-svelte components, and Vite assets.
 - `svelte-core-bestpractices` — Svelte 5 reactivity, runes, events, and styling rules. Load it before you write or change a `.svelte` file.

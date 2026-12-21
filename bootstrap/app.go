@@ -11,8 +11,8 @@ import (
 	"go.laravel.com/db/mysql"    // @lgs mysql
 	"go.laravel.com/db/postgres" // @lgs postgres
 	"go.laravel.com/db/sqlite"   // @lgs sqlite | playwright
-	"go.laravel.com/inertia"     // @lgs ui
-	"go.laravel.com/web"         // @lgs ui
+	"go.laravel.com/inertia"     // @lgs inertia
+	"go.laravel.com/web"         // @lgs inertia
 
 	"app/actions" // @lgs dashboard
 	"app/commands"
@@ -49,9 +49,9 @@ func Options(public fs.FS) laravel.Options {
 				m.Global.Append(embedded)
 			}
 
-			// @lgs-if ui
-			m.Web.Append(auth.Session[models.User]{})
+			m.Web.Append(auth.Session[models.User]{}) // @lgs ui
 
+			// @lgs-if inertia
 			pages := inertia.Middleware{
 				Share:          share,
 				ErrorPage:      "error",
@@ -90,7 +90,7 @@ func Options(public fs.FS) laravel.Options {
 	return options
 }
 
-// @lgs-if ui
+// @lgs-if inertia
 func share(r *web.Request) (inertia.Props, error) {
 	user, err := models.CurrentUser(r).WithPhotoURL(r)
 	if err != nil {
