@@ -147,6 +147,12 @@ func Destroy(r *web.Request) *web.Response {
 		return web.Fail(err)
 	}
 
+	// @lgs-if ai
+	// Before the user, so the admin can try again when this fails.
+	if err := actions.DeleteAssistantChats(r, user.ID); err != nil {
+		return web.Fail(err)
+	}
+	// @lgs-end
 	if err := model.Delete(r, &user); err != nil {
 		return web.Fail(err)
 	}

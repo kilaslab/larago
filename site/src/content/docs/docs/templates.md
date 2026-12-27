@@ -10,6 +10,7 @@ description: What dashboard, barebone, views and api each include.
 | Email verification (`--features verification`) | optional | optional | | |
 | Two-factor authentication (`--features two-factor`) | optional | optional | | |
 | API tokens page with permissions (`--features api-tokens`) | optional | optional | | |
+| [AI assistant](../assistant/) (`--features ai`) | optional | optional | | |
 | Vitest and Playwright tests (`--testing`) | on by default | on by default | | |
 | Go feature tests | ✓ | ✓ | ✓ | ✓ |
 | Bearer token API auth (`/api/login`) | ✓ | ✓ | ✓ | ✓ |
@@ -62,7 +63,7 @@ Auth and the app shell with an empty dashboard page. Pick this when you want the
 
 Go and Tailwind, without a JavaScript framework, the way Blade pages work in PHP Laravel. Pages are Go `html/template` files in `resources/views`, rendered on the server with `web.View("auth.login", data)`: sign in, register, password reset, a dashboard and the profile page (name and email, photo, password, browser sessions, delete account). Forms are plain HTML forms that post back and show errors and old input from the session. Vite builds the Tailwind CSS into `public/build`, and the binary embeds the views and the CSS, so Node is only for development and the Docker build.
 
-The account features (`--features`), Vitest and Playwright are not in this template yet, and `--frontend`, `--rendering` and `--testing` are ignored. The framework's `views.md` and `templates.md` docs (installed with `go.laravel.com`; your agent finds them through the `writing-laravel-go-apps` skill) cover layouts, components and the helpers a view can call.
+The optional features (`--features`), Vitest and Playwright are not in this template yet, and `--frontend`, `--rendering` and `--testing` are ignored. The framework's `views.md` and `templates.md` docs (installed with `go.laravel.com`; your agent finds them through the `writing-laravel-go-apps` skill) cover layouts, components and the helpers a view can call.
 
 ## api
 

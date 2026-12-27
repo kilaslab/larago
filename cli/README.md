@@ -18,7 +18,7 @@ Run it with no options and a wizard asks seven questions, with the defaults sele
 | Frontend | `svelte` (Svelte 5 + shadcn-svelte, default) or `react` (React 19 + shadcn/ui, react-hook-form and zod). Not asked for `api`. |
 | Databases | any mix of `sqlite`, `postgres`, `mysql`, `mongo`, `redis`. One SQL database is required. |
 | Colour preset | `loopo`, `ocean`, `forest`, `grape`, `mono` |
-| Account features | `verification` (email verification), `two-factor` (two-factor authentication), `api-tokens` (API tokens page), or none (the default). Every UI project has the profile page; `--features` adds to it. Not asked for `api`. |
+| Features | `verification` (email verification), `two-factor` (two-factor authentication), `api-tokens` (API tokens page), `terms` (Terms of Service and Privacy Policy pages), `ai` (AI assistant chat, free models through OpenRouter), or none (the default). Every UI project has the profile page; `--features` adds to it. Not asked for `api`. |
 | Testing | `vitest` (unit and component tests), `playwright` (end-to-end tests in Chromium), both (the default) or `none`. Not asked for `api`. |
 | Package manager | `npm`, `pnpm`, `bun`. The default is the one that ran the installer; `--pm` overrides it. |
 

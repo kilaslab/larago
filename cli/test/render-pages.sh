@@ -57,6 +57,9 @@ check /sidebar-menus/1/edit 'Edit sidebar menu'
 if [ -d handlers/apitokens ]; then
     check /user/api-tokens 'Create API token'
 fi
+if [ -d handlers/assistant ]; then
+    check /assistant 'What can I help with'
+fi
 
 # A new account starts unverified, so it lands on the notice page.
 if [ -d handlers/emailverification ]; then

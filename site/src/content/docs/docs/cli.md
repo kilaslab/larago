@@ -19,7 +19,7 @@ Run it with no options and it asks, one question at a time, with the defaults se
 3. Frontend: Svelte or React (dashboard and barebone only)
 4. Rendering: server-side (the default) or client-side only (dashboard and barebone only)
 5. Databases: tick any mix
-6. Colour preset and package manager (not asked for API only), account features and testing (dashboard and barebone only)
+6. Colour preset and package manager (not asked for API only), features and testing (dashboard and barebone only)
 7. Install dependencies and set up the database now?
 8. Make a git repository with a first commit?
 
@@ -36,7 +36,7 @@ Any option you pass is not asked again. `--yes` takes the defaults for everythin
 | `-r`, `--rendering` | `ssr` (pages render on the server first), `csr` (in the browser only, one Go binary) | `ssr` |
 | `-d`, `--db` | comma list of `sqlite`, `postgres`, `mysql`, `mongo`, `redis` | `sqlite` |
 | `--theme` | `loopo`, `ocean`, `forest`, `grape`, `mono` | `loopo` |
-| `--features` | comma list of account features: `verification`, `two-factor`, `api-tokens`, `terms`, or `none` | `none` |
+| `--features` | comma list of features: `verification`, `two-factor`, `api-tokens`, `terms`, `ai`, or `none` | `none` |
 | `--testing` | comma list of test tools: `vitest`, `playwright`, or `none` | `vitest,playwright` |
 | `--pm` | `npm`, `pnpm`, `bun` | the one that ran the installer |
 | `-y`, `--yes` | accept defaults for anything not given | off |
@@ -54,7 +54,7 @@ Any option you pass is not asked again. `--yes` takes the defaults for everythin
 - With several SQL databases, the first one in the order SQLite, PostgreSQL, MySQL becomes `DATABASE_URL`. The others are in `.env.example` as comments, and their drivers are compiled in, so a switch is a change in `.env` only.
 - `--frontend`, `--rendering`, `--theme`, `--features`, `--testing` and `--pm` do nothing for `api`, which has no frontend. `--frontend`, `--rendering`, `--features` and `--testing` do nothing for `views`, whose pages are Go templates. The installer says which ones it ignored. Go code is checked by `go vet` and `gofmt` in every template.
 - See [Templates](../templates/#server-side-or-client-side-rendering) for what `--rendering` changes.
-- Every UI project gets the [profile page](../account/). In `dashboard` and `barebone`, `--features verification` adds email verification, `--features two-factor` adds two-factor authentication, `--features api-tokens` adds an API tokens page and `--features terms` adds Terms of Service and Privacy Policy pages; a feature left out generates none of its code.
+- Every UI project gets the [profile page](../account/). In `dashboard` and `barebone`, `--features verification` adds email verification, `--features two-factor` adds two-factor authentication, `--features api-tokens` adds an API tokens page, `--features terms` adds Terms of Service and Privacy Policy pages and `--features ai` adds an [AI assistant](../assistant/); a feature left out generates none of its code.
 
 ## Tests
 

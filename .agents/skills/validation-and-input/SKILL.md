@@ -17,7 +17,8 @@ Consult `<docs>/validation.md` and `<docs>/requests.md` (locate via `.agents/ski
 - Never validate directly into a model struct (`r.Validate[models.Post]()`); always validate into a dedicated input struct and copy the allowed fields into the model to prevent mass assignment.
 - Use pointer fields (`*string`) for nullable fields (empty text inputs are trimmed and converted to `null` by default middleware). Use `validation.Sometimes[T]` for `PATCH` or partial-update forms where a missing field means "keep current value" and `null` means "clear it".
 - Use `numeric.Decimal` (never `float64`) for money and exact decimal values.
-- Use `validation.Validate(ctx, &input)` when validating a struct outside an HTTP request (such as in an action, job, or command).
+- Use `failed, err := validation.Validate(ctx, &input)` when validating a struct outside an HTTP request (such as in an action, job, or command). Validation failures come back in `failed` (`validation.Errors`); `err` only reports a rule that could not run.
+- Write custom messages, labels, and `field.Fail(...)` text in plain English, without `lang.Get`. Laravel translates them by their English text, so add that text to the application's `lang/*.json` files if it has any.
 - Keep one-off custom rules inline with `rule.Func(...)` or in the handler package; place reusable rules in `rules/`.
 
 ```go

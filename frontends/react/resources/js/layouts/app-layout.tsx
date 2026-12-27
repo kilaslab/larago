@@ -74,6 +74,20 @@ const fallbackNavItems: SidebarMenu[] = [
         updated_at: '',
     },
     // @lgs-end
+    // @lgs-if ai
+    {
+        id: 4,
+        parent_id: null,
+        label: 'Assistant',
+        href: '/assistant',
+        icon: 'sparkles',
+        active_prefix: '/assistant',
+        sort_order: 4,
+        is_active: true,
+        created_at: '',
+        updated_at: '',
+    },
+    // @lgs-end
 ];
 
 export default function AppLayout({ children }: { children: ReactNode }) {

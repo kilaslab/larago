@@ -114,6 +114,20 @@ func database(ctx context.Context) error {
 		return err
 	}
 
+	// @lgs-if ai
+	assistantMenu, err := factories.SidebarMenu.Create(ctx, func(menu *models.SidebarMenu) {
+		menu.Label = "Assistant"
+		menu.Href = "/assistant"
+		menu.Icon = "sparkles"
+		menu.SortOrder = 5
+	})
+	if err != nil {
+		return err
+	}
+	if err := model.Attach(ctx, &assistantMenu, superAdminLevel, adminLevel, userLevel); err != nil {
+		return err
+	}
+	// @lgs-end
 	// @lgs-end
 
 	_, err = factories.User.Create(ctx, func(user *models.User) {

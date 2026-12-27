@@ -1,6 +1,9 @@
 package migrations
 
-import "go.laravel.com/db"
+import (
+	"go.laravel.com/ai" // @lgs ai
+	"go.laravel.com/db"
+)
 
 var All = []db.Migration{
 	{Name: "0001_01_01_000000_create_users_table", Run: createUsersTable},
@@ -14,4 +17,5 @@ var All = []db.Migration{
 	{Name: "2026_12_16_000000_add_profile_photo_path_to_users_table", Run: addProfilePhotoPathToUsersTable}, // @lgs ui
 	{Name: "2026_12_16_000001_add_two_factor_columns_to_users_table", Run: addTwoFactorColumnsToUsersTable}, // @lgs two-factor
 	{Name: "2026_12_16_000002_add_abilities_to_personal_access_tokens_table", Run: addAbilitiesToPersonalAccessTokensTable},
+	{Name: "2026_12_27_000000_create_ai_tables", Run: ai.CreateTables}, // @lgs ai
 }

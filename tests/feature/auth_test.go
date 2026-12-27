@@ -80,7 +80,7 @@ func TestLoginAttemptsAreRateLimited(t *testing.T) {
 	client.Post("/login", url.Values{
 		"email":    {user.Email},
 		"password": {"password"},
-	}).AssertInvalid("credentials").AssertGuest()
+	}).AssertInvalid("email").AssertGuest()
 }
 
 func TestUsersCanRegister(t *testing.T) {

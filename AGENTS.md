@@ -35,6 +35,9 @@ This is an API-only Laravel for Go application. Clients authenticate with bearer
 <!-- @lgs-if mongo -->
 - `services/mongodb` — MongoDB client (`services.From(ctx).Mongo`), configured by `MONGO_URL`. Users, sessions and migrations stay in SQL.
 <!-- @lgs-end -->
+<!-- @lgs-if ai -->
+- `agents/` — AI agents and their tools (`agents.Assistant`). `services/ai.go` picks the provider from `AI_PROVIDER`; `handlers/assistant` serves the chat at `/assistant`.
+<!-- @lgs-end -->
 - `commands/` — Console commands and scheduled tasks.
 - `jobs/` — Queued jobs.
 - `events/` & `listeners/` — Application events and listeners.
@@ -138,6 +141,9 @@ This is an API-only Laravel for Go application. Clients authenticate with bearer
 <!-- @lgs-if two-factor -->
 - Two-factor authentication is on: `support/twofactor` has the TOTP and recovery-code helpers and the sign-in steps. The packages `handlers/twofactor`, `confirmedtwofactor`, `recoverycodes` and `twofactorchallenges` serve the profile actions and the `/two-factor-challenge` step. For users with `HasTwoFactor()`, `sessions.Store` must call `twofactor.StartLogin` and `apisessions.Store` must call `twofactor.VerifySecondFactor`. Any new way to sign in must do the same. Never put the secret or recovery codes in JSON or logs.
 <!-- @lgs-end -->
+<!-- @lgs-if ai -->
+- The AI assistant is on: pass `ai.OwnerFromContext(r)` to every conversation query, so nobody reaches another user's chat. Whatever deletes a user must also call `actions.DeleteAssistantChats`. Tools read the user from `models.CurrentUser(ctx)`, never from their input, and return only what the answer needs, because it goes to the AI provider.
+<!-- @lgs-end -->
 
 <!-- @lgs-end -->
 ## Conventions
@@ -181,6 +187,9 @@ Load the relevant skill under `.agents/skills/` when working on these areas:
 - `auth-and-authorization` — Session/request authentication, `models.CurrentUser`, `auth.Ability` policies, and permission checks.
 - `queues-and-workflows` — Queued jobs, durable workflows, events, listeners, and scheduled tasks.
 - `testing-laravel-go-apps` — Writing feature tests, database/factory/seeder setup, faking subsystems, and testing jobs and scheduled code directly.
+<!-- @lgs-if ai -->
+- `ai-sdk` — AI agents, tools, structured output, streaming chat, conversations, embeddings, media generation, classification, and AI fakes.
+<!-- @lgs-end -->
 - `upgrading-laravel-go` — Upgrading `go.laravel.com` to a newer release, migrating breaking changes, and verifying the app.
 <!-- @lgs-if inertia -->
 <!-- @lgs-if svelte -->

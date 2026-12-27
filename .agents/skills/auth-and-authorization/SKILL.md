@@ -1,6 +1,6 @@
 ---
 name: auth-and-authorization
-description: Implements authentication, login flows, session/request guards, policies, and permission checks in Laravel for Go. Use when working on login, registration, logout, protected routes, policies, email verification, password resets, or social login.
+description: Implements authentication, login flows, session/request guards, policies, and permission checks in Laravel for Go. Use when working on login, registration, logout, API tokens, protected routes, policies, email verification, password resets, or social login.
 ---
 
 # Authentication & Authorization
@@ -13,7 +13,19 @@ Consult the installed framework docs (locate via `.agents/skills/writing-laravel
 - `auth.Session[models.User]{}` is appended to `m.Web` in `bootstrap/app.go`. Register one session middleware for one `User` type, and represent roles (like admin) on `User` and check them in policies rather than adding extra guards.
 - Retrieve the signed-in user with `models.CurrentUser(r)` (which returns `nil` for guests). Protect route groups with auth middleware—don't hand-roll session checks inside handlers.
 - Name core auth routes (such as `.Name("login")`) so guest redirects, password resets, and email verification links resolve to the right URLs.
-- Apply rate limiting to login, password reset, and verification endpoints.
+- `auth.Attempt` and `auth.Validate` allow five attempts per minute per login and client network by default. Return `web.Fail(err)` on failure instead of counting attempts yourself, and throttle password reset and verification routes separately.
+
+## This App's Own Account Code
+
+The framework also ships two-factor authentication, personal access tokens and password confirmation (`auth.EnableTwoFactor`, `auth.CreateToken`, `auth.RequirePassword` and the like). This app has its own versions with their own tables and columns. Extend these, and don't mix in the framework's:
+
+- API tokens: `support/apitokens` and `models.PersonalAccessToken`. Don't set `m.Tokens`.
+<!-- @lgs-if inertia -->
+- Password confirmation: `handlers/passwordconfirmations` (`passwordconfirmations.Required`).
+<!-- @lgs-end -->
+<!-- @lgs-if two-factor -->
+- Two-factor authentication: `support/twofactor`. Any new way to sign in must go through it.
+<!-- @lgs-end -->
 
 ## Authorization & Policies
 

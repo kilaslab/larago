@@ -89,7 +89,7 @@ const FRONTEND = [
     ...FRONTEND_SKILLS.map((skill) => `.agents/skills/${skill}`),
 ];
 
-// Files that exist only for an account feature (see FEATURES in options.js).
+// Files that exist only for one feature (see FEATURES in options.js).
 // Code shared with other files uses @lgs-if markers instead.
 const VERIFICATION_ONLY = [
     'handlers/emailverification',
@@ -128,6 +128,17 @@ const TERMS_ONLY = [
     'resources/js/modules/legal',
 ];
 
+const AI_ONLY = [
+    'agents',
+    'actions/assistant.go',
+    'handlers/assistant',
+    'services/ai.go',
+    'tests/feature/assistant_test.go',
+    'resources/js/pages/assistant',
+    'resources/js/modules/assistant',
+    '.agents/skills/ai-sdk',
+];
+
 // Files that exist only for a test tool (see TESTING in options.js). Its npm
 // scripts and packages go in generate.js.
 const VITEST_ONLY = [
@@ -136,6 +147,7 @@ const VITEST_ONLY = [
     'resources/js/lib/form.test.ts',
     'resources/js/modules/auth/login-form.test.ts',
     'resources/js/modules/auth/login-form.test.tsx',
+    'resources/js/modules/assistant/stream.test.ts',
 ];
 
 const PLAYWRIGHT_ONLY = ['playwright.config.ts', 'tests/e2e'];
@@ -149,6 +161,7 @@ export function removals(flags) {
     if (!flags['two-factor']) paths.push(...TWO_FACTOR_ONLY);
     if (!flags['api-tokens']) paths.push(...API_TOKENS_ONLY);
     if (!flags.terms) paths.push(...TERMS_ONLY);
+    if (!flags.ai) paths.push(...AI_ONLY);
     if (!flags.vitest) paths.push(...VITEST_ONLY);
     if (!flags.playwright) paths.push(...PLAYWRIGHT_ONLY);
     if (!flags.mongo) paths.push('services/mongodb', 'tests/integration/mongo_test.go');

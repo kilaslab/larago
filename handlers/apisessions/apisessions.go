@@ -3,12 +3,10 @@
 package apisessions
 
 import (
-	"errors"
 	"strings"
 
 	"go.laravel.com/auth"
 	"go.laravel.com/model"
-	"go.laravel.com/rate"
 	"go.laravel.com/validation"
 	"go.laravel.com/validation/rule"
 	"go.laravel.com/web"
@@ -48,23 +46,12 @@ func Store(r *web.Request) *web.Response {
 		return web.Fail(err)
 	}
 
-	limit := rate.PerMinute(5)
-	key := "api-login:" + form.Email + "|" + r.IP()
-	if _, err := rate.Check(r, key, limit); err != nil {
-		if tooMany, ok := errors.AsType[*rate.TooManyAttemptsError](err); ok {
-			return web.Fail(tooMany.On("email", "Too many login attempts. Please try again later."))
-		}
-
-		return web.Fail(err)
-	}
-
+	// Validate also allows five attempts per minute per email and network.
 	user, err := auth.Validate[models.User](r, form.Email, form.Password)
 	if err != nil {
 		return web.Fail(err)
 	}
 	if user == nil {
-		_ = rate.Hit(r, key, limit)
-
 		return web.Invalid("email", "Invalid email or password.")
 	}
 
@@ -79,7 +66,6 @@ func Store(r *web.Request) *web.Response {
 		}
 	}
 	// @lgs-end
-	_ = rate.Clear(r, key)
 
 	token, err := apitokens.Issue(r, user, deviceName(form.DeviceName), models.AllAbilities)
 	if err != nil {

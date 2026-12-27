@@ -115,7 +115,7 @@ async function ask(cli, prev = {}) {
         (inertia
             ? cancelled(
                   await p.multiselect({
-                      message: 'Account features (space to toggle, enter to confirm; none is fine)',
+                      message: 'Features (space to toggle, enter to confirm; none is fine)',
                       initialValues: initial('features') ?? DEFAULTS.features,
                       required: false,
                       options: Object.entries(FEATURES).map(([value, label]) => ({ value, label: label.split(': ')[0], hint: label.split(': ')[1] })),

@@ -10,6 +10,7 @@ import {
     Menu,
     Settings,
     ShieldCheck,
+    Sparkles, // @lgs ai
     Users,
 } from '@lucide/svelte';
 
@@ -30,6 +31,7 @@ export const SIDEBAR_ICON_OPTIONS: SidebarIconOption[] = [
     { value: 'file-text', label: 'Document', icon: FileText },
     { value: 'bar-chart-3', label: 'Analytics', icon: ChartColumn },
     { value: 'bell', label: 'Notifications', icon: Bell },
+    { value: 'sparkles', label: 'Sparkles', icon: Sparkles }, // @lgs ai
     { value: 'circle', label: 'Circle', icon: Circle },
 ];
 

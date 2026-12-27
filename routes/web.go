@@ -11,6 +11,7 @@ import (
 
 	"app/handlers/account"
 	"app/handlers/apitokens" // @lgs api-tokens
+	"app/handlers/assistant" // @lgs ai
 	"app/handlers/browsersessions"
 	"app/handlers/confirmedtwofactor" // @lgs two-factor
 	"app/handlers/dashboard"
@@ -118,6 +119,13 @@ func Web(route *routing.Router, cfg *config.Config) {
 		route.Post("/user/api-tokens", apitokens.Store).Name("api-tokens.store").Middleware(throttle(20, "api-tokens"))
 		route.Put("/user/api-tokens/{token}", apitokens.Update).Name("api-tokens.update")
 		route.Delete("/user/api-tokens/{token}", apitokens.Destroy).Name("api-tokens.destroy")
+		// @lgs-end
+
+		// @lgs-if ai
+		route.Get("/assistant", assistant.Index).Name("assistant.index")
+		route.Post("/assistant", assistant.Store).Name("assistant.store").Middleware(throttle(20, "assistant"))
+		route.Get("/assistant/{conversation}", assistant.Show).Name("assistant.show")
+		route.Delete("/assistant/{conversation}", assistant.Destroy).Name("assistant.destroy")
 		// @lgs-end
 
 		// @lgs-if dashboard

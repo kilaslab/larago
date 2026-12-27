@@ -56,7 +56,7 @@ jobs:
         working-directory: cli
       - name: Generate from the package, vet and build
         run: |
-          node "$RUNNER_TEMP/pkg/package/bin/create-larago.js" "$RUNNER_TEMP/app" --template dashboard --frontend react --features verification,two-factor,api-tokens --db sqlite --yes --no-install --no-git
+          node "$RUNNER_TEMP/pkg/package/bin/create-larago.js" "$RUNNER_TEMP/app" --template dashboard --frontend react --features verification,two-factor,api-tokens,ai --db sqlite --yes --no-install --no-git
           cd "$RUNNER_TEMP/app"
           go vet ./... && go build ./...
 
@@ -246,7 +246,7 @@ jobs:
       fail-fast: false
       matrix:
         frontend: [svelte, react]
-        features: [none, 'verification,two-factor,api-tokens,terms']
+        features: [none, 'verification,two-factor,api-tokens,terms,ai']
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4

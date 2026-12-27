@@ -34,7 +34,7 @@ export const THEMES = {
 // The templates that render Inertia pages with Svelte or React.
 export const INERTIA_TEMPLATES = ['dashboard', 'barebone'];
 
-// Optional account features for the dashboard and barebone templates. Each
+// Optional features for the dashboard and barebone templates. Each
 // key is also a template marker flag (// @lgs-if verification), so a new
 // feature is one entry here plus its marked code. The profile page is always
 // part of the UI templates.
@@ -43,6 +43,7 @@ export const FEATURES = {
     'two-factor': 'Two-factor authentication: sign-ins also ask for a code from an authenticator app',
     'api-tokens': 'API tokens page: users make tokens with permissions for your API',
     terms: 'Terms and privacy: sign-up asks users to accept your Terms of Service and Privacy Policy',
+    ai: 'AI assistant: a chat page with streaming answers and saved chats, on OpenRouter free models or another provider',
 };
 
 // Test tools for the dashboard and barebone templates. Each key is also a
@@ -112,7 +113,7 @@ export function normalize(choices) {
     }
     let features = Object.keys(FEATURES).filter((feature) => asked.includes(feature));
     if (!inertia && features.length) {
-        notes.push(`Ignored --features ${features.join(',')}: ${template === 'api' ? 'the api template has no account pages' : 'the views template has no account features yet'}.`);
+        notes.push(`Ignored --features ${features.join(',')}: ${template === 'api' ? 'the api template has no pages for them' : 'the views template has no optional features yet'}.`);
         features = [];
     }
     let testing = Object.keys(TESTING).filter((tool) => tools.includes(tool));

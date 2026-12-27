@@ -293,7 +293,7 @@ test('the verification feature adds its pages, routes and tests', () => {
         assert.match(app.read('models/user.go'), /func \(u User\) HasVerifiedEmail\(\) bool/);
         assert.match(app.read('handlers/registrations/registrations.go'), /auth\.SendVerificationLink/);
         assert.match(app.read('resources/js/modules/profile/update-profile-information-form.svelte'), /verification-notification/);
-        assert.match(app.read('README.md'), /\| Account features \| Email verification \|/);
+        assert.match(app.read('README.md'), /\| Features \| Email verification \|/);
     } finally {
         app.done();
     }
@@ -358,6 +358,45 @@ test('the two-factor feature adds its pages, routes, columns and tests', () => {
             assert.doesNotMatch(off.read('database/migrations/migrations.go'), /TwoFactor/);
             for (const file of allFiles(off.root)) {
                 assert.doesNotMatch(off.read(file), /two-factor|TwoFactor|twoFactor|twofactor/i, file);
+            }
+        } finally {
+            off.done();
+        }
+    }
+});
+
+test('the ai feature adds the assistant, and nothing of it stays without it', () => {
+    for (const frontend of ['svelte', 'react']) {
+        const app = make({ template: 'dashboard', frontend, features: ['ai'], testing: ['playwright'] });
+        try {
+            for (const file of [
+                'agents/assistant.go',
+                'services/ai.go',
+                'handlers/assistant/assistant.go',
+                'tests/feature/assistant_test.go',
+                `resources/js/pages/assistant/index.${frontend === 'react' ? 'tsx' : 'svelte'}`,
+                'resources/js/modules/assistant/stream.ts',
+                '.agents/skills/ai-sdk/SKILL.md',
+            ]) {
+                assert.ok(app.has(file), file);
+            }
+            assert.ok(!app.has('resources/js/modules/assistant/stream.test.ts'));
+            assert.match(app.read('.env.example'), /^AI_PROVIDER=openrouter\nOPENROUTER_API_KEY=\nOPENROUTER_MODEL=openrouter\/free$/m);
+            assert.match(app.read('database/migrations/migrations.go'), /ai\.CreateTables/);
+            assert.match(app.read('handlers/account/account.go'), /actions\.DeleteAssistantChats/);
+            assert.match(app.read('handlers/users/users.go'), /actions\.DeleteAssistantChats/);
+        } finally {
+            app.done();
+        }
+    }
+
+    for (const template of ['dashboard', 'barebone', 'views', 'api']) {
+        const off = make({ template });
+        try {
+            for (const path of ['agents', 'actions/assistant.go', '.agents/skills/ai-sdk']) assert.ok(!off.has(path), path);
+            for (const file of allFiles(off.root)) {
+                if (file.startsWith('.agents/')) continue;
+                assert.doesNotMatch(off.read(file), /OPENROUTER|DeleteAssistantChats|\/assistant\b|ai\.CreateTables|sparkles/, file);
             }
         } finally {
             off.done();
@@ -451,7 +490,7 @@ test('the command and prompt carry the features', () => {
     assert.match(agentPrompt(opts, 'acme'), /--features verification --yes/);
     assert.doesNotMatch(commandFor(normalize({}), 'acme'), /features/);
     assert.doesNotMatch(commandFor(normalize({ template: 'api', features: ['verification'] }), 'acme'), /features/);
-    assert.match(agentPrompt(null), /6\. Account features for dashboard and barebone, any mix or none: verification \(/);
+    assert.match(agentPrompt(null), /6\. Features for dashboard and barebone, any mix or none: verification \(/);
     assert.match(agentPrompt(null), /--features <list>/);
 });
 
