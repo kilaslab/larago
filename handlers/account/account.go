@@ -46,6 +46,11 @@ func Destroy(r *web.Request) *web.Response {
 		if err := actions.RevokeAPITokens(ctx, user.ID); err != nil {
 			return err
 		}
+		// @lgs-if ai
+		if err := actions.DeleteAssistantChats(ctx, user.ID); err != nil {
+			return err
+		}
+		// @lgs-end
 
 		return model.Delete(ctx, user)
 	})

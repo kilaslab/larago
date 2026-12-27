@@ -32,7 +32,7 @@ export function agentPrompt(opts, name = 'my-saas') {
               `3. Rendering for dashboard and barebone: ${Object.entries(RENDERINGS).map(([k, v]) => `${k} (${v.split(': ')[1]})`).join('; ')}. Default ssr.`,
               `4. Databases, any mix: ${Object.keys(DATABASES).join(', ')}. Default sqlite. One SQL database is required.`,
               `5. Colour preset for the UI: ${Object.keys(THEMES).join(', ')}. Default loopo.`,
-              `6. Account features for dashboard and barebone, any mix or none: ${Object.entries(FEATURES).map(([k, v]) => `${k} (${v.split(': ')[1]})`).join('; ')}. Default none.`,
+              `6. Features for dashboard and barebone, any mix or none: ${Object.entries(FEATURES).map(([k, v]) => `${k} (${v.split(': ')[1]})`).join('; ')}. Default none.`,
               `7. Testing for dashboard and barebone, any mix or none: ${Object.entries(TESTING).map(([k, v]) => `${k} (${v.split(': ')[1]})`).join('; ')}. Default both.`,
               `8. Package manager for the UI: ${Object.keys(PACKAGE_MANAGERS).join(', ')}. Default: the one this project or machine already uses, else npm.`,
               '',

@@ -23,7 +23,7 @@ Pages are Go `html/template` views rendered by the server, styled with Tailwind 
 | Colour preset | {{theme}} |
 <!-- @lgs-end -->
 <!-- @lgs-if inertia -->
-| Account features | {{features}} |
+| Features | {{features}} |
 | Testing | {{testing}} |
 <!-- @lgs-end -->
 
@@ -141,6 +141,12 @@ Email verification is on: new users, and users who change their email address, g
 <!-- @lgs-if terms -->
 Terms and privacy are on: sign-up asks users to accept the Terms of Service (`/terms-of-service`) and the Privacy Policy (`/privacy-policy`). Write your own text in `resources/markdown/terms.md` and `resources/markdown/policy.md` before you launch.
 <!-- @lgs-end -->
+
+<!-- @lgs-end -->
+<!-- @lgs-if ai -->
+## AI assistant
+
+Signed-in users chat with an AI assistant at `/assistant`. It runs on [OpenRouter](https://openrouter.ai) with a free model: make a key at https://openrouter.ai/keys, put it in `OPENROUTER_API_KEY` in `.env` and restart the app. Free models may keep what you send them, so pick a paid model or another provider for real user data (`AI_PROVIDER` in `.env`). The agent and its example tool are in `agents/assistant.go`.
 
 <!-- @lgs-end -->
 ## Working with AI agents

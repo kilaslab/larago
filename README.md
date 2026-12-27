@@ -35,7 +35,7 @@ Starting a SaaS from a big boilerplate means deleting what you do not need, and 
 | **Rendering** | `ssr` (pages render on the server first, with a small Node server beside the binary, the default) or `csr` (pages render in the browser, production is the Go binary alone) |
 | **Databases** | any mix of SQLite, PostgreSQL, MySQL/MariaDB, MongoDB and Redis |
 | **Colour preset** | `loopo` (orange), `ocean`, `forest`, `grape`, `mono` |
-| **Account features** | `verification` (email verification), `two-factor` (two-factor authentication), `api-tokens` (API tokens page with permissions), `terms` (Terms of Service and Privacy Policy pages, accepted at sign-up), or none (the default) |
+| **Features** | `verification` (email verification), `two-factor` (two-factor authentication), `api-tokens` (API tokens page with permissions), `terms` (Terms of Service and Privacy Policy pages, accepted at sign-up), `ai` (AI assistant chat, free models through OpenRouter), or none (the default) |
 | **Testing** | `vitest` (unit and component tests), `playwright` (end-to-end tests in Chromium), both (the default) or none |
 | **Package manager** | `npm`, `pnpm` or `bun`, picked up from the command you ran |
 
@@ -66,6 +66,7 @@ Svelte and React render the same pages; the screenshots are retaken in CI by the
 - **Loopo dashboard.** KPI cards, line, bar and donut charts, a cohort heatmap and tables from [Loopo](https://github.com/jubayer910/Loopo), ported to Svelte 5 and React 19. Plain SVG, no chart library.
 - **Auth, both ways.** Session login, register and password reset for the web, rate limited, plus bearer tokens at `/api/login` for mobile apps and CLIs.
 - **Profile page.** Users update their name, email, profile photo and password, see and sign out their other browser sessions, and delete their account. Email verification, two-factor authentication with an authenticator app, and an API tokens page with permissions are one flag away (`--features verification,two-factor,api-tokens`).
+- **AI assistant.** `--features ai` adds a chat page with streaming answers, saved chats and an example tool, built on Laravel for Go's AI SDK. It runs on OpenRouter's free models or another provider.
 - **Admin panel.** Users, access levels and a database-driven sidebar you can reorder by drag and drop, each menu limited to the levels you choose.
 - **Any database mix.** The installer compiles in only the drivers you pick and writes `.env.example` and `compose.yaml` for them.
 - **Made for agents.** `AGENTS.md` and version-matched skills in `.agents/skills/` describe exactly the template you picked. `npx create-larago --print-prompt` gives you a prompt for Claude Code, Codex, Cursor or Gemini CLI.

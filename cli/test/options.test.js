@@ -28,7 +28,7 @@ test('fills defaults', () => {
     });
 });
 
-test('reads and checks account features', () => {
+test('reads and checks features', () => {
     assert.deepEqual(parseCli(['--features', 'Verification']).features, ['verification']);
     assert.deepEqual(parseCli(['--features', 'none']).features, []);
     assert.equal(parseCli([]).features, undefined);
@@ -47,10 +47,11 @@ test('reads and checks account features', () => {
     assert.equal(flagsFor(normalize({ features: ['two-factor'] })).verification, false);
     assert.deepEqual(normalize(parseCli(['--features', 'terms,verification'])).features, ['verification', 'terms']);
     assert.equal(flagsFor(normalize({ template: 'barebone', features: ['terms'] })).terms, true);
+    assert.equal(flagsFor(normalize({ template: 'barebone', features: ['ai'] })).ai, true);
 
     const api = normalize({ template: 'api', features: ['verification'] });
     assert.deepEqual(api.features, []);
-    assert.match(api.notes[0], /Ignored --features verification: the api template has no account pages/);
+    assert.match(api.notes[0], /Ignored --features verification: the api template has no pages for them/);
     assert.equal(flagsFor(api).verification, false);
 });
 
@@ -90,7 +91,7 @@ test('the views template renders Go templates, with no frontend framework', () =
     assert.deepEqual(given.features, []);
     assert.equal(given.notes.length, 4);
     assert.match(given.notes.join('\n'), /Ignored --frontend react: the views template renders Go views, not Svelte or React/);
-    assert.match(given.notes.join('\n'), /Ignored --features verification: the views template has no account features yet/);
+    assert.match(given.notes.join('\n'), /Ignored --features verification: the views template has no optional features yet/);
 
     assert.equal(flagsFor(normalize({})).inertia, true);
     assert.equal(flagsFor(normalize({ template: 'barebone' })).inertia, true);
@@ -135,6 +136,7 @@ test('derives marker flags', () => {
         'two-factor': false,
         'api-tokens': false,
         terms: false,
+        ai: false,
         vitest: false,
         playwright: false,
     });
