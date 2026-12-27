@@ -1,13 +1,9 @@
 package sessions
 
 import (
-	"errors"
-	"strings"
-
 	"go.laravel.com/auth"
 	"go.laravel.com/head"
 	"go.laravel.com/inertia" // @lgs !views
-	"go.laravel.com/rate"
 	"go.laravel.com/validation"
 	"go.laravel.com/validation/rule"
 	"go.laravel.com/web"
@@ -41,28 +37,14 @@ func Store(r *web.Request) *web.Response {
 		return web.Fail(err)
 	}
 
-	limit := rate.PerMinute(5)
-	key := "login:" + strings.ToLower(form.Email) + "|" + r.IP()
-
-	if _, err := rate.Check(r, key, limit); err != nil {
-		if tooMany, ok := errors.AsType[*rate.TooManyAttemptsError](err); ok {
-			return web.Fail(tooMany.On("credentials", "Too many login attempts. Please try again later."))
-		}
-
-		return web.Fail(err)
-	}
-
+	// Validate also allows five attempts per minute per email and network.
 	user, err := auth.Validate[models.User](r, form.Email, form.Password)
 	if err != nil {
 		return web.Fail(err)
 	}
 	if user == nil {
-		_ = rate.Hit(r, key, limit)
-
 		return web.Invalid("credentials", "Invalid email or password.")
 	}
-
-	_ = rate.Clear(r, key)
 
 	// @lgs-if two-factor
 	if user.HasTwoFactor() {

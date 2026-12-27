@@ -10,7 +10,7 @@ Pick what you need in one command, and skip the rest.
 
 [![CI](https://github.com/kilaslab/larago/actions/workflows/ci.yml/badge.svg)](https://github.com/kilaslab/larago/actions/workflows/ci.yml)
 [![CLI](https://github.com/kilaslab/larago/actions/workflows/cli.yml/badge.svg)](https://github.com/kilaslab/larago/actions/workflows/cli.yml)
-[![Laravel for Go](https://img.shields.io/badge/Laravel%20for%20Go-v0.4.0-FF2D20?logo=laravel&logoColor=white)](https://go.laravel.com)
+[![Laravel for Go](https://img.shields.io/badge/Laravel%20for%20Go-v0.7.0-FF2D20?logo=laravel&logoColor=white)](https://go.laravel.com)
 [![Go](https://img.shields.io/badge/Go-1.27-00ADD8?logo=go&logoColor=white)](https://go.dev)
 [![Svelte](https://img.shields.io/badge/Svelte-5-FF3E00?logo=svelte&logoColor=white)](https://svelte.dev)
 [![React](https://img.shields.io/badge/React-19-61DAFB?logo=react&logoColor=black)](https://react.dev)
@@ -111,7 +111,7 @@ Paste the output into your agent. It asks for your choices, runs the installer, 
 
 | Layer | Technology |
 | :--- | :--- |
-| Backend | [Laravel for Go](https://go.laravel.com) v0.4.0, Go 1.27 |
+| Backend | [Laravel for Go](https://go.laravel.com) v0.7.0, Go 1.27 |
 | Frontend | [Svelte 5](https://svelte.dev) runes or [React 19](https://react.dev), [Inertia v3](https://inertiajs.com) with server-side rendering, TypeScript, [Vite 8](https://vite.dev), or Go `html/template` views |
 | UI | [Loopo](https://github.com/jubayer910/Loopo) tokens and components, [shadcn-svelte](https://shadcn-svelte.com) on [Bits UI](https://bits-ui.com) with [zod](https://zod.dev) forms, or [shadcn/ui](https://ui.shadcn.com) on Radix with [react-hook-form](https://react-hook-form.com) + [zod](https://zod.dev), [Tailwind CSS v4](https://tailwindcss.com), [Lucide](https://lucide.dev), Geist |
 | Data | SQLite (pure Go), PostgreSQL, MySQL/MariaDB, MongoDB, Redis |
