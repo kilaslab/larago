@@ -5,6 +5,7 @@ package assistant
 
 import (
 	"context"
+	"strings"
 
 	"go.laravel.com/ai"
 	"go.laravel.com/head"
@@ -50,7 +51,7 @@ func Show(r *web.Request) *web.Response {
 	if err != nil {
 		return web.Fail(err)
 	}
-	stored, err := ai.Conversations().RecentMessages(r, id, 0, owner)
+	stored, err := ai.Conversations().Messages(r, id, owner)
 	if err != nil {
 		return web.Fail(err)
 	}
@@ -108,7 +109,7 @@ func Destroy(r *web.Request) *web.Response {
 }
 
 func render(r *web.Request, conversation *ai.Conversation, stored []ai.Message) *web.Response {
-	conversations, err := ai.Conversations().ListFor(r, ai.OwnerFromContext(r), 50)
+	conversations, err := ai.Conversations().ListFor(r, ai.OwnerFromContext(r), 0)
 	if err != nil {
 		return web.Fail(err)
 	}
@@ -124,14 +125,15 @@ func render(r *web.Request, conversation *ai.Conversation, stored []ai.Message) 
 }
 
 // unanswered reports whether the chat still waits for an answer. An answer that
-// failed after a tool call ends with that call or its result.
+// failed after a tool call ends with that call or its result, and some models
+// finish without a word.
 func unanswered(stored []ai.Message) bool {
 	if len(stored) == 0 {
 		return false
 	}
 	last := stored[len(stored)-1]
 
-	return last.Role != ai.RoleAssistant || len(last.ToolCalls()) > 0
+	return last.Role != ai.RoleAssistant || len(last.ToolCalls()) > 0 || strings.TrimSpace(last.Text()) == ""
 }
 
 func bubbles(stored []ai.Message) []message {
@@ -141,11 +143,18 @@ func bubbles(stored []ai.Message) []message {
 		case ai.RoleUser:
 			shown = append(shown, message{Role: ai.RoleUser, Text: m.Text(), Tools: []string{}})
 		case ai.RoleAssistant:
+			text := strings.TrimSpace(m.Text())
+			if text == "" && len(m.ToolCalls()) == 0 {
+				continue
+			}
 			if len(shown) == 0 || shown[len(shown)-1].Role != ai.RoleAssistant {
 				shown = append(shown, message{Role: ai.RoleAssistant, Tools: []string{}})
 			}
 			last := &shown[len(shown)-1]
-			last.Text += m.Text()
+			if last.Text != "" && text != "" {
+				last.Text += "\n\n"
+			}
+			last.Text += text
 			for _, call := range m.ToolCalls() {
 				last.Tools = append(last.Tools, call.Name)
 			}

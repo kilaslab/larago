@@ -4,6 +4,7 @@ package agents
 import (
 	"context"
 	"errors"
+	"time"
 
 	"go.laravel.com/ai"
 
@@ -14,6 +15,7 @@ import (
 var Assistant = ai.Agent("assistant").
 	Instructions("You are a helpful assistant inside a web app. Answer briefly, in the user's language. Write plain text without Markdown, because the chat shows your answer as it is.").
 	MaxSteps(5).
+	Timeout(2 * time.Minute). // for each step
 	Tools(MyAccount)
 
 type AccountDetails struct {

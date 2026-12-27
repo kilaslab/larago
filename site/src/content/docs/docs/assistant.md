@@ -28,7 +28,7 @@ OPENROUTER_MODEL=openrouter/free
 
 `openrouter/free` picks a free model that is available. To keep to one model, set `OPENROUTER_MODEL` to its name from [openrouter.ai/models](https://openrouter.ai/models); the example tool needs a model with tool support. Free models have daily limits and may keep what you send them, so choose a paid one for real user data.
 
-For a provider that the framework supports itself, set its name and its key, such as `AI_PROVIDER=anthropic` with `ANTHROPIC_API_KEY`.
+For a provider that the framework supports itself, set its name and its key, such as `AI_PROVIDER=anthropic` with `ANTHROPIC_API_KEY`. While the key is empty, the page says which one to add.
 
 ## Routes
 

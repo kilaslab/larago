@@ -39,6 +39,8 @@ export async function streamAnswer(
     const reader = response.body.pipeThrough(new TextDecoderStream()).getReader();
     let buffer = '';
     let finished = false;
+    // Text before a tool call and text after it are separate paragraphs.
+    let paragraph: 'none' | 'open' | 'ended' = 'none';
     for (;;) {
         const { done, value } = await reader.read().catch(() => {
             throw new Error('The connection dropped. Try again.');
@@ -49,16 +51,29 @@ export async function streamAnswer(
         const events = (buffer + value).split('\n\n');
         buffer = events.pop() ?? '';
         for (const event of events) {
-            const name = /^event: ?(.*)$/m.exec(event)?.[1];
-            const data = JSON.parse(/^data: ?(.*)$/m.exec(event)?.[1] ?? '{}');
+            const name = field(event, 'event');
+            const data = JSON.parse(field(event, 'data') ?? '{}');
             if (name === 'stream_start') onStart(data.conversation_id);
-            if (name === 'text_delta') onText(data.delta);
-            if (name === 'tool_call') onTool(data.tool_name);
+            if (name === 'text_delta') {
+                onText(paragraph === 'ended' ? `\n\n${data.delta}` : data.delta);
+                paragraph = 'open';
+            }
+            if (name === 'tool_call') {
+                onTool(data.tool_name);
+                if (paragraph === 'open') paragraph = 'ended';
+            }
             if (name === 'stream_end') finished = true;
             if (name === 'error') throw new Error(FAILED);
         }
     }
     if (!finished) throw new Error(FAILED);
+}
+
+// Only \n ends a line here. In a regular expression, "." and "$" also stop at
+// U+2028, which an answer may contain.
+function field(event: string, name: string): string | undefined {
+    const line = event.split('\n').find((line) => line.startsWith(`${name}:`));
+    return line?.slice(name.length + 1).trimStart();
 }
 
 async function refusal(response: Response): Promise<string> {
@@ -67,7 +82,9 @@ async function refusal(response: Response): Promise<string> {
         return [errors?.message].flat()[0] ?? FAILED;
     }
     if (response.status === 429) return 'Too many messages. Wait a minute and try again.';
-    if (response.status === 401 || response.status === 419) return 'Your session ended. Reload the page to sign in.';
+    if (response.status === 401 || response.headers.has('X-CSRF-Error')) {
+        return 'Your session ended. Reload the page to sign in.';
+    }
     if (response.status === 404) return 'This chat was deleted. Start a new one.';
     return FAILED;
 }

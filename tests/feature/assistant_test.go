@@ -9,11 +9,14 @@ import (
 
 	"go.laravel.com/ai"
 	"go.laravel.com/aitest"
+	"go.laravel.com/config"
 	"go.laravel.com/db"
 	"go.laravel.com/laraveltest"
 
+	"app/agents"
 	"app/database/factories"
 	"app/models"
+	"app/services"
 	"app/tests"
 )
 
@@ -47,7 +50,9 @@ func TestTheAssistantAnswersAndRemembersTheChat(t *testing.T) {
 	client.PostJSON("/assistant", map[string]any{"message": strings.Repeat("a", 4001)}).AssertInvalid("message")
 	fake.AssertNothingPrompted()
 
-	fake.Respond(aitest.Call("my_account", map[string]any{}), aitest.Text("You are "+user.Name+"."))
+	call := aitest.Call("my_account", map[string]any{})
+	call.Text = "Let me check."
+	fake.Respond(call, aitest.Text("You are "+user.Name+"."))
 	stream := ask(t, client, "Who am I?", "")
 	for _, event := range []string{"event: stream_start", "event: text_delta", "event: stream_end"} {
 		if !strings.Contains(stream, event) {
@@ -68,7 +73,7 @@ func TestTheAssistantAnswersAndRemembersTheChat(t *testing.T) {
 	client.Get(url).AssertOK().
 		AssertProp("conversation.title", "Who am I?").
 		AssertProp("messages.0.text", "Who am I?").
-		AssertProp("messages.1.text", "You are "+user.Name+".").
+		AssertProp("messages.1.text", "Let me check.\n\nYou are "+user.Name+".").
 		AssertProp("messages.1.tools", []any{"my_account"})
 
 	fake.Respond(aitest.Text("Any time."))
@@ -109,6 +114,60 @@ func TestAFailedAnswerCanBeTriedAgain(t *testing.T) {
 	client.Get("/assistant/"+string(chat.ID)).
 		AssertProp("messages.3.text", "You are you.").
 		AssertProp("unanswered", false)
+
+	// Some models finish without a word.
+	fake.Respond(aitest.Text(""))
+	ask(t, client, "Still there?", chat.ID)
+	client.Get("/assistant/"+string(chat.ID)).AssertPropMissing("messages.5").AssertProp("unanswered", true)
+	fake.Respond(aitest.Text("Yes."))
+	ask(t, client, "", chat.ID)
+	client.Get("/assistant/"+string(chat.ID)).
+		AssertProp("messages.5.text", "Yes.").
+		AssertProp("unanswered", false)
+}
+
+func TestTheWholeChatAndTheWholeHistoryAreShown(t *testing.T) {
+	client := tests.New(t)
+	fake := aitest.New(client).PreventStrayPrompts()
+	user := client.Create(factories.User)
+	signIn(t, client, &user, false)
+
+	fake.Respond(aitest.Text("Hi."))
+	ask(t, client, "The first question", "")
+	chat := chats(t, client, &user)[0]
+	// The model gets to see the last 100 messages; the user sees them all. These
+	// skip HTTP because of its rate limit.
+	provider := services.From(client.Context()).AI.Provider
+	for range 60 {
+		for _, id := range []ai.ConversationID{chat.ID, ""} {
+			fake.Respond(aitest.Text("Sure."))
+			if _, err := agents.Assistant.Prompt("And then?").Provider(provider).Conversation(id, ai.OwnerForUser(&user)).Run(client.Context()); err != nil {
+				t.Fatal(err)
+			}
+		}
+	}
+
+	client.Get("/assistant/"+string(chat.ID)).
+		AssertProp("messages.0.text", "The first question").
+		AssertPropCount("messages", 122).
+		AssertPropCount("conversations", 61)
+}
+
+func TestTheAssistantNamesTheMissingKey(t *testing.T) {
+	for _, test := range []struct {
+		env     map[string]string
+		missing string
+	}{
+		{map[string]string{}, "OPENROUTER_API_KEY"},
+		{map[string]string{"AI_PROVIDER": "", "OPENROUTER_API_KEY": "key"}, ""},
+		{map[string]string{"AI_PROVIDER": "Anthropic"}, "ANTHROPIC_API_KEY"},
+		{map[string]string{"AI_PROVIDER": "anthropic", "ANTHROPIC_API_KEY": "key"}, ""},
+		{map[string]string{"AI_PROVIDER": "ollama"}, ""},
+	} {
+		if got := services.New(config.NewEnv(test.env), nil).AI.MissingKey; got != test.missing {
+			t.Errorf("%v: the missing key is %q, want %q", test.env, got, test.missing)
+		}
+	}
 }
 
 func TestAChatDeletedDuringItsAnswerLeavesNothingBehind(t *testing.T) {
@@ -171,6 +230,7 @@ func TestDeletingAnAccountDeletesItsChats(t *testing.T) {
 	if left := chats(t, client, &user); len(left) != 0 {
 		t.Fatalf("%d chats are left", len(left))
 	}
+	client.AssertDatabaseMissing("agent_conversation_messages", db.Values{"user_id": user.AuthIdentifier()})
 	if kept := chats(t, client, &bystander); len(kept) != 1 {
 		t.Fatalf("another user has %d chats, want 1", len(kept))
 	}
@@ -181,5 +241,6 @@ func TestDeletingAnAccountDeletesItsChats(t *testing.T) {
 	if left := chats(t, client, &bystander); len(left) != 0 {
 		t.Fatalf("%d chats are left after an admin deleted the user", len(left))
 	}
+	client.AssertDatabaseEmpty("agent_conversation_messages")
 	// @lgs-end
 }

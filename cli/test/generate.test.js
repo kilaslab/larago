@@ -396,7 +396,7 @@ test('the ai feature adds the assistant, and nothing of it stays without it', ()
             for (const path of ['agents', 'actions/assistant.go', '.agents/skills/ai-sdk']) assert.ok(!off.has(path), path);
             for (const file of allFiles(off.root)) {
                 if (file.startsWith('.agents/')) continue;
-                assert.doesNotMatch(off.read(file), /OPENROUTER|DeleteAssistantChats|\/assistant\b|ai\.CreateTables/, file);
+                assert.doesNotMatch(off.read(file), /OPENROUTER|DeleteAssistantChats|\/assistant\b|ai\.CreateTables|sparkles/, file);
             }
         } finally {
             off.done();
